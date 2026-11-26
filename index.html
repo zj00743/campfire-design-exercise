@@ -17,7 +17,6 @@
     --text-2: #5f5a52;
     --text-3: #8e877c;
     --brand: #e8590c;
-    --brand-soft: #fff1e8;
     --brand-ink: #b8460a;
     --green: #16794c;
     --green-soft: #e7f5ee;
@@ -29,8 +28,8 @@
     --blue-soft: #eaf0fd;
     --bank: #2856c7;
     --ledger: #7a3fc2;
-    --ledger-soft: #f3ecfc;
     --radius: 10px;
+    --drawer-w: 500px;
     --shadow: 0 1px 2px rgba(30, 25, 15, .05), 0 1px 1px rgba(30, 25, 15, .03);
     --shadow-lg: 0 12px 40px rgba(30, 25, 15, .18);
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -41,11 +40,12 @@
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 13px; color: var(--text); background: var(--bg);
     -webkit-font-smoothing: antialiased;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; overflow: hidden;
   }
   button { font: inherit; cursor: pointer; }
   select, input, textarea { font: inherit; color: inherit; }
   .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: -.01em; }
   kbd {
     font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
     border: 1px solid var(--border-strong); border-bottom-width: 2px; background: var(--surface);
@@ -55,38 +55,26 @@
   /* ---------- Top nav ---------- */
   .topbar {
     height: 48px; flex: none; display: flex; align-items: center; gap: 16px;
-    padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 31;
   }
   .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
-  .logo-mark {
-    width: 22px; height: 22px; border-radius: 6px; background: var(--brand);
-    display: grid; place-items: center; color: #fff;
-  }
+  .logo-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--brand); display: grid; place-items: center; color: #fff; }
   .crumbs { display: flex; align-items: center; gap: 6px; color: var(--text-3); }
   .crumbs a { color: var(--text-2); text-decoration: none; }
   .crumbs a:hover { color: var(--text); }
   .crumbs .cur { color: var(--text); font-weight: 500; }
   .topbar .spacer { flex: 1; }
-  .avatar {
-    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 11px; font-weight: 600; color: #fff; background: #6b5b95;
-  }
-  .ghost-btn {
-    background: none; border: 1px solid transparent; color: var(--text-2);
-    padding: 5px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;
-  }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; background: #6b5b95; }
+  .ghost-btn { background: none; border: 1px solid transparent; color: var(--text-2); padding: 5px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; }
   .ghost-btn:hover { background: var(--bg); color: var(--text); }
 
-  /* ---------- Page header ---------- */
-  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  /* ---------- Page ---------- */
+  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; transition: margin-right .25s cubic-bezier(.2,.8,.2,1); }
+  body.drawer-open .page { margin-right: var(--drawer-w); }
   .header { padding: 18px 24px 0; flex: none; }
   .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .title-row h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500;
-    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-2); white-space: nowrap;
-  }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); white-space: nowrap; }
   .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .pill.progress { color: var(--amber); background: var(--amber-soft); border-color: #f4dfb8; }
   .pill.done { color: var(--green); background: var(--green-soft); border-color: #bfe3cf; }
@@ -94,125 +82,132 @@
   .meta { color: var(--text-3); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
   .meta b { color: var(--text-2); font-weight: 500; }
 
-  /* ---------- Summary strip ---------- */
+  /* ---------- Summary (compact) ---------- */
   .summary {
-    margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 0;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-top: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: var(--shadow); overflow: hidden; transition: border-color .3s;
   }
   .summary.is-done { border-color: #a9dbc0; }
-  .bal { padding: 14px 18px; border-right: 1px solid var(--border); }
-  .bal-label { color: var(--text-3); font-size: 11.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
-  .bal-value { font-size: 18px; font-weight: 500; margin-top: 4px; }
-  .bal-sub { margin-top: 6px; color: var(--text-3); font-size: 11.5px; line-height: 1.6; }
-  .bal-sub .row { display: flex; justify-content: space-between; gap: 8px; }
-  .bal-sub .row .num { color: var(--text-2); }
-  .src-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
-  .status-cell { padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: background .3s; }
-  .summary.is-done .status-cell { background: var(--green-soft); }
-  .diff-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .diff-value { font-size: 22px; font-weight: 600; }
-  .diff-value.off { color: var(--red); }
-  .diff-value.zero { color: var(--green); }
-  .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
-  .progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
-  .progress-text b { color: var(--text); font-weight: 600; }
-  .bar { height: 6px; border-radius: 99px; background: #efece6; overflow: hidden; display: flex; }
+  .sum-row { display: flex; align-items: center; gap: 0; }
+  .sum-cell { padding: 11px 18px; border-right: 1px solid var(--border); min-width: 0; }
+  .sum-label { color: var(--text-3); font-size: 11.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .sum-value { font-size: 15px; font-weight: 500; margin-top: 2px; white-space: nowrap; }
+  .sum-value.big { font-size: 17px; font-weight: 600; }
+  .sum-value.off { color: var(--red); }
+  .sum-value.zero { color: var(--green); }
+  .sum-progress { flex: 1; padding: 11px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+  .sum-progress .t { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); gap: 8px; }
+  .sum-progress .t b { color: var(--text); font-weight: 600; }
+  .summary.is-done .sum-progress .t { color: var(--green); }
+  .sum-tail { padding: 0 14px; display: flex; align-items: center; gap: 8px; }
+  .bar { height: 6px; border-radius: 99px; background: #efece6; overflow: hidden; }
   .bar > span { display: block; height: 100%; background: var(--green); transition: width .4s cubic-bezier(.2,.8,.2,1); }
-  .done-cta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .done-cta .msg { color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .src-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
+  .breakdown { border-top: 1px solid var(--border); background: var(--surface-2); display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .breakdown > div { padding: 10px 18px; font-size: 12px; color: var(--text-2); line-height: 1.8; }
+  .breakdown > div:first-child { border-right: 1px solid var(--border); }
+  .breakdown .row { display: flex; justify-content: space-between; gap: 12px; }
+  .breakdown .row.total { border-top: 1px solid var(--border); margin-top: 2px; padding-top: 2px; color: var(--text); font-weight: 500; }
 
-  /* ---------- Workspace ---------- */
-  .workspace {
-    flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(460px, 1fr) minmax(420px, 520px);
-    gap: 16px; padding: 16px 24px 20px;
+  /* ---------- Tabs ---------- */
+  .tabs-bar { display: flex; align-items: flex-end; gap: 16px; padding: 14px 24px 0; flex: none; border-bottom: 1px solid var(--border); }
+  .tab {
+    background: none; border: 0; padding: 8px 2px 10px; color: var(--text-2); font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 7px; align-items: center;
   }
-  .panel {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); min-height: 0; display: flex; flex-direction: column; overflow: hidden;
-  }
-  .panel-head {
-    flex: none; padding: 12px 16px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 10px;
-  }
-  .panel-head h2 { font-size: 13px; margin: 0; font-weight: 600; }
-  .panel-head .count { color: var(--text-3); font-weight: 500; }
-  .panel-head .spacer { flex: 1; }
-  .scroll { overflow-y: auto; flex: 1; min-height: 0; }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--text); border-bottom-color: var(--brand); }
+  .tab .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: #efece6; color: var(--text-2); }
+  .tab.on .badge { background: var(--brand); color: #fff; }
+  .tab .badge.ok { background: var(--green-soft); color: var(--green); }
+  .tabs-bar .spacer { flex: 1; }
+  .tab-tools { display: flex; align-items: center; gap: 8px; padding-bottom: 7px; }
 
-  .seg { display: inline-flex; background: var(--bg); border-radius: 7px; padding: 2px; border: 1px solid var(--border); }
-  .seg button {
-    border: 0; background: none; padding: 3px 9px; border-radius: 5px; color: var(--text-2); font-size: 12px;
-  }
-  .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 500; }
+  .seg { display: inline-flex; background: var(--surface); border-radius: 7px; padding: 2px; border: 1px solid var(--border); }
+  .seg button { border: 0; background: none; padding: 3px 9px; border-radius: 5px; color: var(--text-2); font-size: 12px; }
+  .seg button.on { background: var(--bg); color: var(--text); font-weight: 500; }
+  .search { position: relative; }
+  .search input { border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 8px 5px 28px; width: 240px; background: var(--surface); font-size: 12.5px; }
+  .search input:focus { outline: 2px solid #f7c9ab; border-color: var(--brand); }
+  .search svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+  .select-sm { border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 8px; background: var(--surface); font-size: 12.5px; }
 
-  /* group */
+  /* ---------- List ---------- */
+  .list-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 24px; }
+  .list { background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); box-shadow: var(--shadow); }
   .group-head {
     position: sticky; top: 0; z-index: 2; background: var(--surface-2);
-    display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+    display: flex; align-items: center; gap: 10px; padding: 8px 16px; min-height: 40px;
     border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 600;
     color: var(--text-2); text-transform: uppercase; letter-spacing: .04em;
   }
   .group-head .spacer { flex: 1; }
   .group-head .hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
+  .group-head .toggle { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  .chev { transition: transform .15s; }
+  .chev.open { transform: rotate(90deg); }
 
-  /* card rows */
-  .card {
-    display: grid; grid-template-columns: 4px 1fr; border-bottom: 1px solid var(--border);
-    cursor: pointer; position: relative; background: var(--surface);
+  .row {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(0, 300px) 128px 96px;
+    gap: 14px; align-items: center; padding: 10px 16px 10px 14px; min-height: 56px;
+    border-bottom: 1px solid var(--border); cursor: pointer; position: relative; background: var(--surface);
   }
-  .card:hover { background: #fcfbf9; }
-  .card.sel { background: #fff8f3; }
-  .card .rail { background: transparent; }
-  .card.sel .rail { background: var(--brand); }
-  .card-body { padding: 11px 16px 11px 12px; display: flex; flex-direction: column; gap: 7px; }
-  .card-top { display: flex; align-items: center; gap: 8px; }
-  .kind { font-size: 11.5px; color: var(--text-2); font-weight: 500; }
-  .card-top .spacer { flex: 1; }
-  .line { display: grid; grid-template-columns: 20px 52px 1fr auto; gap: 8px; align-items: center; }
-  .side {
-    width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center;
-    font-size: 10px; font-weight: 700; color: #fff;
-  }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: #fcfbf9; }
+  .row.sel { background: #fff8f3; box-shadow: inset 3px 0 0 var(--brand); }
+  .sides { display: flex; align-items: center; gap: 3px; }
+  .sides .x { color: var(--text-3); font-size: 10px; }
+  .side { min-width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; padding: 0 4px; }
   .side.bank { background: var(--bank); }
   .side.ledger { background: var(--ledger); }
-  .line .date { color: var(--text-3); font-size: 12px; }
-  .line .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .line .desc.bankdesc { font-family: var(--mono); font-size: 11.5px; letter-spacing: -.01em; }
-  .amt { text-align: right; white-space: nowrap; }
-  .amt.pos { color: var(--green); }
-  .sug {
-    display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2);
-    padding-left: 28px;
-  }
-  .sug .spark { color: var(--brand); flex: none; }
-  .sug .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .conf {
-    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
-  }
+  .c-main { min-width: 0; }
+  .c-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .c-title.mono { font-weight: 500; }
+  .c-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-sub .warn { color: var(--amber); font-weight: 500; }
+  .c-sug { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); min-width: 0; }
+  .c-sug .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-sug.res { color: var(--green); }
+  .spark { color: var(--brand); flex: none; }
+  .c-amt { text-align: right; white-space: nowrap; }
+  .amt-pos { color: var(--green); }
+  .c-act { display: flex; justify-content: flex-end; }
+  .c-act .btn { opacity: 0; transition: opacity .1s; }
+  .row:hover .c-act .btn, .row.sel .c-act .btn { opacity: 1; }
+  .row.resolved .c-main, .row.resolved .c-amt, .row.resolved .sides { opacity: .6; }
+  .row.flash { animation: flash 1s ease; }
+  @keyframes flash { from { background: var(--green-soft); } to { background: var(--surface); } }
+
+  .conf { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; flex: none; }
   .conf.high { color: var(--green); background: var(--green-soft); }
   .conf.medium { color: var(--amber); background: var(--amber-soft); }
   .conf.none { color: var(--text-3); background: var(--bg); }
-  .flag-tag { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; color: var(--red); background: var(--red-soft); }
+  .flag-tag { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; color: var(--red); background: var(--red-soft); margin-left: 6px; }
 
-  .card.resolved { cursor: pointer; }
-  .card.resolved .card-body { opacity: .78; }
-  .res-line { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--green); padding-left: 28px; }
-  .res-line .who { color: var(--text-3); }
-  .res-line .spacer { flex: 1; }
+  .empty-group { padding: 16px; color: var(--text-3); font-size: 12px; border-bottom: 1px solid var(--border); }
   .link-btn { background: none; border: 0; color: var(--text-2); padding: 0; text-decoration: underline; text-underline-offset: 2px; font-size: 12px; }
   .link-btn:hover { color: var(--text); }
 
-  .card.flash { animation: flash 1s ease; }
-  @keyframes flash { from { background: var(--green-soft); } to { background: var(--surface); } }
+  /* auto-matched table */
+  .arow {
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 190px 128px;
+    gap: 14px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .arow:hover { background: #fcfbf9; }
+  .arow.sel { background: #fff8f3; box-shadow: inset 3px 0 0 var(--brand); }
+  .arow.head { position: sticky; top: 0; z-index: 2; background: var(--surface-2); cursor: default; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; padding-top: 10px; padding-bottom: 10px; }
+  .arow.head:hover { background: var(--surface-2); }
+  .arow .cell { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow .date { color: var(--text-3); font-size: 12px; }
+  .arow .ref { color: var(--text-3); font-size: 11.5px; margin-left: 6px; }
+  .rule-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-2); background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auto-foot { padding: 12px 16px; color: var(--text-3); font-size: 12px; display: flex; justify-content: space-between; }
+  .auto-intro { padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 12.5px; display: flex; gap: 10px; align-items: center; }
 
-  .empty-group { padding: 18px 16px; color: var(--text-3); font-size: 12px; }
-
-  /* done hero */
-  .done-hero { padding: 36px 28px; text-align: center; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #f3fbf7, #fff); }
-  .done-hero .icon { width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 0 auto 12px; }
+  .done-hero { padding: 30px 28px; text-align: center; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #f3fbf7, #fff); }
+  .done-hero .icon { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 0 auto 10px; }
   .done-hero h3 { margin: 0 0 6px; font-size: 16px; }
-  .done-hero p { margin: 0 auto 16px; color: var(--text-2); max-width: 380px; line-height: 1.5; }
+  .done-hero p { margin: 0 auto 14px; color: var(--text-2); max-width: 420px; line-height: 1.5; }
 
   /* ---------- Buttons ---------- */
   .btn {
@@ -225,46 +220,65 @@
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
   .btn.primary:hover { background: #34312c; }
-  .btn.brand { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .btn.brand:hover { background: #d4500b; }
   .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
   .btn.green:hover { background: #12663f; }
   .btn.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
-  .btn.danger-text { color: var(--red); }
+  .btn.danger { color: var(--red); }
   .btn kbd { background: rgba(255,255,255,.14); color: inherit; border-color: rgba(255,255,255,.3); }
-  .btn:not(.primary):not(.brand):not(.green) kbd { background: var(--bg); }
+  .btn:not(.primary):not(.green) kbd { background: var(--bg); }
+  .icon-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--text-2); display: inline-grid; place-items: center; }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+  .icon-btn:disabled { opacity: .35; cursor: default; background: none; }
 
-  /* ---------- Detail panel ---------- */
-  .detail-empty { padding: 40px 24px; color: var(--text-3); text-align: center; }
-  .d-section { padding: 16px 18px; border-bottom: 1px solid var(--border); }
-  .d-section:last-child { border-bottom: 0; }
-  .d-kicker { font-size: 11.5px; color: var(--text-3); font-weight: 500; display: flex; align-items: center; gap: 8px; }
-  .d-title { font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.35; }
-  .d-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  /* ---------- Drawer ---------- */
+  .drawer {
+    position: fixed; top: 48px; right: 0; bottom: 0; width: var(--drawer-w); max-width: 100vw;
+    background: var(--surface); border-left: 1px solid var(--border); box-shadow: -8px 0 30px rgba(30,25,15,.08);
+    transform: translateX(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    display: flex; flex-direction: column; z-index: 30;
+  }
+  .drawer.open { transform: none; }
+  .dr-head { flex: none; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--border); }
+  .dr-top { display: flex; align-items: center; gap: 8px; }
+  .dr-kicker { font-size: 11.5px; color: var(--text-3); font-weight: 500; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .dr-top .spacer { flex: 1; }
+  .dr-pos { font-size: 11.5px; color: var(--text-3); margin-right: 2px; }
+  .dr-title { font-size: 15px; font-weight: 600; margin: 8px 0 0; line-height: 1.35; display: flex; gap: 6px; align-items: flex-start; }
+  .dr-title .spark { margin-top: 3px; }
+  .dr-body { flex: 1; min-height: 0; overflow-y: auto; }
+  .d-section { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .d-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+
+  details.d-section { padding: 0; }
+  details.d-section > summary {
+    list-style: none; cursor: pointer; padding: 12px 18px; display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em;
+  }
+  details.d-section > summary::-webkit-details-marker { display: none; }
+  details.d-section > summary:hover { color: var(--text-2); background: var(--surface-2); }
+  details.d-section > summary .gist { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-2); font-size: 12px; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64%; }
+  details[open].d-section > summary .gist { display: none; }
+  details.d-section > summary .chev { flex: none; }
+  details[open].d-section > summary .chev { transform: rotate(90deg); }
+  details.d-section > .inner { padding: 0 18px 14px; }
 
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .col-head { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--text-2); }
-  .txn {
-    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: var(--surface);
-    display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px;
-  }
+  .txn { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: var(--surface); display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
   .txn .t-amt { font-size: 14px; font-weight: 500; }
   .txn .t-desc { font-size: 12px; line-height: 1.35; word-break: break-word; }
   .txn .t-desc.bankdesc { font-family: var(--mono); font-size: 11px; }
   .txn .t-meta { font-size: 11.5px; color: var(--text-3); display: flex; gap: 6px; flex-wrap: wrap; }
   .txn mark { background: #fff0c2; color: inherit; padding: 0 2px; border-radius: 3px; }
-  .txn.missing {
-    border-style: dashed; background: var(--surface-2); color: var(--text-3); font-size: 12px;
-    min-height: 76px; justify-content: center; align-items: flex-start;
-  }
+  .txn.missing { border-style: dashed; background: var(--surface-2); color: var(--text-3); font-size: 12px; min-height: 76px; justify-content: center; }
   .txn.ghost { border-style: dashed; border-color: #f0b58f; background: #fffaf6; }
   .txn.ghost .ghost-tag { font-size: 10.5px; font-weight: 600; color: var(--brand-ink); text-transform: uppercase; letter-spacing: .05em; }
-  .txn.context { background: var(--surface-2); }
+  .txn.context { background: var(--surface-2); font-size: 12px; color: var(--text-2); line-height: 1.45; }
   .sum-line { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); padding: 2px 2px 0; }
 
-  .checks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.45; }
-  .check .ic { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .check .ic { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; }
   .check.ok .ic { background: var(--green-soft); color: var(--green); }
   .check.warn .ic { background: var(--amber-soft); color: var(--amber); }
 
@@ -282,33 +296,20 @@
   .effect .acct { color: var(--text-3); font-family: var(--mono); font-size: 11px; margin-right: 4px; }
   .effect-note { padding: 9px 10px; font-size: 12px; color: var(--text-2); line-height: 1.5; }
 
-  .field { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 11px; color: var(--text-3); font-weight: 500; }
-  .field select, .field input, .field textarea {
-    border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 8px; background: var(--surface); font-size: 12.5px;
-    width: 100%;
-  }
+  .field select, .field input, .field textarea { border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 8px; background: var(--surface); font-size: 12.5px; width: 100%; }
   .field select:focus, .field input:focus, .field textarea:focus { outline: 2px solid #f7c9ab; border-color: var(--brand); }
 
-  .actions {
-    flex: none; border-top: 1px solid var(--border); padding: 12px 18px; display: flex; gap: 8px; flex-wrap: wrap;
-    align-items: center; background: var(--surface);
-  }
-  .actions .spacer { flex: 1; }
+  .dr-actions { flex: none; border-top: 1px solid var(--border); padding: 12px 18px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface); }
+  .dr-actions .spacer { flex: 1; }
   .more { position: relative; }
-  .menu {
-    position: absolute; bottom: calc(100% + 6px); right: 0; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; box-shadow: var(--shadow-lg); padding: 4px; min-width: 220px; z-index: 20;
-  }
-  .menu button {
-    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
-    border: 0; background: none; padding: 7px 10px; border-radius: 5px; text-align: left; color: var(--text);
-  }
+  .menu { position: absolute; bottom: calc(100% + 6px); right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 4px; min-width: 220px; z-index: 20; }
+  .menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; border: 0; background: none; padding: 7px 10px; border-radius: 5px; text-align: left; color: var(--text); }
   .menu button:hover { background: var(--bg); }
   .menu button.danger { color: var(--red); }
 
-  /* manual match */
-  .cand { display: grid; grid-template-columns: 18px 52px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
+  .cand { display: grid; grid-template-columns: 18px 46px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
   .cand:hover { background: var(--surface-2); }
   .cand.on { border-color: var(--brand); background: #fff8f3; }
   .cand input { margin: 0; accent-color: var(--brand); }
@@ -319,16 +320,14 @@
   .match-total .bad { color: var(--red); font-weight: 600; }
   .match-total .good { color: var(--green); font-weight: 600; }
 
-  .resolved-banner { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+  .resolved-banner { padding: 10px 12px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
   .flag-banner { padding: 10px 12px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-size: 12.5px; line-height: 1.45; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; font-size: 12.5px; }
+  .kv .k { color: var(--text-3); }
 
   /* ---------- Toast ---------- */
   .toast-wrap { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-  .toast {
-    pointer-events: auto; background: #1f1d1a; color: #fff; border-radius: 9px; padding: 9px 10px 9px 14px;
-    display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lg); font-size: 12.5px;
-    animation: up .2s ease;
-  }
+  .toast { pointer-events: auto; background: #1f1d1a; color: #fff; border-radius: 9px; padding: 9px 10px 9px 14px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lg); font-size: 12.5px; animation: up .2s ease; }
   .toast button { background: rgba(255,255,255,.12); border: 0; color: #fff; padding: 4px 9px; border-radius: 6px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
   .toast button:hover { background: rgba(255,255,255,.2); }
   .toast kbd { background: transparent; color: #ddd; border-color: rgba(255,255,255,.3); }
@@ -353,15 +352,19 @@
   .recon-table td.r { text-align: right; }
   .recon-table tr.total td { border-top: 1px solid var(--border); font-weight: 600; padding-top: 7px; }
   .recon-table tr.indent td:first-child { padding-left: 14px; color: var(--text-2); }
-
   .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 12.5px; padding-bottom: 12px; }
-
   .locked-note { font-size: 12px; color: var(--text-3); }
 
-  @media (max-width: 1100px) {
-    .summary { grid-template-columns: 1fr 1fr; }
-    .status-cell { grid-column: 1 / -1; border-top: 1px solid var(--border); }
-    .bal:nth-child(2) { border-right: 0; }
+  @media (max-width: 1280px) {
+    .row { grid-template-columns: 54px minmax(0, 1fr) minmax(0, 220px) 118px 84px; }
+    body.drawer-open .row { grid-template-columns: 54px minmax(0, 1fr) 118px; }
+    body.drawer-open .row .c-sug, body.drawer-open .row .c-act { display: none; }
+    body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
+    body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
+    body.drawer-open .sum-cell.bal { display: none; }
+  }
+  @media (max-width: 900px) {
+    body.drawer-open .page { margin-right: 0; }
   }
 </style>
 </head>
@@ -380,9 +383,7 @@
       <span class="cur">Chase Operating ••4821</span>
     </nav>
     <div class="spacer"></div>
-    <button class="ghost-btn" id="helpBtn" title="Keyboard shortcuts">
-      <kbd>?</kbd> Shortcuts
-    </button>
+    <button class="ghost-btn" id="helpBtn" title="Keyboard shortcuts"><kbd>?</kbd> Shortcuts</button>
     <div class="avatar" title="Maya Okafor · Staff Accountant">MO</div>
   </div>
 
@@ -393,41 +394,34 @@
         <span id="statusPill"></span>
       </div>
       <div class="meta">
-        <span>Period <b>Oct 1 – Oct 31, 2026</b></span>
-        <span>GL account <b>1010 · Cash – Chase Operating</b></span>
-        <span>Preparer <b>Maya Okafor</b></span>
-        <span>Reviewer <b>Daniel Reyes, Controller</b></span>
+        <span>Oct 1 – Oct 31, 2026</span>
+        <span>GL <b>1010 · Cash – Chase Operating</b></span>
+        <span>Maya Okafor → <b>Daniel Reyes</b> for review</span>
         <span>Close day <b>3 of 5</b></span>
-        <span>Auto-matched by Campfire <b>318 transactions</b></span>
       </div>
       <div class="summary" id="summary"></div>
     </header>
 
-    <main class="workspace">
-      <section class="panel" aria-label="Unmatched items">
-        <div class="panel-head">
-          <h2>Unmatched items <span class="count" id="openCount"></span></h2>
-          <div class="spacer"></div>
-          <div class="seg" id="filterSeg">
-            <button data-f="all" class="on">All</button>
-            <button data-f="bank">Bank only</button>
-            <button data-f="ledger">Ledger only</button>
-            <button data-f="both">Both sides</button>
-          </div>
-        </div>
-        <div class="scroll" id="queue"></div>
-      </section>
+    <div class="tabs-bar">
+      <button class="tab on" data-tab="unmatched">Unmatched <span class="badge" id="tabUnmatchedCount"></span></button>
+      <button class="tab" data-tab="auto">Auto-matched by Campfire <span class="badge" id="tabAutoCount"></span></button>
+      <span class="spacer"></span>
+      <div class="tab-tools" id="tabTools"></div>
+    </div>
 
-      <section class="panel" aria-label="Item detail" id="detail"></section>
-    </main>
+    <div class="list-wrap" id="listWrap">
+      <div class="list" id="list"></div>
+    </div>
   </div>
+
+  <aside class="drawer" id="drawer" aria-label="Details"></aside>
 
   <div class="toast-wrap" id="toasts"></div>
   <div id="modalRoot"></div>
 
 <script>
 /* =========================================================
-   Data
+   Data — unmatched items
    ========================================================= */
 const STATEMENT_BALANCE = 218490612; // cents
 const GL_BALANCE        = 218543165; // cents
@@ -523,7 +517,7 @@ const INITIAL_CARDS = [
   { id: 'c7', items: ['b2', 'l2'], sug: {
       type: 'match_adjust', conf: 'medium', score: 82,
       title: 'Likely the same AWS payment, with a typo in the ledger',
-      short: 'Match & fix ledger · $27.00 off, likely typo',
+      short: 'Match & fix ledger · likely a typo',
       reasons: [
         'The amounts differ by $27.00. <b>12,847</b> vs <b>12,874</b> looks like two digits were swapped when the bill was entered.',
         'The attached AWS invoice PDF shows a total of $12,847.30, which matches the bank. <a class="source-chip" href="#">Invoice 4417-0926.pdf</a>',
@@ -564,22 +558,129 @@ const INITIAL_CARDS = [
 ];
 
 /* =========================================================
+   Data — auto-matched pairs (deterministic sample of 318)
+   ========================================================= */
+const RULES = {
+  exact:     { label: 'Exact amount & date',      explain: 'Same amount on the same day, and no other transaction on either side had that amount.' },
+  window:    { label: 'Exact amount, ±3 days',    explain: 'Same amount, with dates inside the 3-day settlement window. No other transaction in that window had the same amount.' },
+  ref:       { label: 'Stripe payout ID',         explain: 'The bank reference contains the Stripe payout ID recorded on the ledger entry, and the amounts match.' },
+  invoice:   { label: 'Invoice # in remittance',  explain: 'The bank remittance memo includes the invoice number, and the amount equals the invoice total.' },
+  recurring: { label: 'Rule: Gusto debits',       explain: 'Matched by your rule “Gusto payroll & tax debits → payroll clearing”, created by Maya Okafor on Mar 3, 2026.' },
+  billpay:   { label: 'Bill pay sync',            explain: 'The payment was sent from Campfire bill pay. The bank trace number matches the payment record.' },
+};
+
+const AUTO = (() => {
+  let s = 20261031;
+  const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const between = (a, b) => Math.round(a + rnd() * (b - a));
+  const days = [];
+  for (let d = 1; d <= 31; d++) {
+    const dt = new Date(2026, 9, d);
+    if (dt.getDay() !== 0 && dt.getDay() !== 6) days.push(`2026-10-${String(d).padStart(2, '0')}`);
+  }
+  const shift = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const customers = ['Initech', 'Umbrella Corp', 'Hooli', 'Soylent Co', 'Vandelay Industries', 'Wonka Industries', 'Stark Industries', 'Wayne Enterprises', 'Cyberdyne Systems', 'Tyrell Corp', 'Massive Dynamic', 'Pied Piper', 'Dunder Mifflin', 'Prestige Worldwide', 'Oscorp'];
+  const vendors = [
+    { n: 'Slack', b: 'SLACK TECHNOLOGIES', r: [1800, 4200] },
+    { n: 'Zoom', b: 'ZOOM.US 888-799-9666', r: [400, 1600] },
+    { n: 'Google Workspace', b: 'GOOGLE *WORKSPACE', r: [2100, 2900] },
+    { n: 'Salesforce', b: 'SALESFORCE.COM', r: [6000, 14000] },
+    { n: 'HubSpot', b: 'HUBSPOT INC', r: [2400, 5200] },
+    { n: 'Datadog', b: 'DATADOG INC', r: [3500, 9800] },
+    { n: 'GitHub', b: 'GITHUB INC', r: [900, 2600] },
+    { n: 'Atlassian', b: 'ATLASSIAN PTY', r: [1200, 3400] },
+    { n: 'Lattice', b: 'LATTICE HQ', r: [800, 1500] },
+    { n: 'Carta', b: 'CARTA INC', r: [1000, 2200] },
+    { n: 'Cigna health premium', b: 'CIGNA HEALTH PREMIUM', r: [38000, 52000] },
+    { n: 'Guideline 401(k)', b: 'GUIDELINE 401K', r: [14000, 22000] },
+    { n: 'Brex card payment', b: 'BREX CARD PAYMENT', r: [18000, 46000] },
+    { n: 'Comcast Business', b: 'COMCAST BUSINESS', r: [300, 700] },
+    { n: 'Okta', b: 'OKTA INC', r: [1500, 3800] },
+    { n: 'Vanta', b: 'VANTA INC', r: [1100, 2400] },
+    { n: 'Cooley LLP legal', b: 'COOLEY LLP', r: [4500, 18000] },
+  ];
+  const out = [];
+  let je = 1900, bill = 1000, pmt = 600, inv = 980;
+  const add = (date, bankDate, bankDesc, ledgerDesc, ref, amount, rule) => {
+    const n = out.length + 1;
+    out.push({
+      id: 'a' + n, rule,
+      conf: rule === 'window' ? between(95, 98) : rule === 'exact' ? 99 : 100,
+      bank:   { id: 'ab' + n, side: 'bank',   date: bankDate, desc: bankDesc, ref: amount > 0 ? 'ACH credit' : 'ACH debit', amount },
+      ledger: { id: 'al' + n, side: 'ledger', date,           desc: ledgerDesc, ref, amount },
+    });
+  };
+  // Rent
+  add('2026-10-01', '2026-10-01', 'WEWORK LEASE 4471', 'Office lease — October', 'BILL-' + (bill++), -2850000, 'billpay');
+  // Payroll + taxes for other weeks
+  [['2026-10-07', 'Oct 1–7'], ['2026-10-14', 'Oct 8–14'], ['2026-10-28', 'Oct 22–28']].forEach(([d, p]) => {
+    const tag = d.slice(5, 7) + d.slice(8, 10) + '26';
+    add(d, d, `GUSTO PAYROLL NET ${tag}`, `Payroll ${p} — net pay`, 'JE-' + (je++), -between(17800000, 19200000), 'recurring');
+    add(d, d, `GUSTO TAX ${tag}`, `Payroll taxes ${p}`, 'JE-' + (je++), -between(5200000, 6100000), 'recurring');
+  });
+  add('2026-10-21', '2026-10-21', 'GUSTO TAX 102126', 'Payroll taxes Oct 15–21', 'JE-' + (je++), -5684210, 'recurring');
+  // Stripe payouts every business day (except Oct 2→3 which is unmatched)
+  days.forEach(d => {
+    if (d === '2026-10-02') return;
+    const code = Array.from({ length: 6 }, () => pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.split(''))).join('');
+    add(d, shift(d, 1) > '2026-10-31' ? d : shift(d, 1), `STRIPE TRANSFER ST-${code}`, `Stripe payout — ${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} batch`, 'JE-' + (je++), between(900000, 6200000), 'ref');
+  });
+  // Each vendor bills once a month
+  vendors.forEach(v => {
+    const d = pick(days);
+    const lag = rnd() < 0.25 ? between(1, 3) : 0;
+    const bd = shift(d, lag) > '2026-10-31' ? d : shift(d, lag);
+    const rule = lag ? 'window' : rnd() < 0.6 ? 'billpay' : 'exact';
+    add(d, bd, `${v.b} ${between(1000, 9999)}`, `${v.n} — October`, rule === 'billpay' ? 'BILL-' + (bill++) : 'JE-' + (je++), -between(v.r[0] * 100, v.r[1] * 100), rule);
+  });
+  // Fill to 318 with customer receipts and employee expense reimbursements
+  const employees = ['A. Patel', 'B. Nguyen', 'C. Romero', 'D. Kim', 'E. Walsh', 'F. Osei', 'G. Larsen', 'H. Ito', 'I. Moreau', 'J. Chen', 'K. Adeyemi', 'L. Silva', 'M. Rossi', 'N. Haddad', 'O. Berg', 'P. Shah'];
+  while (out.length < 318) {
+    const d = pick(days);
+    if (rnd() < 0.62) {
+      const c = pick(customers);
+      const invNo = 'INV-' + (inv++);
+      add(d, d, `ACH CREDIT ${c.toUpperCase()} ${invNo}`, `Customer payment — ${c}, ${invNo}`, 'PMT-0' + (pmt++), between(250000, 4800000), 'invoice');
+    } else {
+      const e = pick(employees);
+      add(d, d, `EXPENSIFY REIMB ${e.replace('. ', '').toUpperCase()}`, `Expense reimbursement — ${e}`, 'JE-' + (je++), -between(4000, 140000), 'exact');
+    }
+  }
+  out.sort((a, b) => a.bank.date.localeCompare(b.bank.date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  return out;
+})();
+const AUTO_BY_ID = Object.fromEntries(AUTO.map(a => [a.id, a]));
+
+/* =========================================================
    State
    ========================================================= */
 let state = {
   cards: JSON.parse(JSON.stringify(INITIAL_CARDS)).map(c => ({ ...c, status: 'open', flag: null, edits: {} })),
+  tab: 'unmatched',
   selected: 'c1',
+  autoSel: null,
+  drawer: false,
   filter: 'all',
+  autoQuery: '',
+  autoRule: 'all',
   mode: 'default',          // 'default' | 'match'
   matchPick: [],
+  unmatchedAuto: [],
+  showBreakdown: false,
+  showResolved: false,
+  sections: {},             // user's open/closed preference for drawer sections
   submitted: false,
   seq: 100,
 };
 const history = [];
+const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'showBreakdown', 'showResolved', 'sections'];
 const snapshot = () => history.push(JSON.stringify(state));
 function undo() {
   if (!history.length) return;
-  state = JSON.parse(history.pop());
+  const prev = JSON.parse(history.pop());
+  UI_KEYS.forEach(k => { prev[k] = state[k]; });
+  state = prev;
   render();
   toast('Undone');
 }
@@ -587,11 +688,9 @@ function undo() {
 /* =========================================================
    Helpers
    ========================================================= */
-const fmt = (c, signed = true) => {
-  const neg = c < 0;
+const fmt = c => {
   const s = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (!signed) return (neg ? '−' : '') + '$' + s;
-  return (neg ? '−' : c > 0 ? '+' : '') + '$' + s;
+  return (c < 0 ? '−' : c > 0 ? '+' : '') + '$' + s;
 };
 const fmtPlain = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -601,19 +700,17 @@ const sum = ids => ids.reduce((t, id) => t + ITEMS[id].amount, 0);
 const card = id => state.cards.find(c => c.id === id);
 const openCards = () => state.cards.filter(c => c.status === 'open');
 const resolvedCards = () => state.cards.filter(c => c.status === 'resolved');
-const cardSides = c => {
-  const b = c.items.filter(i => ITEMS[i].side === 'bank');
-  const l = c.items.filter(i => ITEMS[i].side === 'ledger');
-  return { b, l };
-};
+const cardSides = c => ({ b: c.items.filter(i => ITEMS[i].side === 'bank'), l: c.items.filter(i => ITEMS[i].side === 'ledger') });
 const cardKind = c => {
   const { b, l } = cardSides(c);
-  if (b.length && l.length) return { key: 'both', label: 'On both sides, recorded differently' };
-  if (b.length) return { key: 'bank', label: 'Bank only · missing from ledger' };
-  return { key: 'ledger', label: 'Ledger only · not at bank' };
+  if (b.length && l.length) return { key: 'both', label: 'On both sides, recorded differently', short: 'Bank ↔ Ledger' };
+  if (b.length) return { key: 'bank', label: 'Bank only · missing from ledger', short: 'Bank only' };
+  return { key: 'ledger', label: 'Ledger only · not at bank', short: 'Ledger only' };
 };
-const TOTAL_ITEMS = Object.keys(ITEMS).length;
+const totalItems = () => state.cards.reduce((n, c) => n + c.items.length, 0);
 const resolvedItemCount = () => resolvedCards().reduce((n, c) => n + c.items.length, 0);
+const openItemCount = () => openCards().reduce((n, c) => n + c.items.length, 0);
+const autoList = () => AUTO.filter(a => !state.unmatchedAuto.includes(a.id));
 
 function balances() {
   let bankAdj = 0, glAdj = 0;
@@ -646,10 +743,15 @@ const I = {
   check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
   checkLg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
   warn: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
-  flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   bank: '<span class="src-dot" style="background:var(--bank)"></span>',
   ledger: '<span class="src-dot" style="background:var(--ledger)"></span>',
   dots: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  chev: '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  up: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  search: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  link: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
 };
 
 /* =========================================================
@@ -663,151 +765,204 @@ function renderHeader() {
   else pill.innerHTML = '<span class="pill progress"><span class="dot"></span>In progress</span>';
 
   const b = balances();
+  const total = totalItems();
   const resolved = resolvedItemCount();
-  const pct = Math.round(resolved / TOTAL_ITEMS * 100);
+  const pct = total ? Math.round(resolved / total * 100) : 100;
   const transitSum = b.transit.reduce((t, i) => t + i.amount, 0);
   const outSum = b.outstanding.reduce((t, i) => t + i.amount, 0);
   const glChanges = b.adjGL - GL_BALANCE;
   const flagged = openCards().filter(c => c.flag).length;
 
-  const statusInner = done ? `
-      <div class="diff-row">
-        <div>
-          <div class="bal-label">Difference</div>
-          <div class="diff-value zero num">$0.00</div>
-        </div>
-        <div style="text-align:right">
-          <div class="bal-label" style="justify-content:flex-end">Items</div>
-          <div style="font-size:15px;font-weight:600;margin-top:4px">${resolved} of ${TOTAL_ITEMS} resolved</div>
-        </div>
+  const el = document.getElementById('summary');
+  el.className = 'summary' + (done ? ' is-done' : '');
+  el.innerHTML = `
+    <div class="sum-row">
+      <div class="sum-cell bal">
+        <div class="sum-label">${I.bank} Adjusted bank</div>
+        <div class="sum-value num">${fmtPlain(b.adjBank)}</div>
       </div>
-      <div class="done-cta">
-        <span class="msg">${I.check} Bank and ledger agree. October is reconciled.</span>
-        ${state.submitted
-          ? '<span class="locked-note">Sent to Daniel Reyes · locked</span>'
-          : '<button class="btn green sm" data-act="submit">Submit for review</button>'}
-      </div>`
-  : `
-      <div class="diff-row">
-        <div>
-          <div class="bal-label">Unreconciled difference</div>
-          <div class="diff-value num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
-        </div>
-        <div style="text-align:right;color:var(--text-3);font-size:11.5px;line-height:1.5;max-width:200px">
-          Done when every item is resolved <br/>and the difference is $0.00
-        </div>
+      <div class="sum-cell bal">
+        <div class="sum-label">${I.ledger} Adjusted ledger</div>
+        <div class="sum-value num">${fmtPlain(b.adjGL)}</div>
       </div>
-      <div class="progress-wrap">
-        <div class="progress-text"><span><b>${resolved} of ${TOTAL_ITEMS}</b> items resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>${TOTAL_ITEMS - resolved} left</span></div>
+      <div class="sum-cell">
+        <div class="sum-label">Difference</div>
+        <div class="sum-value big num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
+      </div>
+      <div class="sum-progress">
+        <div class="t">
+          ${done
+            ? `<span><b style="color:var(--green)">${I.check} All ${total} items resolved.</b> Bank and ledger agree.</span>`
+            : `<span><b>${resolved} of ${total}</b> resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>Done at 0 open and $0.00</span>`}
+        </div>
         <div class="bar"><span style="width:${pct}%"></span></div>
-      </div>`;
-
-  document.getElementById('summary').className = 'summary' + (done ? ' is-done' : '');
-  document.getElementById('summary').innerHTML = `
-    <div class="bal">
-      <div class="bal-label">${I.bank} Adjusted bank balance</div>
-      <div class="bal-value num">${fmtPlain(b.adjBank)}</div>
-      <div class="bal-sub">
-        <div class="row"><span>Oct 31 statement</span><span class="num">${fmtPlain(STATEMENT_BALANCE)}</span></div>
-        <div class="row"><span>Deposits in transit</span><span class="num">${transitSum ? fmt(transitSum) : '—'}</span></div>
-        <div class="row"><span>Outstanding checks</span><span class="num">${outSum ? fmt(outSum) : '—'}</span></div>
+      </div>
+      <div class="sum-tail">
+        <button class="ghost-btn" data-act="breakdown" aria-expanded="${state.showBreakdown}">${state.showBreakdown ? 'Hide' : 'Breakdown'} ${I.chev.replace('class="chev"', `class="chev ${state.showBreakdown ? 'open' : ''}"`)}</button>
+        ${done && !state.submitted ? '<button class="btn green sm" data-act="submit">Submit for review</button>' : ''}
       </div>
     </div>
-    <div class="bal">
-      <div class="bal-label">${I.ledger} Adjusted ledger balance</div>
-      <div class="bal-value num">${fmtPlain(b.adjGL)}</div>
-      <div class="bal-sub">
+    ${state.showBreakdown ? `
+    <div class="breakdown">
+      <div>
+        <div class="row"><span>Oct 31 bank statement</span><span class="num">${fmtPlain(STATEMENT_BALANCE)}</span></div>
+        <div class="row"><span>+ Deposits in transit</span><span class="num">${transitSum ? fmt(transitSum) : '—'}</span></div>
+        <div class="row"><span>− Outstanding checks</span><span class="num">${outSum ? fmt(outSum) : '—'}</span></div>
+        <div class="row total"><span>Adjusted bank balance</span><span class="num">${fmtPlain(b.adjBank)}</span></div>
+      </div>
+      <div>
         <div class="row"><span>GL 1010 as of Oct 31</span><span class="num">${fmtPlain(GL_BALANCE)}</span></div>
-        <div class="row"><span>Entries &amp; corrections from this rec</span><span class="num">${glChanges ? fmt(glChanges) : '—'}</span></div>
+        <div class="row"><span>± Entries &amp; corrections from this rec</span><span class="num">${glChanges ? fmt(glChanges) : '—'}</span></div>
         <div class="row"><span>&nbsp;</span><span></span></div>
+        <div class="row total"><span>Adjusted ledger balance</span><span class="num">${fmtPlain(b.adjGL)}</span></div>
       </div>
-    </div>
-    <div class="status-cell">${statusInner}</div>`;
+    </div>` : ''}`;
+
+  const openN = openItemCount();
+  const uc = document.getElementById('tabUnmatchedCount');
+  uc.textContent = openN ? openN : '✓';
+  uc.className = 'badge' + (openN ? '' : ' ok');
+  document.getElementById('tabAutoCount').textContent = autoList().length;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === state.tab));
+}
+
+function renderTools() {
+  const el = document.getElementById('tabTools');
+  if (state.tab === 'unmatched') {
+    el.innerHTML = `<div class="seg" id="filterSeg">
+      ${[['all', 'All'], ['bank', 'Bank only'], ['ledger', 'Ledger only'], ['both', 'Both sides']].map(([k, l]) => `<button data-f="${k}" class="${state.filter === k ? 'on' : ''}">${l}</button>`).join('')}
+    </div>`;
+  } else {
+    const active = document.activeElement && document.activeElement.id === 'autoSearch';
+    el.innerHTML = `
+      <select class="select-sm" id="ruleSel">
+        <option value="all">All match methods</option>
+        ${Object.entries(RULES).map(([k, r]) => `<option value="${k}" ${state.autoRule === k ? 'selected' : ''}>${r.label}</option>`).join('')}
+      </select>
+      <div class="search">${I.search}<input id="autoSearch" placeholder="Search description, ref or amount" value="${esc(state.autoQuery)}" /></div>`;
+    if (active) { const i = document.getElementById('autoSearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  }
 }
 
 /* =========================================================
-   Render: queue
+   Render: unmatched list
    ========================================================= */
-function cardLine(id) {
-  const it = ITEMS[id];
-  return `<div class="line">
-    <span class="side ${it.side}" title="${it.side === 'bank' ? 'Bank' : 'Ledger'}">${it.side === 'bank' ? 'B' : 'L'}</span>
-    <span class="date">${fmtDate(it.date)}</span>
-    <span class="desc ${it.side === 'bank' ? 'bankdesc' : ''}" title="${esc(it.desc)}">${esc(it.desc)}</span>
-    <span class="amt num ${it.amount > 0 ? 'pos' : ''}">${fmt(it.amount)}</span>
-  </div>`;
-}
 function confBadge(s) {
   if (!s) return '<span class="conf none">No suggestion</span>';
   return `<span class="conf ${s.conf}">${s.conf === 'high' ? 'High' : 'Review'} · ${s.score}%</span>`;
 }
-function cardHTML(c) {
+function sidesHTML(c) {
+  const { b, l } = cardSides(c);
+  const bb = b.length ? `<span class="side bank" title="Bank">B${b.length > 1 ? '×' + b.length : ''}</span>` : '';
+  const ll = l.length ? `<span class="side ledger" title="Ledger">L${l.length > 1 ? '×' + l.length : ''}</span>` : '';
+  return `<div class="sides">${bb}${bb && ll ? '<span class="x">↔</span>' : ''}${ll}</div>`;
+}
+function cardRow(c) {
   const kind = cardKind(c);
+  const { b, l } = cardSides(c);
   const sel = c.id === state.selected ? ' sel' : '';
+  const titleItem = l.length ? ITEMS[l[0]] : ITEMS[b[0]];
+  const isBankTitle = titleItem.side === 'bank';
+  const amount = b.length ? sum(b) : sum(l);
+  const date = ITEMS[(b[0] || l[0])].date;
+  let sub = `${fmtDate(date)} · ${kind.short}`;
+  if (l.length > 1) sub += ` · ${l.length} ledger entries`;
+  if (b.length && l.length && sum(b) !== sum(l)) sub += ` · <span class="warn">off by ${fmtPlain(Math.abs(sum(b) - sum(l)))}</span>`;
+  const title = c.items.length > 1 && l.length > 1 ? ITEMS[b[0]].desc : titleItem.desc;
+  const monoTitle = c.items.length > 1 && l.length > 1 ? true : isBankTitle;
+
   if (c.status === 'resolved') {
-    return `<div class="card resolved${sel}" data-card="${c.id}">
-      <div class="rail"></div>
-      <div class="card-body">
-        ${c.items.map(cardLine).join('')}
-        <div class="res-line">${I.check} <span>${esc(c.resolution.label)}</span><span class="who">· Maya, just now</span><span class="spacer"></span>
-          ${state.submitted ? '' : `<button class="link-btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}</div>
-      </div>
+    return `<div class="row resolved${sel}" data-card="${c.id}">
+      ${sidesHTML(c)}
+      <div class="c-main"><div class="c-title ${monoTitle ? 'mono' : ''}">${esc(title)}</div><div class="c-sub">${sub}</div></div>
+      <div class="c-sug res">${I.check}<span class="txt">${esc(c.resolution.label)}</span></div>
+      <div class="c-amt num ${amount > 0 ? 'amt-pos' : ''}">${fmt(amount)}</div>
+      <div class="c-act">${state.submitted ? '' : `<button class="link-btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}</div>
     </div>`;
   }
   const s = c.sug;
-  return `<div class="card${sel}" data-card="${c.id}">
-    <div class="rail"></div>
-    <div class="card-body">
-      <div class="card-top">
-        <span class="kind">${kind.label}</span>
-        ${c.flag ? `<span class="flag-tag">Flagged</span>` : ''}
-        <span class="spacer"></span>
-        ${confBadge(s)}
-      </div>
-      ${c.items.map(cardLine).join('')}
-      <div class="sug">${s ? I.spark + `<span class="txt">${esc(s.short)}</span>` : `<span class="txt" style="color:var(--text-3)">${kind.key === 'bank' ? 'Create an entry or find a match' : kind.key === 'ledger' ? 'Mark outstanding, void, or find a match' : 'Choose how to resolve'}</span>`}</div>
-    </div>
+  const act = s
+    ? (s.conf === 'high'
+        ? `<button class="btn sm" data-act="quick-accept" data-id="${c.id}" title="Accept without opening (A)">Accept</button>`
+        : `<button class="btn sm" data-act="open" data-id="${c.id}">Review</button>`)
+    : `<button class="btn sm" data-act="open" data-id="${c.id}">Resolve</button>`;
+  return `<div class="row${sel}" data-card="${c.id}">
+    ${sidesHTML(c)}
+    <div class="c-main"><div class="c-title ${monoTitle ? 'mono' : ''}">${esc(title)}${c.flag ? '<span class="flag-tag">Flagged</span>' : ''}</div><div class="c-sub">${sub}</div></div>
+    <div class="c-sug">${s ? I.spark + `<span class="txt">${esc(s.short)}</span>` + confBadge(s) : `<span class="txt" style="color:var(--text-3)">No suggestion. Needs a decision.</span>`}</div>
+    <div class="c-amt num ${amount > 0 ? 'amt-pos' : ''}">${fmt(amount)}</div>
+    <div class="c-act">${act}</div>
   </div>`;
 }
-function passesFilter(c) {
-  return state.filter === 'all' || cardKind(c).key === state.filter;
+const passesFilter = c => state.filter === 'all' || cardKind(c).key === state.filter;
+function groupsForList() {
+  const open = openCards().filter(passesFilter);
+  return {
+    high: open.filter(c => c.sug && c.sug.conf === 'high'),
+    review: open.filter(c => !(c.sug && c.sug.conf === 'high')),
+    resolved: resolvedCards().filter(passesFilter),
+  };
 }
-function renderQueue() {
-  const open = openCards();
-  const high = open.filter(c => c.sug && c.sug.conf === 'high' && passesFilter(c));
-  const review = open.filter(c => !(c.sug && c.sug.conf === 'high') && passesFilter(c));
-  const resolved = resolvedCards().filter(passesFilter);
-  const highItemCount = high.reduce((n, c) => n + c.items.length, 0);
-  const openItems = open.reduce((n, c) => n + c.items.length, 0);
-  document.getElementById('openCount').textContent = `· ${openItems} open`;
-
+function renderUnmatched() {
+  const { high, review, resolved } = groupsForList();
+  const highItems = high.reduce((n, c) => n + c.items.length, 0);
   let html = '';
   if (isDone()) {
     html += `<div class="done-hero">
       <div class="icon">${I.checkLg}</div>
-      <h3>${state.submitted ? 'Submitted to Daniel for review' : 'All 14 items resolved'}</h3>
+      <h3>${state.submitted ? 'Submitted to Daniel for review' : `All ${totalItems()} items resolved`}</h3>
       <p>${state.submitted
         ? 'This reconciliation is locked. Daniel will get a summary of every entry and adjustment you made.'
         : 'Adjusted bank and ledger balances agree to the cent. Check the summary, then send it to your controller to sign off.'}</p>
       ${state.submitted ? '' : '<button class="btn green" data-act="submit">Review &amp; submit</button>'}
     </div>`;
   } else {
-    html += `<div class="group-head">Ready to accept <span class="hint">· Campfire is confident · ${high.length} ${high.length === 1 ? 'suggestion' : 'suggestions'}, ${highItemCount} items</span><span class="spacer"></span>
-      ${high.length ? `<button class="btn sm" data-act="bulk">Review &amp; accept all</button>` : ''}</div>`;
-    html += high.length ? high.map(cardHTML).join('') : `<div class="empty-group">Nothing left here.</div>`;
-    html += `<div class="group-head">Needs your judgment <span class="hint">· ${review.length} ${review.length === 1 ? 'suggestion' : 'suggestions'}</span></div>`;
-    html += review.length ? review.map(cardHTML).join('') : `<div class="empty-group">Nothing left here.</div>`;
+    html += `<div class="group-head">Ready to accept <span class="hint">· Campfire is confident · ${highItems} items</span><span class="spacer"></span>
+      ${high.length ? `<button class="btn sm" data-act="bulk">Accept all ${high.length}</button>` : ''}</div>`;
+    html += high.length ? high.map(cardRow).join('') : `<div class="empty-group">Nothing left here.</div>`;
+    html += `<div class="group-head">Needs your judgment <span class="hint">· ${review.reduce((n, c) => n + c.items.length, 0)} items</span></div>`;
+    html += review.length ? review.map(cardRow).join('') : `<div class="empty-group">Nothing left here.</div>`;
   }
-  html += `<div class="group-head">Resolved <span class="hint">· ${resolvedItemCount()} of ${TOTAL_ITEMS} items</span></div>`;
-  html += resolved.length ? resolved.map(cardHTML).join('') : `<div class="empty-group">Resolved items will show up here. You can reopen any of them before submitting.</div>`;
-  document.getElementById('queue').innerHTML = html;
+  const showRes = state.showResolved || isDone();
+  html += `<div class="group-head"><button class="toggle" data-act="toggle-resolved">${I.chev.replace('class="chev"', `class="chev ${showRes ? 'open' : ''}"`)} Resolved</button><span class="hint">· ${resolvedItemCount()} of ${totalItems()} items · reopen any before submitting</span></div>`;
+  if (showRes) html += resolved.length ? resolved.map(cardRow).join('') : `<div class="empty-group">Nothing resolved yet.</div>`;
+  document.getElementById('list').innerHTML = html;
 }
 
 /* =========================================================
-   Render: detail
+   Render: auto-matched list
+   ========================================================= */
+function filteredAuto() {
+  const q = state.autoQuery.trim().toLowerCase().replace(/[$,]/g, '');
+  return autoList().filter(a => {
+    if (state.autoRule !== 'all' && a.rule !== state.autoRule) return false;
+    if (!q) return true;
+    const hay = [a.bank.desc, a.ledger.desc, a.ledger.ref, (Math.abs(a.bank.amount) / 100).toFixed(2), fmtDate(a.bank.date)].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+function renderAuto() {
+  const rows = filteredAuto();
+  const total = autoList().length;
+  const totalAmt = rows.reduce((t, a) => t + Math.abs(a.bank.amount), 0);
+  let html = `<div class="auto-intro">${I.spark}<span>Campfire matched <b>${total}</b> transactions when the October statement was imported. Open any row to see how it was matched, or unmatch it if it looks wrong.</span></div>`;
+  html += `<div class="arow head"><span>Date</span><span>Bank transaction</span><span>Ledger entry</span><span>Matched by</span><span style="text-align:right">Amount</span></div>`;
+  html += rows.map(a => `<div class="arow ${a.id === state.autoSel ? 'sel' : ''}" data-auto="${a.id}">
+      <span class="date">${fmtDate(a.bank.date)}</span>
+      <span class="cell mono">${esc(a.bank.desc)}</span>
+      <span class="cell">${esc(a.ledger.desc)}<span class="ref">${esc(a.ledger.ref)}</span></span>
+      <span class="cell"><span class="rule-chip">${I.link}${RULES[a.rule].label}</span></span>
+      <span class="c-amt num ${a.bank.amount > 0 ? 'amt-pos' : ''}">${fmt(a.bank.amount)}</span>
+    </div>`).join('');
+  if (!rows.length) html += `<div class="empty-group">No auto-matched transactions fit this search.</div>`;
+  html += `<div class="auto-foot"><span>Showing ${rows.length} of ${total}</span><span>Total volume <span class="num">${fmtPlain(totalAmt)}</span></span></div>`;
+  document.getElementById('list').innerHTML = html;
+}
+
+/* =========================================================
+   Render: drawer
    ========================================================= */
 function highlightDiff(a, b) {
-  // highlight differing digits between two same-length formatted amounts
   if (a.length !== b.length) return [esc(a), esc(b)];
   let x = '', y = '';
   for (let i = 0; i < a.length; i++) {
@@ -816,70 +971,74 @@ function highlightDiff(a, b) {
   }
   return [x, y];
 }
-function txnHTML(id, opts = {}) {
-  const it = ITEMS[id];
+function txnHTML(it, opts = {}) {
   const amt = opts.amtHTML || fmt(it.amount);
   const dateHTML = opts.markDate ? `<mark>${fmtDate(it.date)}</mark>` : fmtDate(it.date);
   return `<div class="txn">
-    <div class="t-amt num ${it.amount > 0 ? '' : ''}">${amt}</div>
+    <div class="t-amt num">${amt}</div>
     <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${esc(it.desc)}</div>
     <div class="t-meta"><span>${dateHTML}</span><span>·</span><span>${esc(it.ref)}</span></div>
   </div>`;
 }
-
-function compareHTML(c) {
+function compareCols(left, right) {
+  return `<div class="compare">
+    <div><div class="col-head">${I.bank} Bank · Chase statement</div>${left}</div>
+    <div><div class="col-head">${I.ledger} Ledger · GL 1010</div>${right}</div>
+  </div>`;
+}
+function compareHTML(c, s) {
   const { b, l } = cardSides(c);
-  const s = c.sug;
-  let left = '', right = '';
-  let checks = '';
-
+  let left = '', right = '', checks = '';
   if (b.length && l.length) {
     const bs = sum(b), ls = sum(l);
     let bAmt = null, lAmt = null;
-    if (b.length === 1 && l.length === 1 && bs !== ls) {
-      [bAmt, lAmt] = highlightDiff(fmt(bs), fmt(ls));
-    }
+    if (b.length === 1 && l.length === 1 && bs !== ls) [bAmt, lAmt] = highlightDiff(fmt(bs), fmt(ls));
     const bDate = ITEMS[b[0]].date;
     const datesDiffer = l.some(i => ITEMS[i].date !== bDate);
-    left = b.map(i => txnHTML(i, { amtHTML: bAmt, markDate: datesDiffer })).join('');
-    right = l.map(i => txnHTML(i, { amtHTML: lAmt, markDate: datesDiffer })).join('');
-    if (l.length > 1) right += `<div class="sum-line"><span>Total of ${l.length} entries</span><span class="num">${fmt(ls)}</span></div>`;
-    if (b.length > 1) left += `<div class="sum-line"><span>Total of ${b.length}</span><span class="num">${fmt(bs)}</span></div>`;
-
+    left = b.map(i => txnHTML(ITEMS[i], { amtHTML: bAmt, markDate: datesDiffer })).join('');
+    right = l.map(i => txnHTML(ITEMS[i], { amtHTML: lAmt, markDate: datesDiffer })).join('');
+    if (l.length > 1) right += `<div class="sum-line"><span>Total</span><span class="num">${fmt(ls)}</span></div>`;
+    if (b.length > 1) left += `<div class="sum-line"><span>Total</span><span class="num">${fmt(bs)}</span></div>`;
     const amtOk = bs === ls;
     const dd = Math.abs(dayDiff(bDate, ITEMS[l[0]].date));
     checks = `<div class="checks">
-      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span>
-        <span>${amtOk ? 'Amounts match exactly' : `Amounts differ by <b class="num">${fmtPlain(Math.abs(bs - ls))}</b>`}</span></div>
-      <div class="check ${dd <= 3 ? 'ok' : 'warn'}"><span class="ic">${dd <= 3 ? I.check : I.warn}</span>
-        <span>${dd === 0 ? 'Same date' : `Dates ${dd} day${dd > 1 ? 's' : ''} apart, within the normal settlement window`}</span></div>
+      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span><span>${amtOk ? 'Amounts match' : `Off by <b class="num">${fmtPlain(Math.abs(bs - ls))}</b>`}</span></div>
+      <div class="check ${dd <= 3 ? 'ok' : 'warn'}"><span class="ic">${dd <= 3 ? I.check : I.warn}</span><span>${dd === 0 ? 'Same date' : `${dd} day${dd > 1 ? 's' : ''} apart`}</span></div>
     </div>`;
   } else if (b.length) {
-    left = b.map(i => txnHTML(i)).join('');
+    left = b.map(i => txnHTML(ITEMS[i])).join('');
     if (s && (s.type === 'je' || s.type === 'apply_invoice')) {
       const it = ITEMS[b[0]];
+      const acc = s.type === 'apply_invoice' ? '1200' : (c.edits.account ?? s.account);
       right = `<div class="txn ghost">
         <span class="ghost-tag">Proposed entry</span>
         <div class="t-amt num">${fmt(it.amount)}</div>
         <div class="t-desc">${s.type === 'apply_invoice' ? `Payment received — Acme Corp, ${s.invoice}` : esc(c.edits.memo ?? s.memo)}</div>
-        <div class="t-meta"><span>${fmtDate(it.date)}</span><span>·</span><span>${s.type === 'apply_invoice' ? '1200 Accounts receivable' : (c.edits.account ?? s.account) + ' ' + acctName(c.edits.account ?? s.account)}</span></div>
+        <div class="t-meta"><span>${fmtDate(it.date)}</span><span>·</span><span>${acc} ${acctName(acc)}</span></div>
       </div>`;
     } else {
       right = `<div class="txn missing">No ledger entry for this transaction</div>`;
     }
   } else {
-    right = l.map(i => txnHTML(i)).join('');
-    left = `<div class="txn ${s && s.bankNote ? 'context' : 'missing'}" style="${s && s.bankNote ? 'font-size:12px;color:var(--text-2);line-height:1.45' : ''}">${s && s.bankNote ? esc(s.bankNote) : 'Not on the October bank statement'}</div>`;
+    right = l.map(i => txnHTML(ITEMS[i])).join('');
+    left = s && s.bankNote ? `<div class="txn context">${esc(s.bankNote)}</div>` : `<div class="txn missing">Not on the October bank statement</div>`;
   }
-
-  return `<div class="compare">
-    <div><div class="col-head">${I.bank} Bank · Chase statement</div>${left}</div>
-    <div><div class="col-head">${I.ledger} Ledger · GL 1010</div>${right}</div>
-  </div>${checks}`;
+  return compareCols(left, right) + checks;
 }
 
-function effectHTML(c) {
-  const s = c.sug;
+function effectGist(c, s) {
+  const { b, l } = cardSides(c);
+  switch (s.type) {
+    case 'match': return `Links to ${l.map(i => ITEMS[i].ref).join(' + ')} · no entry posted`;
+    case 'match_adjust': return `Corrects ${ITEMS[l[0]].ref} by ${fmtPlain(Math.abs(sum(b) - sum(l)))}, then matches`;
+    case 'je': { const acc = c.edits.account ?? s.account; return `Posts ${fmtPlain(Math.abs(ITEMS[b[0]].amount))} to ${acc} ${acctName(acc)}`; }
+    case 'apply_invoice': return `Posts receipt · marks ${s.invoice} paid`;
+    case 'timing': return 'Carried to November · no entry posted';
+    case 'void': return `Reverses ${ITEMS[c.items[0]].ref}`;
+  }
+  return '';
+}
+function effectHTML(c, s) {
   if (!s) return '';
   const { b, l } = cardSides(c);
   if (s.type === 'match') {
@@ -888,7 +1047,7 @@ function effectHTML(c) {
   if (s.type === 'match_adjust') {
     const d = sum(b) - sum(l);
     return `<div class="effect">
-      <div class="effect-head">Corrects <span class="num">BILL-1187</span> from ${fmtPlain(Math.abs(sum(l)))} to ${fmtPlain(Math.abs(sum(b)))}, then matches</div>
+      <div class="effect-head">Corrects <span class="num">${ITEMS[l[0]].ref}</span> from ${fmtPlain(Math.abs(sum(l)))} to ${fmtPlain(Math.abs(sum(b)))}, then matches</div>
       <table>
         <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">${fmtPlain(Math.abs(d))}</td><td class="r"></td></tr>
         <tr><td><span class="acct">6430</span>Cloud hosting</td><td class="r"></td><td class="r num">${fmtPlain(Math.abs(d))}</td></tr>
@@ -902,116 +1061,58 @@ function effectHTML(c) {
       ? [[acc, acctName(acc), a, ''], ['1010', 'Cash – Chase Operating', '', a]]
       : [['1010', 'Cash – Chase Operating', a, ''], [acc, acctName(acc) + (s.invoice ? ` · ${s.invoice}` : ''), '', a]];
     return `<div class="effect">
-      <div class="effect-head">Posts a journal entry dated ${fmtDate(it.date)}, 2026</div>
+      <div class="effect-head">Journal entry dated ${fmtDate(it.date)}, 2026</div>
       <table>
         <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
         ${rows.map(r => `<tr><td><span class="acct">${r[0]}</span>${esc(r[1])}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td></tr>`).join('')}
       </table>
-      ${s.type === 'apply_invoice' ? `<div class="effect-note" style="border-top:1px solid var(--border)">Marks <span class="num">INV-1043</span> as paid in AR.</div>` : ''}
+      ${s.type === 'apply_invoice' ? `<div class="effect-note" style="border-top:1px solid var(--border)">Marks <span class="num">${s.invoice}</span> as paid in AR.</div>` : ''}
     </div>`;
   }
   if (s.type === 'timing') {
-    return `<div class="effect"><div class="effect-note"><b>No entry is posted.</b> Listed on this reconciliation as ${s.timing === 'transit' ? 'a deposit in transit' : 'an outstanding check'} and carried into November, where Campfire will match it once it clears.</div></div>`;
+    return `<div class="effect"><div class="effect-note"><b>No entry is posted.</b> Listed on this reconciliation as ${s.timing === 'transit' ? 'a deposit in transit' : 'an outstanding item'} and carried into November, where Campfire will match it once it clears.</div></div>`;
   }
   if (s.type === 'void') {
+    const it = ITEMS[c.items[0]];
+    const a = fmtPlain(Math.abs(it.amount));
     return `<div class="effect">
-      <div class="effect-head">Voids <span class="num">JE-2304</span> with a reversing entry. JE-2291 stays in place.</div>
+      <div class="effect-head">Voids <span class="num">${it.ref}</span> with a reversing entry${s.dupOf ? `. ${s.dupOf} stays in place.` : ''}</div>
       <table>
-        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">$5,400.00</td><td class="r"></td></tr>
-        <tr><td><span class="acct">6420</span>Software &amp; subscriptions</td><td class="r"></td><td class="r num">$5,400.00</td></tr>
+        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">${it.amount < 0 ? a : ''}</td><td class="r num">${it.amount > 0 ? a : ''}</td></tr>
+        <tr><td><span class="acct">${s.dupOf ? '6420' : '—'}</span>${s.dupOf ? 'Software &amp; subscriptions' : 'Original offset account'}</td><td class="r num">${it.amount > 0 ? a : ''}</td><td class="r num">${it.amount < 0 ? a : ''}</td></tr>
       </table></div>`;
   }
   return '';
 }
 
-const PRIMARY_LABEL = {
-  match: 'Accept match',
-  match_adjust: 'Match & correct ledger',
-  je: 'Create entry',
-  apply_invoice: 'Apply payment',
-  timing: 'Mark as timing difference',
-  void: 'Void duplicate',
-};
-
-function detailOpenSuggested(c) {
-  const s = c.sug;
-  const kind = cardKind(c);
-  const isJE = s.type === 'je';
-  const isMatchy = s.type === 'match' || s.type === 'match_adjust';
-  return `
-    <div class="scroll">
-      <div class="d-section">
-        <div class="d-kicker">${kind.label} <span style="flex:1"></span>${confBadge(s)}</div>
-        <h3 class="d-title">${I.spark.replace('class="spark"', 'class="spark" style="color:var(--brand);vertical-align:-1px;margin-right:4px"')}${esc(s.title)}</h3>
-      </div>
-      ${c.flag ? `<div class="d-section" style="padding-top:12px;padding-bottom:12px"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : ''}
-      <div class="d-section">${compareHTML(c)}</div>
-      <div class="d-section">
-        <div class="d-label">Why Campfire suggests this</div>
-        <ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>
-      </div>
-      <div class="d-section">
-        <div class="d-label">What happens when you accept</div>
-        ${isJE ? `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-            <div class="field"><label for="accSel">Account</label>
-              <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === (c.edits.account ?? s.account) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
-            <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>
-          </div>` : ''}
-        ${effectHTML(c)}
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn primary" data-act="accept">${PRIMARY_LABEL[s.type]} <kbd>↵</kbd></button>
-      ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
-      <span class="spacer"></span>
-      ${moreMenu(c)}
-    </div>`;
+function section(key, label, gist, inner, defaultOpen) {
+  const open = state.sections[key] ?? defaultOpen;
+  return `<details class="d-section" data-sec="${key}" ${open ? 'open' : ''}>
+    <summary>${I.chev}<span>${label}</span>${gist ? `<span class="gist">${gist}</span>` : ''}</summary>
+    <div class="inner">${inner}</div>
+  </details>`;
 }
 
-function detailOpenManual(c) {
-  const kind = cardKind(c);
-  const { b, l } = cardSides(c);
-  const isBank = kind.key === 'bank';
-  const acc = c.edits.account || '';
-  const it = ITEMS[c.items[0]];
-  return `
-    <div class="scroll">
-      <div class="d-section">
-        <div class="d-kicker">${kind.label} <span style="flex:1"></span>${confBadge(null)}</div>
-        <h3 class="d-title">${isBank ? 'No ledger entry found for this bank transaction' : kind.key === 'ledger' ? 'This ledger entry has not shown up at the bank' : 'Choose how to resolve these items'}</h3>
-      </div>
-      ${c.flag ? `<div class="d-section" style="padding-top:12px;padding-bottom:12px"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : ''}
-      <div class="d-section">${compareHTML(c)}</div>
-      ${isBank && c.items.length === 1 ? `
-      <div class="d-section">
-        <div class="d-label">Record it in the ledger</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field"><label for="accSel">Account</label>
-            <select id="accSel"><option value="">Choose an account…</option>${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === acc ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
-          <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? it.desc)}" /></div>
-        </div>
-      </div>` : ''}
-      ${!isBank && kind.key === 'ledger' ? `
-      <div class="d-section">
-        <div class="d-label">Options</div>
-        <ul class="reasons">
-          <li><span><b>Timing difference:</b> it will clear next month, such as an uncleared check or a late deposit. Carried forward, no entry posted.</span></li>
-          <li><span><b>Void:</b> the entry was a mistake or a duplicate. Posts a reversing entry.</span></li>
-          <li><span><b>Find match:</b> it is at the bank under a different amount or description.</span></li>
-        </ul>
-      </div>` : ''}
-    </div>
-    <div class="actions">
-      ${isBank && c.items.length === 1
-        ? `<button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>`
-        : kind.key === 'ledger'
-          ? `<button class="btn primary" data-act="manual-timing">Mark as timing difference <kbd>↵</kbd></button>`
-          : ''}
-      <button class="btn" data-act="find">Find match <kbd>M</kbd></button>
+const PRIMARY_LABEL = {
+  match: 'Accept match', match_adjust: 'Match & correct ledger', je: 'Create entry',
+  apply_invoice: 'Apply payment', timing: 'Mark as timing difference', void: 'Void duplicate',
+};
+
+function drawerHead({ kicker, title, spark, pos, nav = true }) {
+  return `<div class="dr-head">
+    <div class="dr-top">
+      <div class="dr-kicker">${kicker}</div>
       <span class="spacer"></span>
-      ${moreMenu(c)}
-    </div>`;
+      ${pos ? `<span class="dr-pos">${pos}</span>` : ''}
+      ${nav ? `<button class="icon-btn" data-act="prev" title="Previous (K)">${I.up}</button><button class="icon-btn" data-act="next-item" title="Next (J)">${I.down}</button>` : ''}
+      <button class="icon-btn" data-act="close-drawer" title="Close (Esc)">${I.close}</button>
+    </div>
+    <h3 class="dr-title">${spark ? I.spark : ''}<span>${title}</span></h3>
+  </div>`;
+}
+function positionLabel(list, id) {
+  const i = list.findIndex(x => x.id === id);
+  return i >= 0 ? `${i + 1} of ${list.length}` : '';
 }
 
 function moreMenu(c) {
@@ -1026,26 +1127,89 @@ function moreMenu(c) {
   </div>`;
 }
 
-function detailMatchMode(c) {
+function drawerSuggested(c) {
+  const s = c.sug;
+  const kind = cardKind(c);
+  const isJE = s.type === 'je';
+  const isMatchy = s.type === 'match' || s.type === 'match_adjust';
+  const flagHTML = c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
+  return `
+    ${drawerHead({ kicker: `${kind.label} ${confBadge(s)}`, title: esc(s.title), spark: true, pos: positionLabel(visibleOpenOrder(), c.id) })}
+    <div class="dr-body">
+      ${flagHTML}
+      <div class="d-section">${compareHTML(c, s)}</div>
+      ${isJE ? `<div class="d-section">
+          <div class="field"><label for="accSel">Post to account</label>
+            <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === (c.edits.account ?? s.account) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+        </div>` : ''}
+      ${section('why', 'Why Campfire thinks so', `${s.reasons.length} reasons`, `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`, s.conf !== 'high')}
+      ${section('effect', 'What happens', esc(effectGist(c, s)), `
+        ${isJE ? `<div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>` : ''}
+        ${effectHTML(c, s)}`, false)}
+    </div>
+    <div class="dr-actions">
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
+      <button class="btn primary" data-act="accept">${PRIMARY_LABEL[s.type]} <kbd>↵</kbd></button>
+      ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
+      <span class="spacer"></span>
+      ${moreMenu(c)}`}
+    </div>`;
+}
+
+function drawerManual(c) {
+  const kind = cardKind(c);
+  const isBank = kind.key === 'bank';
+  const acc = c.edits.account || '';
+  const it = ITEMS[c.items[0]];
+  const flagHTML = c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
+  return `
+    ${drawerHead({ kicker: `${kind.label} ${confBadge(null)}`, title: isBank ? 'No ledger entry found for this bank transaction' : kind.key === 'ledger' ? 'This ledger entry hasn’t shown up at the bank' : 'Choose how to resolve these items', pos: positionLabel(visibleOpenOrder(), c.id) })}
+    <div class="dr-body">
+      ${flagHTML}
+      <div class="d-section">${compareHTML(c, null)}</div>
+      ${isBank && c.items.length === 1 ? `
+      <div class="d-section">
+        <div class="d-label">Record it in the ledger</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label for="accSel">Account</label>
+            <select id="accSel"><option value="">Choose an account…</option>${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === acc ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+          <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? it.desc)}" /></div>
+        </div>
+      </div>` : ''}
+      ${kind.key === 'ledger' ? section('options', 'Which option fits?', 'Timing, void or match', `
+        <ul class="reasons">
+          <li><span><b>Timing difference:</b> it will clear next month, such as an uncleared check or a late deposit. Carried forward, no entry posted.</span></li>
+          <li><span><b>Void:</b> the entry was a mistake or a duplicate. Posts a reversing entry.</span></li>
+          <li><span><b>Find match:</b> it’s at the bank under a different amount or description.</span></li>
+        </ul>`, true) : ''}
+    </div>
+    <div class="dr-actions">
+      ${state.submitted ? '' : `
+      ${isBank && c.items.length === 1
+        ? `<button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>`
+        : kind.key === 'ledger' ? `<button class="btn primary" data-act="manual-timing">Mark as timing difference <kbd>↵</kbd></button>` : ''}
+      <button class="btn" data-act="find">Find match <kbd>M</kbd></button>
+      <span class="spacer"></span>
+      ${moreMenu(c)}`}
+    </div>`;
+}
+
+function drawerMatchMode(c) {
   const { b, l } = cardSides(c);
-  const selfIds = c.items;
-  const lookFor = b.length && !l.length ? 'ledger' : l.length && !b.length ? 'bank' : null;
-  const otherSide = lookFor || (ITEMS[selfIds[0]].side === 'bank' ? 'ledger' : 'bank');
-  const candidates = openCards().flatMap(oc => oc.items).filter(id => ITEMS[id].side === otherSide && !selfIds.includes(id));
-  const target = sum(selfIds.filter(id => ITEMS[id].side !== otherSide));
+  const otherSide = b.length && !l.length ? 'ledger' : l.length && !b.length ? 'bank' : (ITEMS[c.items[0]].side === 'bank' ? 'ledger' : 'bank');
+  const selfIds = c.items.filter(id => ITEMS[id].side !== otherSide);
+  const candidates = openCards().flatMap(oc => oc.items).filter(id => ITEMS[id].side === otherSide && !c.items.includes(id));
+  const target = sum(selfIds);
   const picked = state.matchPick;
   const pickedSum = sum(picked);
   const diff = target - pickedSum;
   const ok = picked.length && diff === 0;
   return `
-    <div class="scroll">
-      <div class="d-section">
-        <div class="d-kicker">Find a match</div>
-        <h3 class="d-title">Pick the ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} that make up this ${otherSide === 'ledger' ? 'bank transaction' : 'entry'}</h3>
-      </div>
+    ${drawerHead({ kicker: 'Find a match', title: `Pick the ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} that make up this ${otherSide === 'ledger' ? 'bank transaction' : 'entry'}`, nav: false })}
+    <div class="dr-body">
       <div class="d-section">
         <div class="d-label">Matching</div>
-        ${selfIds.filter(id => ITEMS[id].side !== otherSide).map(id => txnHTML(id)).join('')}
+        ${selfIds.map(id => txnHTML(ITEMS[id])).join('')}
       </div>
       <div class="d-section">
         <div class="d-label">Open ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} · ${candidates.length}</div>
@@ -1055,10 +1219,10 @@ function detailMatchMode(c) {
           return `<label class="cand ${on ? 'on' : ''}" data-pick="${id}">
             <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" />
             <span class="date">${fmtDate(it.date)}</span>
-            <span class="desc ${it.side === 'bank' ? 'bankdesc num' : ''}" style="${it.side === 'bank' ? 'font-size:11.5px' : ''}">${esc(it.desc)}</span>
-            <span class="num ${it.amount > 0 ? 'amt pos' : 'amt'}">${fmt(it.amount)}</span>
+            <span class="desc ${it.side === 'bank' ? 'mono' : ''}">${esc(it.desc)}</span>
+            <span class="num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</span>
           </label>`;
-        }).join('') : `<div class="empty-group" style="padding:4px 0">No open ${otherSide} items left to match against.</div>`}
+        }).join('') : `<div class="empty-group" style="padding:4px 0;border:0">No open ${otherSide} items left to match against.</div>`}
         <div class="match-total">
           <span class="k">This side</span><span class="num">${fmt(target)}</span>
           <span class="k">Selected (${picked.length})</span><span class="num">${fmt(pickedSum)}</span>
@@ -1067,56 +1231,93 @@ function detailMatchMode(c) {
         ${picked.length && diff !== 0 ? `<div style="font-size:12px;color:var(--text-3);margin-top:8px">Amounts have to balance before you can match.</div>` : ''}
       </div>
     </div>
-    <div class="actions">
-      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match ${picked.length ? picked.length + 1 : ''} items <kbd>↵</kbd></button>
+    <div class="dr-actions">
+      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match ${picked.length ? picked.length + selfIds.length : ''} items <kbd>↵</kbd></button>
       <button class="btn" data-act="cancel-match">Cancel <kbd>Esc</kbd></button>
     </div>`;
 }
 
-function detailResolved(c) {
+function drawerResolved(c) {
   const kind = cardKind(c);
+  const s = c.resolution.sug;
   return `
-    <div class="scroll">
-      <div class="d-section">
-        <div class="d-kicker">${kind.label}</div>
-        <h3 class="d-title">${esc(c.resolution.label)}</h3>
-      </div>
-      <div class="d-section"><div class="resolved-banner">${I.check} Resolved by Maya Okafor · just now${c.resolution.note ? ' · ' + esc(c.resolution.note) : ''}</div></div>
-      <div class="d-section">${compareHTML({ ...c, sug: c.resolution.sug || c.sug })}</div>
-      ${c.resolution.sug ? `<div class="d-section"><div class="d-label">Result</div>${effectHTML({ ...c, sug: c.resolution.sug })}</div>` : ''}
+    ${drawerHead({ kicker: kind.label, title: esc(c.resolution.label) })}
+    <div class="dr-body">
+      <div class="d-section"><div class="resolved-banner">${I.check} Resolved by Maya Okafor · just now</div></div>
+      <div class="d-section">${compareHTML(c, s)}</div>
+      ${s ? section('effect', 'Result', esc(effectGist(c, s)), effectHTML(c, s), true) : ''}
     </div>
-    <div class="actions">
+    <div class="dr-actions">
       ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}
       <span class="spacer"></span>
-      ${!isDone() ? `<button class="btn primary" data-act="next">Next open item <kbd>J</kbd></button>` : ''}
+      ${!isDone() ? `<button class="btn primary" data-act="next-open">Next open item</button>` : ''}
     </div>`;
 }
 
-function renderDetail() {
-  const el = document.getElementById('detail');
-  const c = card(state.selected);
-  if (!c) {
-    el.innerHTML = isDone()
-      ? `<div class="detail-empty"><div style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:6px">Nothing left to review</div>Select a resolved item to see what changed, or submit the reconciliation.</div>`
-      : `<div class="detail-empty">Select an item to review it.</div>`;
-    return;
-  }
-  if (c.status === 'resolved') el.innerHTML = detailResolved(c);
-  else if (state.mode === 'match') el.innerHTML = detailMatchMode(c);
-  else if (c.sug) el.innerHTML = detailOpenSuggested(c);
-  else el.innerHTML = detailOpenManual(c);
+function drawerAuto(a) {
+  const rule = RULES[a.rule];
+  const dd = Math.abs(dayDiff(a.bank.date, a.ledger.date));
+  return `
+    ${drawerHead({ kicker: `Auto-matched by Campfire <span class="conf high">${a.conf}%</span>`, title: esc(a.ledger.desc), pos: positionLabel(filteredAuto(), a.id) })}
+    <div class="dr-body">
+      <div class="d-section">
+        ${compareCols(txnHTML(a.bank, { markDate: dd > 0 }), txnHTML(a.ledger, { markDate: dd > 0 }))}
+        <div class="checks">
+          <div class="check ok"><span class="ic">${I.check}</span><span>Amounts match</span></div>
+          <div class="check ok"><span class="ic">${I.check}</span><span>${dd === 0 ? 'Same date' : `${dd} day${dd > 1 ? 's' : ''} apart`}</span></div>
+        </div>
+      </div>
+      ${section('how', 'How Campfire matched this', esc(rule.label), `
+        <div class="kv">
+          <span class="k">Method</span><span>${rule.label}</span>
+          <span class="k">Why</span><span style="line-height:1.5;color:var(--text-2)">${rule.explain}</span>
+          <span class="k">Matched</span><span>Nov 1, 6:02 AM, on statement import</span>
+          <span class="k">Confidence</span><span>${a.conf}%</span>
+        </div>`, true)}
+    </div>
+    <div class="dr-actions">
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn danger" data-act="unmatch" data-id="${a.id}">Unmatch</button>
+      <span class="locked-note" style="flex:1">Moves both sides to Unmatched so you can resolve them yourself.</span>`}
+    </div>`;
+}
 
+function renderDrawer() {
+  const el = document.getElementById('drawer');
+  let html = '';
+  if (state.drawer) {
+    if (state.tab === 'auto') {
+      const a = AUTO_BY_ID[state.autoSel];
+      if (a && !state.unmatchedAuto.includes(a.id)) html = drawerAuto(a);
+    } else {
+      const c = card(state.selected);
+      if (c) {
+        if (c.status === 'resolved') html = drawerResolved(c);
+        else if (state.mode === 'match') html = drawerMatchMode(c);
+        else if (c.sug) html = drawerSuggested(c);
+        else html = drawerManual(c);
+      }
+    }
+  }
+  const open = !!html;
+  if (open) el.innerHTML = html;
+  el.classList.toggle('open', open);
+  document.body.classList.toggle('drawer-open', open);
+
+  const c = card(state.selected);
   const accSel = el.querySelector('#accSel');
-  if (accSel) accSel.addEventListener('change', e => { c.edits.account = e.target.value; renderDetail(); });
+  if (accSel && c) accSel.addEventListener('change', e => { c.edits.account = e.target.value; renderDrawer(); });
   const memo = el.querySelector('#memoIn');
-  if (memo) memo.addEventListener('input', e => { c.edits.memo = e.target.value; });
+  if (memo && c) memo.addEventListener('input', e => { c.edits.memo = e.target.value; });
 }
 
 function render() {
   renderHeader();
-  renderQueue();
-  renderDetail();
-  const selEl = document.querySelector(`.card[data-card="${state.selected}"]`);
+  renderTools();
+  if (state.tab === 'unmatched') renderUnmatched(); else renderAuto();
+  renderDrawer();
+  const selEl = state.tab === 'unmatched'
+    ? document.querySelector(`.row[data-card="${state.selected}"]`)
+    : document.querySelector(`.arow[data-auto="${state.autoSel}"]`);
   if (selEl) selEl.scrollIntoView({ block: 'nearest' });
 }
 
@@ -1124,13 +1325,12 @@ function render() {
    Actions
    ========================================================= */
 function visibleOpenOrder() {
-  const open = openCards().filter(passesFilter);
-  const high = open.filter(c => c.sug && c.sug.conf === 'high');
-  const rest = open.filter(c => !(c.sug && c.sug.conf === 'high'));
-  return [...high, ...rest];
+  const { high, review } = groupsForList();
+  return [...high, ...review];
 }
 function visibleOrder() {
-  return [...visibleOpenOrder(), ...resolvedCards().filter(passesFilter)];
+  const { high, review, resolved } = groupsForList();
+  return [...high, ...review, ...((state.showResolved || isDone()) ? resolved : [])];
 }
 function selectNextOpen(fromId) {
   const order = visibleOpenOrder();
@@ -1147,23 +1347,34 @@ function resolutionLabel(c, type) {
     case 'match_adjust': return `Matched · corrected ${ITEMS[l[0]].ref} by ${fmtPlain(Math.abs(sum(b) - sum(l)))}`;
     case 'je': return `Entry created · ${c.edits.account ?? s.account} ${acctName(c.edits.account ?? s.account)}`;
     case 'apply_invoice': return `Payment applied to ${s.invoice}`;
-    case 'timing': return s && s.timing === 'transit' || ITEMS[c.items[0]].amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding check · carried to Nov';
+    case 'timing': return (s && s.timing === 'transit') || ITEMS[c.items[0]].amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding check · carried to Nov';
     case 'void': return `Voided ${ITEMS[c.items[0]].ref} as duplicate`;
   }
   return 'Resolved';
 }
 
 function resolveCard(c, type, opts = {}) {
-  const prevSel = c.id;
   c.status = 'resolved';
-  c.resolution = { type, label: opts.label || resolutionLabel(c, type), sug: opts.sug || c.sug || null, note: opts.note };
+  c.resolution = { type, label: opts.label || resolutionLabel(c, type), sug: opts.sug || c.sug || null };
   c.flag = null;
   state.mode = 'default';
   state.matchPick = [];
-  selectNextOpen(prevSel);
-  if (!state.selected) state.selected = null;
+}
+function afterResolve(id, label) {
+  if (state.selected === id) selectNextOpen(id);
+  if (!state.selected || !card(state.selected) || card(state.selected).status !== 'open') state.drawer = false;
+  render(); flash(id); toast(label, true); maybeCelebrate();
 }
 
+function acceptCard(c) {
+  if (!c || c.status !== 'open' || state.submitted || !c.sug) return;
+  snapshot();
+  const label = resolutionLabel(c, c.sug.type);
+  const sugCopy = { ...c.sug };
+  if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; sugCopy.memo = c.edits.memo ?? c.sug.memo; }
+  resolveCard(c, c.sug.type, { sug: sugCopy, label });
+  afterResolve(c.id, label);
+}
 function acceptSelected() {
   const c = card(state.selected);
   if (!c || c.status !== 'open' || state.submitted) return;
@@ -1174,24 +1385,17 @@ function acceptSelected() {
     if (kind.key === 'ledger') return manualTiming();
     return;
   }
-  snapshot();
-  const label = resolutionLabel(c, c.sug.type);
-  const sugCopy = { ...c.sug };
-  if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; sugCopy.memo = c.edits.memo ?? c.sug.memo; }
-  const id = c.id;
-  resolveCard(c, c.sug.type, { sug: sugCopy, label });
-  render();
-  flash(id);
-  toast(`${label}`, true);
-  maybeCelebrate();
+  acceptCard(c);
 }
+
+const singleCard = id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} });
 
 function rejectSelected() {
   const c = card(state.selected);
   if (!c || c.status !== 'open' || !c.sug || c.items.length < 2) return;
   snapshot();
   const idx = state.cards.indexOf(c);
-  const singles = c.items.map(id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} }));
+  const singles = c.items.map(singleCard);
   state.cards.splice(idx, 1, ...singles);
   state.selected = singles[0].id;
   render();
@@ -1204,9 +1408,8 @@ function manualJE() {
   snapshot();
   const sug = { type: 'je', account: c.edits.account, memo: c.edits.memo ?? ITEMS[c.items[0]].desc };
   const label = `Entry created · ${c.edits.account} ${acctName(c.edits.account)}`;
-  const id = c.id;
   resolveCard(c, 'je', { sug, label });
-  render(); flash(id); toast(label, true); maybeCelebrate();
+  afterResolve(c.id, label);
 }
 function manualTiming() {
   const c = card(state.selected);
@@ -1214,43 +1417,41 @@ function manualTiming() {
   snapshot();
   const it = ITEMS[c.items[0]];
   const sug = { type: 'timing', timing: it.amount > 0 ? 'transit' : 'outstanding' };
-  const id = c.id;
-  resolveCard(c, 'timing', { sug, label: it.amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding · carried to Nov' });
-  render(); flash(id); toast('Marked as timing difference', true); maybeCelebrate();
+  const label = it.amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding · carried to Nov';
+  resolveCard(c, 'timing', { sug, label });
+  afterResolve(c.id, label);
 }
 function manualVoid() {
   const c = card(state.selected);
   if (!c) return;
   snapshot();
-  const id = c.id;
-  resolveCard(c, 'void', { sug: { type: 'void' }, label: `Voided ${ITEMS[c.items[0]].ref}` });
-  render(); flash(id); toast('Entry voided', true); maybeCelebrate();
+  const label = `Voided ${ITEMS[c.items[0]].ref}`;
+  resolveCard(c, 'void', { sug: { type: 'void' }, label });
+  afterResolve(c.id, label);
 }
 
 function startMatch() {
   const c = card(state.selected);
-  if (!c || c.status !== 'open') return;
+  if (!c || c.status !== 'open' || state.submitted) return;
+  state.drawer = true;
   state.mode = 'match';
   state.matchPick = [];
-  renderDetail();
+  renderDrawer();
 }
 function confirmMatch() {
   const c = card(state.selected);
   const picked = state.matchPick;
   if (!c || !picked.length) return;
-  const sideSelf = c.items.filter(id => !picked.includes(id));
   const otherSide = ITEMS[picked[0]].side;
   const selfSide = c.items.filter(id => ITEMS[id].side !== otherSide);
   if (sum(selfSide) !== sum(picked)) return;
   snapshot();
   const all = [...selfSide, ...picked];
-  // pull picked + self items out of existing open cards
   state.cards = state.cards.flatMap(oc => {
     if (oc.status !== 'open') return [oc];
     const rest = oc.items.filter(id => !all.includes(id));
     if (rest.length === oc.items.length) return [oc];
-    if (!rest.length) return [];
-    return rest.map(id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} }));
+    return rest.map(singleCard);
   });
   const nc = { id: 'c' + (++state.seq), items: all, sug: null, status: 'open', flag: null, edits: {}, manual: true };
   state.cards.push(nc);
@@ -1258,6 +1459,7 @@ function confirmMatch() {
   const label = `Matched manually to ${l.map(i => ITEMS[i].ref).join(' + ')}`;
   resolveCard(nc, 'match', { sug: { type: 'match' }, label });
   state.selected = (visibleOpenOrder()[0] || {}).id || null;
+  if (!state.selected) state.drawer = false;
   render(); flash(nc.id); toast(label, true); maybeCelebrate();
 }
 
@@ -1267,7 +1469,7 @@ function reopen(id) {
   snapshot();
   if (c.manual) {
     const idx = state.cards.indexOf(c);
-    const singles = c.items.map(i => ({ id: 'c' + (++state.seq), items: [i], sug: null, status: 'open', flag: null, edits: {} }));
+    const singles = c.items.map(singleCard);
     state.cards.splice(idx, 1, ...singles);
     state.selected = singles[0].id;
   } else {
@@ -1280,12 +1482,27 @@ function reopen(id) {
   toast('Reopened', true);
 }
 
+function unmatchAuto(id) {
+  const a = AUTO_BY_ID[id];
+  if (!a || state.submitted) return;
+  snapshot();
+  ITEMS[a.bank.id] = { ...a.bank };
+  ITEMS[a.ledger.id] = { ...a.ledger };
+  state.unmatchedAuto.push(id);
+  state.cards.push(singleCard(a.bank.id), singleCard(a.ledger.id));
+  const list = filteredAuto();
+  state.autoSel = list.length ? (list.find(x => x.bank.date >= a.bank.date) || list[0]).id : null;
+  state.drawer = false;
+  render();
+  toast('Moved 2 items to Unmatched', true);
+}
+
 function toggleFlag() {
   const c = card(state.selected);
-  if (!c || c.status !== 'open') return;
+  if (!c || c.status !== 'open' || state.submitted) return;
   if (c.flag) { snapshot(); c.flag = null; render(); toast('Flag removed', true); return; }
   openModal(`
-    <div class="modal-head"><h3>Flag for follow-up</h3><p>Flagged items stay open, so the reconciliation can't be submitted until they're resolved.</p></div>
+    <div class="modal-head"><h3>Flag for follow-up</h3><p>Flagged items stay open, so the reconciliation can’t be submitted until they’re resolved.</p></div>
     <div class="modal-body">
       <div class="field"><label for="flagNote">Note</label><textarea id="flagNote" rows="3" placeholder="e.g. Asked J. Chen whether Amex also charged Notion in October"></textarea></div>
       <div style="height:12px"></div>
@@ -1296,14 +1513,14 @@ function toggleFlag() {
 
 function bulkAccept() {
   const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
-  if (!list.length) return;
+  if (!list.length || state.submitted) return;
   const n = list.reduce((t, c) => t + c.items.length, 0);
   openModal(`
     <div class="modal-head"><h3>Accept ${list.length} high-confidence suggestions?</h3>
-      <p>This resolves ${n} of the ${openCards().reduce((t, c) => t + c.items.length, 0)} open items. You can reopen any of them before submitting.</p></div>
+      <p>This resolves ${n} of the ${openItemCount()} open items. You can reopen any of them before submitting.</p></div>
     <div class="modal-body">
       <div class="m-list">
-        ${list.map(c => `<div class="m-row"><div><div>${esc(c.sug.title)}</div><div class="s">${esc(c.sug.short)} · ${c.items.length} item${c.items.length > 1 ? 's' : ''}</div></div><span class="conf high">${c.sug.score}%</span></div>`).join('')}
+        ${list.map(c => `<div class="m-row"><div><div>${esc(c.sug.title)}</div><div class="s">${esc(effectGist(c, c.sug))}</div></div><span class="conf high">${c.sug.score}%</span></div>`).join('')}
       </div>
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-bulk">Accept ${list.length} suggestions</button></div>`);
@@ -1312,13 +1529,15 @@ function confirmBulk() {
   const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
   snapshot();
   list.forEach(c => {
-    c.status = 'resolved';
     const sugCopy = { ...c.sug };
-    if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; }
+    if (c.sug.type === 'je') sugCopy.account = c.edits.account ?? c.sug.account;
+    c.status = 'resolved';
     c.resolution = { type: c.sug.type, label: resolutionLabel(c, c.sug.type), sug: sugCopy };
   });
   state.mode = 'default';
-  state.selected = (visibleOpenOrder()[0] || {}).id || null;
+  if (!card(state.selected) || card(state.selected).status !== 'open') {
+    state.selected = (visibleOpenOrder()[0] || {}).id || null;
+  }
   closeModal();
   render();
   list.forEach(c => flash(c.id));
@@ -1350,10 +1569,12 @@ function submitModal() {
       ${b.jes.length || b.corrections.length || b.voids.length ? `<div class="m-group-title">Posted to the GL</div><div class="m-list">
         ${b.jes.map(j => `<div class="m-row"><div><div>${esc(j.r.label)}</div><div class="s">${fmtDate(j.item.date)} · ${esc(j.item.desc)}</div></div><span class="num">${fmt(j.item.amount)}</span></div>`).join('')}
         ${b.corrections.map(x => `<div class="m-row"><div><div>${esc(x.c.resolution.label)}</div><div class="s">Typo correction, per the attached invoice</div></div><span class="num">${fmt(x.d)}</span></div>`).join('')}
-        ${b.voids.map(v => `<div class="m-row"><div><div>Voided ${esc(v.ref)}</div><div class="s">${esc(v.desc)} · duplicate</div></div><span class="num">${fmt(-v.amount)}</span></div>`).join('')}
+        ${b.voids.map(v => `<div class="m-row"><div><div>Voided ${esc(v.ref)}</div><div class="s">${esc(v.desc)}</div></div><span class="num">${fmt(-v.amount)}</span></div>`).join('')}
       </div>` : ''}
       <div class="m-group-title">Matched, no entry needed</div>
       <div class="m-list">${matches.map(c => `<div class="m-row"><div><div>${esc(c.resolution.label)}</div><div class="s">${c.items.length} items</div></div><span class="num">${fmt(sum(cardSides(c).b))}</span></div>`).join('') || '<div class="m-row"><div class="s">None</div><span></span></div>'}</div>
+      <div class="m-group-title">Auto-matched by Campfire</div>
+      <div class="m-list"><div class="m-row"><div><div>${autoList().length} transactions</div><div class="s">Available to Daniel in the Auto-matched tab</div></div><span></span></div></div>
       <div class="field" style="margin-bottom:12px"><label for="subNote">Note to reviewer (optional)</label><textarea id="subNote" rows="2" placeholder="e.g. Corrected an AWS bill typo. Notion charged by ACH this month, confirmed with J. Chen."></textarea></div>
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">Keep editing</button><button class="btn green" data-act="confirm-submit">Submit for review</button></div>`);
@@ -1363,13 +1584,13 @@ let celebrated = false;
 function maybeCelebrate() {
   if (isDone() && !celebrated) {
     celebrated = true;
-    toast('All 14 items resolved. Bank and ledger agree to the cent.');
+    toast(`All ${totalItems()} items resolved. Bank and ledger agree to the cent.`);
   }
   if (!isDone()) celebrated = false;
 }
 
 /* =========================================================
-   UI plumbing: toast, modal, flash
+   UI plumbing
    ========================================================= */
 function toast(msg, withUndo = false) {
   const wrap = document.getElementById('toasts');
@@ -1388,8 +1609,8 @@ function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 const modalOpen = () => !!document.querySelector('#modalRoot .scrim');
 function flash(id) {
   requestAnimationFrame(() => {
-    const el = document.querySelector(`.card[data-card="${id}"]`);
-    if (el) { el.classList.add('flash'); }
+    const el = document.querySelector(`.row[data-card="${id}"]`);
+    if (el) el.classList.add('flash');
   });
 }
 function showShortcuts() {
@@ -1398,15 +1619,48 @@ function showShortcuts() {
     <div class="modal-body"><div class="shortcuts">
       <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next item</span>
       <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous item</span>
-      <span><kbd>↵</kbd></span><span>Accept the suggestion / primary action</span>
-      <span><kbd>N</kbd></span><span>Not a match (split suggested pair)</span>
+      <span><kbd>↵</kbd></span><span>Open details, or run the primary action when details are open</span>
+      <span><kbd>A</kbd></span><span>Accept the selected suggestion without opening it</span>
+      <span><kbd>N</kbd></span><span>Not a match (split a suggested pair)</span>
       <span><kbd>M</kbd></span><span>Find a match manually</span>
       <span><kbd>F</kbd></span><span>Flag for follow-up</span>
       <span><kbd>⇧</kbd> <kbd>A</kbd></span><span>Accept all high-confidence suggestions</span>
+      <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Unmatched / Auto-matched tab</span>
       <span><kbd>Z</kbd> / <kbd>⌘Z</kbd></span><span>Undo</span>
-      <span><kbd>Esc</kbd></span><span>Cancel / close</span>
+      <span><kbd>Esc</kbd></span><span>Close details / cancel</span>
     </div></div>
     <div class="modal-foot"><button class="btn primary" data-act="close-modal">Got it</button></div>`);
+}
+
+function setTab(t) {
+  if (state.tab === t) return;
+  state.tab = t;
+  state.drawer = false;
+  state.mode = 'default';
+  document.getElementById('listWrap').scrollTop = 0;
+  render();
+}
+function openCard(id) {
+  state.selected = id;
+  state.drawer = true;
+  state.mode = 'default';
+  state.matchPick = [];
+  render();
+}
+function move(delta) {
+  if (state.tab === 'auto') {
+    const list = filteredAuto();
+    if (!list.length) return;
+    const i = list.findIndex(a => a.id === state.autoSel);
+    state.autoSel = list[i < 0 ? 0 : Math.max(0, Math.min(list.length - 1, i + delta))].id;
+  } else {
+    const order = visibleOrder();
+    if (!order.length) return;
+    const i = order.findIndex(c => c.id === state.selected);
+    state.selected = order[i < 0 ? 0 : Math.max(0, Math.min(order.length - 1, i + delta))].id;
+    state.mode = 'default';
+  }
+  render();
 }
 
 /* =========================================================
@@ -1416,14 +1670,16 @@ document.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   const act = actEl && actEl.dataset.act;
 
-  if (act === 'scrim' && e.target === actEl) return closeModal();
-  if (act && act !== 'scrim') {
+  if (act === 'scrim') { if (e.target === actEl) closeModal(); return; }
+  if (act) {
     e.stopPropagation();
     switch (act) {
       case 'accept': return acceptSelected();
+      case 'quick-accept': return acceptCard(card(actEl.dataset.id));
+      case 'open': return openCard(actEl.dataset.id);
       case 'reject': return rejectSelected();
       case 'find': return startMatch();
-      case 'cancel-match': state.mode = 'default'; state.matchPick = []; return renderDetail();
+      case 'cancel-match': state.mode = 'default'; state.matchPick = []; return renderDrawer();
       case 'confirm-match': return confirmMatch();
       case 'manual-je': return manualJE();
       case 'manual-timing': return manualTiming();
@@ -1437,7 +1693,13 @@ document.addEventListener('click', e => {
       case 'bulk': return bulkAccept();
       case 'confirm-bulk': return confirmBulk();
       case 'reopen': return reopen(actEl.dataset.id);
-      case 'next': selectNextOpen(state.selected); state.mode = 'default'; return render();
+      case 'next-open': selectNextOpen(state.selected); state.mode = 'default'; return render();
+      case 'prev': return move(-1);
+      case 'next-item': return move(1);
+      case 'close-drawer': state.drawer = false; state.mode = 'default'; return render();
+      case 'unmatch': return unmatchAuto(actEl.dataset.id);
+      case 'breakdown': state.showBreakdown = !state.showBreakdown; return renderHeader();
+      case 'toggle-resolved': state.showResolved = !state.showResolved; return renderUnmatched();
       case 'undo': return undo();
       case 'submit': return submitModal();
       case 'confirm-submit': state.submitted = true; closeModal(); render(); return toast('Submitted to Daniel Reyes for review');
@@ -1445,45 +1707,55 @@ document.addEventListener('click', e => {
     }
   }
 
+  const tab = e.target.closest('[data-tab]');
+  if (tab) return setTab(tab.dataset.tab);
+
+  const f = e.target.closest('button[data-f]');
+  if (f) {
+    state.filter = f.dataset.f;
+    const order = visibleOrder();
+    if (!order.find(c => c.id === state.selected)) { state.selected = order[0] ? order[0].id : null; state.drawer = false; }
+    state.mode = 'default';
+    return render();
+  }
+
   const pick = e.target.closest('[data-pick]');
   if (pick) {
     e.preventDefault();
     const id = pick.dataset.pick;
     state.matchPick = state.matchPick.includes(id) ? state.matchPick.filter(x => x !== id) : [...state.matchPick, id];
-    return renderDetail();
+    return renderDrawer();
   }
 
-  const cardEl = e.target.closest('[data-card]');
-  if (cardEl) {
-    state.selected = cardEl.dataset.card;
-    state.mode = 'default';
-    state.matchPick = [];
-    render();
-    return;
-  }
+  const row = e.target.closest('[data-card]');
+  if (row) return openCard(row.dataset.card);
+
+  const arow = e.target.closest('[data-auto]');
+  if (arow) { state.autoSel = arow.dataset.auto; state.drawer = true; return render(); }
 
   const m = document.getElementById('moreMenu');
   if (m && !m.hidden && !e.target.closest('.more')) m.hidden = true;
 });
 
-document.getElementById('filterSeg').addEventListener('click', e => {
-  const b = e.target.closest('button[data-f]');
-  if (!b) return;
-  state.filter = b.dataset.f;
-  document.querySelectorAll('#filterSeg button').forEach(x => x.classList.toggle('on', x === b));
-  const order = visibleOrder();
-  if (!order.find(c => c.id === state.selected)) state.selected = order[0] ? order[0].id : null;
-  state.mode = 'default';
-  render();
+document.addEventListener('input', e => {
+  if (e.target.id === 'autoSearch') { state.autoQuery = e.target.value; renderAuto(); renderDrawer(); }
 });
+document.addEventListener('change', e => {
+  if (e.target.id === 'ruleSel') { state.autoRule = e.target.value; renderAuto(); }
+});
+document.getElementById('drawer').addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.dataset && d.dataset.sec) state.sections[d.dataset.sec] = d.open;
+}, true);
 document.getElementById('helpBtn').addEventListener('click', showShortcuts);
 
 document.addEventListener('keydown', e => {
   const typing = !!(e.target.matches && e.target.matches('input, textarea, select'));
   if (e.key === 'Escape') {
     if (modalOpen()) return closeModal();
-    if (state.mode === 'match') { state.mode = 'default'; state.matchPick = []; return renderDetail(); }
     if (typing) return e.target.blur();
+    if (state.mode === 'match') { state.mode = 'default'; state.matchPick = []; return renderDrawer(); }
+    if (state.drawer) { state.drawer = false; return render(); }
     return;
   }
   if (modalOpen()) {
@@ -1496,24 +1768,26 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
 
-  const order = visibleOrder();
-  const idx = order.findIndex(c => c.id === state.selected);
   switch (e.key) {
-    case 'j': case 'ArrowDown':
+    case 'j': case 'ArrowDown': e.preventDefault(); return move(1);
+    case 'k': case 'ArrowUp': e.preventDefault(); return move(-1);
+    case 'Enter':
       e.preventDefault();
-      if (order.length) { state.selected = order[Math.min(idx + 1, order.length - 1)].id; state.mode = 'default'; render(); }
-      break;
-    case 'k': case 'ArrowUp':
-      e.preventDefault();
-      if (order.length) { state.selected = order[Math.max(idx - 1, 0)].id; state.mode = 'default'; render(); }
-      break;
-    case 'Enter': e.preventDefault(); acceptSelected(); break;
-    case 'n': rejectSelected(); break;
-    case 'm': startMatch(); break;
-    case 'f': toggleFlag(); break;
-    case 'z': undo(); break;
-    case 'A': bulkAccept(); break;
-    case '?': showShortcuts(); break;
+      if (!state.drawer) {
+        if (state.tab === 'auto') { if (state.autoSel || filteredAuto()[0]) { state.autoSel = state.autoSel || filteredAuto()[0].id; state.drawer = true; render(); } }
+        else if (state.selected) openCard(state.selected);
+      } else if (state.tab === 'unmatched') acceptSelected();
+      return;
+    case 'a': if (state.tab === 'unmatched') acceptCard(card(state.selected)); return;
+    case 'A': if (state.tab === 'unmatched') bulkAccept(); return;
+    case 'n': if (state.tab === 'unmatched') rejectSelected(); return;
+    case 'm': if (state.tab === 'unmatched') startMatch(); return;
+    case 'f': if (state.tab === 'unmatched') toggleFlag(); return;
+    case 'z': return undo();
+    case '1': return setTab('unmatched');
+    case '2': return setTab('auto');
+    case '/': if (state.tab === 'auto') { e.preventDefault(); document.getElementById('autoSearch')?.focus(); } return;
+    case '?': return showShortcuts();
   }
 });
 
