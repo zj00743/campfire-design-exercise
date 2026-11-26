@@ -148,7 +148,7 @@
   .chev.open { transform: rotate(90deg); }
 
   .row {
-    display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 250px) 124px 196px;
+    display: grid; grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 200px) 116px 184px;
     gap: 14px; align-items: center; padding: 10px 16px 10px 16px; min-height: 58px;
     border-bottom: 1px solid var(--border); cursor: pointer; position: relative; background: var(--surface);
   }
@@ -180,6 +180,7 @@
   .c-title.mono { font-weight: 500; }
   .c-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-sub .warn { color: var(--amber); font-weight: 500; }
+  .c-sub .diff-date { color: var(--blue); font-weight: 500; }
   .c-sug { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); min-width: 0; }
   .c-sug .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-sug.res { color: var(--green); }
@@ -369,8 +370,8 @@
   .locked-note { font-size: 12px; color: var(--text-3); }
 
   @media (max-width: 1280px) {
-    .row { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 190px) 116px 170px; }
-    body.drawer-open .row { grid-template-columns: 52px minmax(0, 1fr) 116px; }
+    .row { grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 170px) 112px 164px; }
+    body.drawer-open .row { grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) 112px; }
     body.drawer-open .row > .tags, body.drawer-open .row > .c-act { display: none; }
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
     body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
@@ -509,21 +510,21 @@ const INITIAL_CARDS = [
         'Gusto pulls net pay in one ACH, and your team books payroll by department. Sep and Aug were matched the same way.',
         'All three are dated Oct 21. The bank memo <span class="num">102126</span> is the pay date.',
       ] } },
-  { id: 'c4', bank: 'b4', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Chase charges this monthly · usually 6810 Bank fees', sug: {
+  { id: 'c4', bank: 'b4', cand: [], tags: [['missing', 'Not in ledger']], sug: {
       type: 'je', action: 'Record bank fee', account: '6810', memo: 'Chase monthly service fee — Oct 2026',
       title: 'Monthly bank service fee hasn’t been recorded yet',
       reasons: [
         'Chase charges $45.00 on the last business day of every month.',
         'The last 11 months were all posted to 6810 Bank fees & charges.',
       ] } },
-  { id: 'c5', bank: 'b5', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Monthly interest · usually 7010 Interest income', sug: {
+  { id: 'c5', bank: 'b5', cand: [], tags: [['missing', 'Not in ledger']], sug: {
       type: 'je', action: 'Record interest', account: '7010', memo: 'Chase interest earned — Oct 2026',
       title: 'October interest hasn’t been recorded yet',
       reasons: [
         'Interest is credited monthly and is only known once the statement arrives.',
         'Prior months were posted to 7010 Interest income. September was $298.12.',
       ] } },
-  { id: 'c6', bank: 'b6', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Found open invoice INV-1043 · Acme Corp · $7,500.00', sug: {
+  { id: 'c6', bank: 'b6', cand: [], tags: [['missing', 'Not in ledger']], sug: {
       type: 'post', action: 'Apply to INV-1043', glAdj: 750000,
       title: 'Customer payment for Acme’s open invoice INV-1043',
       ghost: { desc: 'Payment received — Acme Corp, INV-1043', acct: '1200 Accounts receivable' },
@@ -534,7 +535,7 @@ const INITIAL_CARDS = [
         'Acme Corp has exactly one open invoice for $7,500.00 (INV-1043, due Oct 25).',
         'The bank reference <span class="num">99812</span> isn’t on the invoice. Acme usually pays without a remittance reference.',
       ] } },
-  { id: 'c7', bank: 'b7', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Usually paid by Amex · coded to 6420 Software', sug: {
+  { id: 'c7', bank: 'b7', cand: [], tags: [['missing', 'Not in ledger']], sug: {
       type: 'je', action: 'Record expense', account: '6420', memo: 'Notion Labs — Oct 2026 subscription',
       title: 'Notion charged the bank directly instead of the company card',
       reasons: [
@@ -577,7 +578,7 @@ const INITIAL_CARDS = [
         'JE-2291 and JE-2304 have the same vendor, amount and date. Only one Figma debit hit the bank.',
         'JE-2291 came from the bill-pay sync. JE-2304 was entered by hand by J. Chen 40 minutes later.',
       ] } },
-  { id: 'c12', bank: 'b12', cand: [], ctx: ['l12'], tags: [['other', 'Booked to wrong account']], hint: 'Found JE-2268, posted to 1015 SVB Operating', sug: {
+  { id: 'c12', bank: 'b12', cand: [], ctx: ['l12'], ledgerRef: ['l12'], tags: [['other', 'Booked to wrong account']], sug: {
       type: 'post', action: 'Reclass JE-2268 to 1010', glAdj: -25000000,
       title: 'The savings transfer was booked against the wrong cash account',
       head: 'Moves the cash side of JE-2268 from 1015 SVB Operating to 1010 Chase Operating',
@@ -588,7 +589,7 @@ const INITIAL_CARDS = [
         'SVB’s October statement has no matching outflow.',
         'The confirmation number in the JE memo (88213) matches this bank transaction.',
       ] } },
-  { id: 'c13', bank: 'b13', cand: [], ctx: ['l13'], tags: [['other', 'Returned payment'], ['missing', 'Not in ledger']], hint: 'Reverses Initech payment PMT-0848 from Oct 8', sug: {
+  { id: 'c13', bank: 'b13', cand: [], ctx: ['l13'], tags: [['other', 'Returned payment'], ['missing', 'Not in ledger']], sug: {
       type: 'post', action: 'Reverse PMT-0848', glAdj: -980000,
       title: 'Initech’s Oct 8 payment bounced',
       head: 'Reverses PMT-0848 and reopens INV-1022',
@@ -601,7 +602,7 @@ const INITIAL_CARDS = [
         'The amount and the original trace number match PMT-0848, Initech’s $9,800.00 payment on Oct 8.',
         'INV-1022 needs to be reopened so collections can follow up.',
       ] } },
-  { id: 'c14', bank: 'b14', cand: [], tags: [['amount', 'Partial payment']], hint: 'Found open invoice INV-1040 · Umbrella Corp · $25,000.00', sug: {
+  { id: 'c14', bank: 'b14', cand: [], tags: [['amount', 'Partial payment']], sug: {
       type: 'post', action: 'Apply to INV-1040', glAdj: 1250000,
       title: 'Umbrella paid the first half of INV-1040',
       ghost: { desc: 'Partial payment — Umbrella Corp, INV-1040', acct: '1200 Accounts receivable' },
@@ -886,26 +887,53 @@ function renderTools() {
    Render: unmatched list
    ========================================================= */
 const tagsHTML = c => `<div class="tags">${c.tags.map(([k, t]) => `<span class="tag ${k === 'split' ? 'split' : k}">${esc(t)}</span>`).join('')}</div>`;
-function hintText(c) {
-  if (c.cand && c.cand.length) {
-    const refs = c.cand.map(i => ITEMS[i].ref).join(' + ');
-    return `Closest in ledger: ${refs} · ${ITEMS[c.cand[0]].desc}`;
-  }
-  return c.hint || 'No ledger entry found';
-}
 function primaryLabel(c) {
   if (c.sug) return c.sug.action;
   return 'Resolve';
+}
+const rowLedger = c => (c.cand && c.cand.length ? c.cand : c.ledgerRef || []);
+function sidesHTML(c) {
+  const hasBank = !!c.bank;
+  const led = rowLedger(c);
+  const bb = hasBank ? '<span class="side bank" title="In bank statement">B</span>' : '';
+  const ll = led.length ? `<span class="side ledger" title="In ledger">L${led.length > 1 ? '×' + led.length : ''}</span>` : '';
+  const title = bb && ll ? 'In both, but they don’t agree' : bb ? 'In bank, not in ledger' : 'In ledger, not in bank';
+  return `<div class="sides" title="${title}">${bb}${bb && ll ? '<span class="x">↔</span>' : ''}${ll}</div>`;
+}
+function ledgerCell(c) {
+  const led = rowLedger(c);
+  if (!led.length) return '<div class="c-main"></div>';
+  const b = c.bank ? ITEMS[c.bank] : null;
+  if (led.length === 1) {
+    const l = ITEMS[led[0]];
+    const dateDiff = b && l.date !== b.date;
+    const amtDiff = b && l.amount !== b.amount;
+    const parts = [
+      dateDiff ? `<span class="diff-date">${fmtDate(l.date)}</span>` : fmtDate(l.date),
+      esc(l.ref),
+      amtDiff ? `<span class="warn num">${fmt(l.amount)}</span>` : '',
+      l.note ? `<span class="warn">${esc(l.note.split(',')[0])}</span>` : '',
+    ].filter(Boolean);
+    return `<div class="c-main"><div class="c-title">${esc(l.desc)}</div><div class="c-sub">${parts.join(' · ')}</div></div>`;
+  }
+  const total = sum(led);
+  const dup = c.tags.some(t => /Duplicate/.test(t[1]));
+  return `<div class="c-main">
+    <div class="c-title">${led.map(i => esc(ITEMS[i].ref)).join(' + ')} <span style="color:var(--text-3);font-weight:400">· ${esc(ITEMS[led[0]].desc.split(' — ')[0])}</span></div>
+    <div class="c-sub">${dup ? `${led.length} identical entries · <span class="warn num">${fmt(total)} total</span>` : `${led.length} entries · total <span class="num">${fmt(total)}</span>`}</div>
+  </div>`;
 }
 function cardRow(c) {
   const it = ITEMS[c.bank];
   const sel = c.id === state.selected ? ' sel' : '';
   return `<div class="row${sel}" data-card="${c.id}">
+    ${sidesHTML(c)}
     <span class="date">${fmtDate(it.date)}</span>
     <div class="c-main">
       <div class="c-title mono">${esc(it.desc)}${c.flag ? '<span class="flag-tag">Flagged</span>' : ''}</div>
-      <div class="c-sub">${c.sug ? '' : ''}${esc(hintText(c))}</div>
+      <div class="c-sub">${esc(it.ref)}</div>
     </div>
+    ${ledgerCell(c)}
     ${tagsHTML(c)}
     <div class="c-amt num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</div>
     <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
@@ -931,7 +959,7 @@ function renderUnmatched() {
       const pool = openLedgerPool();
       html += `<div class="warn-note">All bank transactions are matched, but the difference is ${fmtPlain(balances().diff)}. ${pool.length ? `These ledger entries are still unmatched: ${pool.map(i => ITEMS[i].ref).join(', ')}. Check the Matched tab for a transaction recorded as a new entry when it should have been matched.` : ''}</div>`;
     }
-    html += `<div class="row head"><span>Date</span><span>Bank transaction</span><span>Why it didn’t match</span><span style="text-align:right">Amount</span><span style="text-align:right">Action</span></div>`;
+    html += `<div class="row head"><span title="B = bank statement, L = ledger">Source</span><span>Date</span><span>Bank transaction</span><span>Ledger entry</span><span>Why it didn’t match</span><span style="text-align:right">Amount</span><span style="text-align:right">Action</span></div>`;
     html += rows.length ? rows.map(cardRow).join('') : (openCards().length ? `<div class="empty-group">Nothing matches this filter.</div>` : '');
   }
   document.getElementById('list').innerHTML = html;
@@ -1383,7 +1411,6 @@ function rejectSelected() {
   c.sug = null;
   c.cand = [];
   c.tags = [['missing', 'No match found']];
-  c.hint = 'You rejected Campfire’s suggestion';
   state.mode = 'default';
   render();
   toast('Suggestion removed. Record it as a new entry or match it manually.', true);
