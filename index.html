@@ -148,10 +148,25 @@
   .chev.open { transform: rotate(90deg); }
 
   .row {
-    display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(0, 300px) 128px 96px;
-    gap: 14px; align-items: center; padding: 10px 16px 10px 14px; min-height: 56px;
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 250px) 124px 196px;
+    gap: 14px; align-items: center; padding: 10px 16px 10px 16px; min-height: 58px;
     border-bottom: 1px solid var(--border); cursor: pointer; position: relative; background: var(--surface);
   }
+  .row.head { min-height: 0; cursor: default; position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; padding-top: 10px; padding-bottom: 10px; }
+  .row.head:hover { background: var(--surface-2); }
+  .row .date { color: var(--text-3); font-size: 12px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .tag { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; }
+  .tag.date { color: var(--blue); background: var(--blue-soft); border-color: #d3dff9; }
+  .tag.amount { color: var(--amber); background: var(--amber-soft); border-color: #f4dfb8; }
+  .tag.missing { color: var(--red); background: var(--red-soft); border-color: #f6cfca; }
+  .tag.split { color: var(--ledger); background: #f3ecfc; border-color: #e2d3f6; }
+  .tag.other { color: var(--text-2); background: var(--bg); border-color: var(--border); }
+  .act-btn { width: 100%; justify-content: center; overflow: hidden; text-overflow: ellipsis; }
+  .row.out { animation: out .28s ease forwards; }
+  @keyframes out { to { opacity: 0; transform: translateX(16px); } }
+  .yours-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--brand-ink); background: #fff1e8; border: 1px solid #f8d5bf; padding: 2px 7px; border-radius: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .warn-note { padding: 10px 16px; background: var(--amber-soft); color: var(--amber); font-size: 12.5px; border-bottom: 1px solid #f4dfb8; }
   .row:last-child { border-bottom: 0; }
   .row:hover { background: #fcfbf9; }
   .row.sel { background: #fff8f3; box-shadow: inset 3px 0 0 var(--brand); }
@@ -172,9 +187,7 @@
   .c-amt { text-align: right; white-space: nowrap; }
   .amt-pos { color: var(--green); }
   .c-act { display: flex; justify-content: flex-end; }
-  .c-act .btn { opacity: 0; transition: opacity .1s; }
-  .row:hover .c-act .btn, .row.sel .c-act .btn { opacity: 1; }
-  .row.resolved .c-main, .row.resolved .c-amt, .row.resolved .sides { opacity: .6; }
+  .row:hover .act-btn, .row.sel .act-btn { border-color: var(--text); }
   .row.flash { animation: flash 1s ease; }
   @keyframes flash { from { background: var(--green-soft); } to { background: var(--surface); } }
 
@@ -356,9 +369,9 @@
   .locked-note { font-size: 12px; color: var(--text-3); }
 
   @media (max-width: 1280px) {
-    .row { grid-template-columns: 54px minmax(0, 1fr) minmax(0, 220px) 118px 84px; }
-    body.drawer-open .row { grid-template-columns: 54px minmax(0, 1fr) 118px; }
-    body.drawer-open .row .c-sug, body.drawer-open .row .c-act { display: none; }
+    .row { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 190px) 116px 170px; }
+    body.drawer-open .row { grid-template-columns: 52px minmax(0, 1fr) 116px; }
+    body.drawer-open .row > .tags, body.drawer-open .row > .c-act { display: none; }
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
     body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
     body.drawer-open .sum-cell.bal { display: none; }
@@ -404,7 +417,7 @@
 
     <div class="tabs-bar">
       <button class="tab on" data-tab="unmatched">Unmatched <span class="badge" id="tabUnmatchedCount"></span></button>
-      <button class="tab" data-tab="auto">Auto-matched by Campfire <span class="badge" id="tabAutoCount"></span></button>
+      <button class="tab" data-tab="auto">Matched <span class="badge" id="tabAutoCount"></span></button>
       <span class="spacer"></span>
       <div class="tab-tools" id="tabTools"></div>
     </div>
@@ -421,140 +434,184 @@
 
 <script>
 /* =========================================================
-   Data — unmatched items
+   Data — 14 unmatched bank transactions
    ========================================================= */
 const STATEMENT_BALANCE = 218490612; // cents
-const GL_BALANCE        = 218543165; // cents
+const GL_BALANCE        = 242096905; // cents
 
 const ACCOUNTS = [
-  { code: '6430', name: 'Cloud hosting' },
   { code: '6420', name: 'Software & subscriptions' },
+  { code: '6430', name: 'Cloud hosting' },
   { code: '6810', name: 'Bank fees & charges' },
+  { code: '6815', name: 'Wire & transfer fees' },
   { code: '7010', name: 'Interest income' },
   { code: '1200', name: 'Accounts receivable' },
+  { code: '1015', name: 'Cash – SVB Operating' },
   { code: '6100', name: 'Payroll expense' },
   { code: '6900', name: 'Miscellaneous expense' },
   { code: '1999', name: 'Suspense / clearing' },
 ];
-const acctName = c => (ACCOUNTS.find(a => a.code === c) || {}).name || c;
+const acctName = c => (ACCOUNTS.find(a => a.code === c) || {}).name || (c === '1010' ? 'Cash – Chase Operating' : c);
 
 const ITEMS = {
-  b1:  { id: 'b1',  side: 'bank',   date: '2026-10-03', desc: 'STRIPE TRANSFER ST-8X2K4Q', ref: 'ACH credit', amount: 4821055 },
-  l1:  { id: 'l1',  side: 'ledger', date: '2026-10-02', desc: 'Stripe payout — Sep 30 batch', ref: 'JE-2241', amount: 4821055 },
-  b3:  { id: 'b3',  side: 'bank',   date: '2026-10-21', desc: 'GUSTO PAYROLL NET 102126', ref: 'ACH debit', amount: -18640218 },
-  l3a: { id: 'l3a', side: 'ledger', date: '2026-10-21', desc: 'Payroll Oct 15–21 — Engineering & Product', ref: 'JE-2276', amount: -14211840 },
-  l3b: { id: 'l3b', side: 'ledger', date: '2026-10-21', desc: 'Payroll Oct 15–21 — G&A and Sales', ref: 'JE-2277', amount: -4428378 },
-  b4:  { id: 'b4',  side: 'bank',   date: '2026-10-31', desc: 'MONTHLY SERVICE FEE', ref: 'Bank fee', amount: -4500 },
-  b5:  { id: 'b5',  side: 'bank',   date: '2026-10-31', desc: 'INTEREST PAYMENT', ref: 'Interest', amount: 31247 },
-  l4:  { id: 'l4',  side: 'ledger', date: '2026-10-29', desc: 'Check #10482 — Brightline Facilities', ref: 'CHK-10482', amount: -320000 },
-  l5:  { id: 'l5',  side: 'ledger', date: '2026-10-31', desc: 'Customer payment — Globex Inc.', ref: 'PMT-0871', amount: 1500000 },
-  b2:  { id: 'b2',  side: 'bank',   date: '2026-10-14', desc: 'AMAZON WEB SERVICES AWS.AMAZON.CO WA', ref: 'ACH debit', amount: -1284730 },
-  l2:  { id: 'l2',  side: 'ledger', date: '2026-10-14', desc: 'Amazon Web Services — Inv. 4417-0926', ref: 'BILL-1187', amount: -1287430 },
-  b8:  { id: 'b8',  side: 'bank',   date: '2026-10-28', desc: 'DEPOSIT REF 99812 ACME CORP', ref: 'Deposit', amount: 750000 },
-  b7:  { id: 'b7',  side: 'bank',   date: '2026-10-24', desc: 'ACH DEBIT NOTION LABS INC', ref: 'ACH debit', amount: -192000 },
-  l6:  { id: 'l6',  side: 'ledger', date: '2026-10-09', desc: 'Figma — annual subscription', ref: 'JE-2304', amount: -540000 },
+  b1:  { side: 'bank', date: '2026-10-03', desc: 'STRIPE TRANSFER ST-8X2K4Q', ref: 'ACH credit', amount: 4821055 },
+  b2:  { side: 'bank', date: '2026-10-14', desc: 'AMAZON WEB SERVICES AWS.AMAZON.CO WA', ref: 'ACH debit', amount: -1284730 },
+  b3:  { side: 'bank', date: '2026-10-21', desc: 'GUSTO PAYROLL NET 102126', ref: 'ACH debit', amount: -18640218 },
+  b4:  { side: 'bank', date: '2026-10-31', desc: 'MONTHLY SERVICE FEE', ref: 'Bank fee', amount: -4500 },
+  b5:  { side: 'bank', date: '2026-10-31', desc: 'INTEREST PAYMENT', ref: 'Interest', amount: 31247 },
+  b6:  { side: 'bank', date: '2026-10-28', desc: 'DEPOSIT REF 99812 ACME CORP', ref: 'Deposit', amount: 750000 },
+  b7:  { side: 'bank', date: '2026-10-24', desc: 'ACH DEBIT NOTION LABS INC', ref: 'ACH debit', amount: -192000 },
+  b8:  { side: 'bank', date: '2026-10-16', desc: 'WIRE IN BRIGHTWAVE MEDIA GMBH', ref: 'Incoming wire', amount: 2341260 },
+  b9:  { side: 'bank', date: '2026-10-20', desc: 'CHECK 10471', ref: 'Check paid', amount: -215000 },
+  b10: { side: 'bank', date: '2026-10-22', desc: 'ACH CREDIT HLI HOLDINGS LLC', ref: 'ACH credit', amount: 1800000 },
+  b11: { side: 'bank', date: '2026-10-09', desc: 'FIGMA.COM SAN FRANCISCO CA', ref: 'ACH debit', amount: -540000 },
+  b12: { side: 'bank', date: '2026-10-15', desc: 'ONLINE TRANSFER TO SAV ...7730 CONF# 88213', ref: 'Transfer', amount: -25000000 },
+  b13: { side: 'bank', date: '2026-10-27', desc: 'ACH RETURN R01 INITECH', ref: 'Returned item', amount: -980000 },
+  b14: { side: 'bank', date: '2026-10-29', desc: 'ACH CREDIT UMBRELLA CORP INV1040 PMT 1 OF 2', ref: 'ACH credit', amount: 1250000 },
+
+  l1:   { side: 'ledger', inGL: true, date: '2026-10-02', desc: 'Stripe payout — Sep 30 batch', ref: 'JE-2241', amount: 4821055 },
+  l2:   { side: 'ledger', inGL: true, date: '2026-10-14', desc: 'Amazon Web Services — Inv. 4417-0926', ref: 'BILL-1187', amount: -1287430 },
+  l3a:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — Engineering & Product', ref: 'JE-2276', amount: -14211840 },
+  l3b:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — G&A and Sales', ref: 'JE-2277', amount: -4428378 },
+  l8:   { side: 'ledger', inGL: true, date: '2026-10-16', desc: 'Customer payment — Brightwave Media GmbH, INV-1031', ref: 'PMT-0855', amount: 2345000 },
+  l9:   { side: 'ledger', inGL: true, date: '2026-10-06', desc: 'Check #10471 — Pacific Janitorial', ref: 'CHK-10471', amount: -215000 },
+  l10:  { side: 'ledger', inGL: true, date: '2026-10-22', desc: 'Customer payment — Hooli Inc., INV-1036', ref: 'PMT-0861', amount: 1800000 },
+  l11a: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (bill pay sync)', ref: 'JE-2291', amount: -540000 },
+  l11b: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (entered by J. Chen)', ref: 'JE-2304', amount: -540000 },
+  l12:  { side: 'ledger', context: true, date: '2026-10-15', desc: 'Transfer to Chase Savings ••7730', ref: 'JE-2268', amount: -25000000, note: 'Cash side posted to 1015 · SVB Operating, not 1010' },
+  l13:  { side: 'ledger', context: true, date: '2026-10-08', desc: 'Customer payment — Initech, INV-1022', ref: 'PMT-0848', amount: 980000, note: 'Already matched to the Oct 8 deposit' },
 };
 
 const INITIAL_CARDS = [
-  { id: 'c1', items: ['b1', 'l1'], sug: {
-      type: 'match', conf: 'high', score: 98,
+  { id: 'c1', bank: 'b1', cand: ['l1'], tags: [['date', 'Date off by 1 day']], sug: {
+      type: 'match', action: 'Match to JE-2241', glAdj: 0,
       title: 'Same Stripe payout, posted one day apart',
-      short: 'Match · same payout, 1 day apart',
       reasons: [
         'Amounts match exactly: $48,210.55.',
         'Stripe batches settle T+1. The ledger entry uses the payout date (Oct 2) and the bank uses the settlement date (Oct 3).',
         'The Stripe payout ID <span class="num">po_1Q8X2K4Q</span> matches the bank reference <span class="num">ST-8X2K4Q</span>.',
-      ],
-  }},
-  { id: 'c2', items: ['b3', 'l3a', 'l3b'], sug: {
-      type: 'match', conf: 'high', score: 96,
-      title: 'One Gusto payroll debit covers two payroll entries',
-      short: 'Match 1 → 2 · payroll split by department',
+      ] } },
+  { id: 'c2', bank: 'b2', cand: ['l2'], tags: [['amount', 'Amount off by $27.00']], sug: {
+      type: 'match_adjust', action: 'Match & fix bill amount', glAdj: 2700,
+      title: 'Same AWS payment. The bill was entered with two digits swapped.',
+      head: 'Corrects BILL-1187 from $12,874.30 to $12,847.30, then matches',
+      lines: [['1010', 27_00, 0], ['6430', 0, 27_00]],
       reasons: [
-        'The two journal entries add up to the bank debit exactly: $142,118.40 + $44,283.78 = $186,402.18.',
-        'Gusto pulls net pay in one ACH. Your team books payroll by department, so it is always split this way. Sep and Aug were matched the same way.',
+        '<b>12,847</b> vs <b>12,874</b>: the two middle digits were swapped when the bill was entered.',
+        'The attached AWS invoice PDF shows $12,847.30, which matches the bank. <a class="source-chip" href="#">Invoice 4417-0926.pdf</a>',
+        'Same vendor and date, and no other AWS activity this month.',
+      ] } },
+  { id: 'c3', bank: 'b3', cand: ['l3a', 'l3b'], tags: [['split', 'Split into 2 entries']], sug: {
+      type: 'match', action: 'Match to 2 entries', glAdj: 0,
+      title: 'One Gusto payroll debit covers two payroll entries',
+      reasons: [
+        '$142,118.40 + $44,283.78 = $186,402.18, exactly the bank debit.',
+        'Gusto pulls net pay in one ACH, and your team books payroll by department. Sep and Aug were matched the same way.',
         'All three are dated Oct 21. The bank memo <span class="num">102126</span> is the pay date.',
-      ],
-  }},
-  { id: 'c3', items: ['b4'], sug: {
-      type: 'je', conf: 'high', score: 99, account: '6810', memo: 'Chase monthly service fee — Oct 2026',
-      title: 'Record the monthly bank service fee',
-      short: 'Create entry · 6810 Bank fees',
+      ] } },
+  { id: 'c4', bank: 'b4', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Chase charges this monthly · usually 6810 Bank fees', sug: {
+      type: 'je', action: 'Record bank fee', account: '6810', memo: 'Chase monthly service fee — Oct 2026',
+      title: 'Monthly bank service fee hasn’t been recorded yet',
       reasons: [
         'Chase charges $45.00 on the last business day of every month.',
         'The last 11 months were all posted to 6810 Bank fees & charges.',
-      ],
-  }},
-  { id: 'c4', items: ['b5'], sug: {
-      type: 'je', conf: 'high', score: 99, account: '7010', memo: 'Chase interest earned — Oct 2026',
-      title: 'Record interest earned for October',
-      short: 'Create entry · 7010 Interest income',
+      ] } },
+  { id: 'c5', bank: 'b5', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Monthly interest · usually 7010 Interest income', sug: {
+      type: 'je', action: 'Record interest', account: '7010', memo: 'Chase interest earned — Oct 2026',
+      title: 'October interest hasn’t been recorded yet',
       reasons: [
         'Interest is credited monthly and is only known once the statement arrives.',
         'Prior months were posted to 7010 Interest income. September was $298.12.',
-      ],
-  }},
-  { id: 'c5', items: ['l4'], sug: {
-      type: 'timing', timing: 'outstanding', conf: 'high', score: 94,
-      title: 'Check written Oct 29 has not cleared yet',
-      short: 'Outstanding check · carry to November',
-      reasons: [
-        'Check #10482 was mailed 2 days before month end. Brightline checks usually clear in 4–6 days.',
-        'No bank debit for $3,200.00 or check #10482 appeared in October.',
-      ],
-      bankNote: 'Not on the October statement. Campfire will match it automatically when it clears.',
-  }},
-  { id: 'c6', items: ['l5'], sug: {
-      type: 'timing', timing: 'transit', conf: 'high', score: 97,
-      title: 'Deposit recorded Oct 31 landed at the bank Nov 2',
-      short: 'Deposit in transit · cleared Nov 2',
-      reasons: [
-        'The live bank feed shows <span class="num">DEPOSIT GLOBEX INC</span> for $15,000.00 on Nov 2.',
-        'The payment was received and recorded on Oct 31, a Saturday, so the bank processed it the next business day.',
-      ],
-      bankNote: 'Seen in the November bank feed: Nov 2 · DEPOSIT GLOBEX INC · +$15,000.00',
-  }},
-  { id: 'c7', items: ['b2', 'l2'], sug: {
-      type: 'match_adjust', conf: 'medium', score: 82,
-      title: 'Likely the same AWS payment, with a typo in the ledger',
-      short: 'Match & fix ledger · likely a typo',
-      reasons: [
-        'The amounts differ by $27.00. <b>12,847</b> vs <b>12,874</b> looks like two digits were swapped when the bill was entered.',
-        'The attached AWS invoice PDF shows a total of $12,847.30, which matches the bank. <a class="source-chip" href="#">Invoice 4417-0926.pdf</a>',
-        'Same vendor, same date, and no other AWS activity this month.',
-      ],
-  }},
-  { id: 'c8', items: ['b8'], sug: {
-      type: 'apply_invoice', conf: 'medium', score: 88, account: '1200', invoice: 'INV-1043',
-      title: 'Customer payment for open invoice INV-1043',
-      short: 'Apply to INV-1043 · Acme Corp',
+      ] } },
+  { id: 'c6', bank: 'b6', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Found open invoice INV-1043 · Acme Corp · $7,500.00', sug: {
+      type: 'post', action: 'Apply to INV-1043', glAdj: 750000,
+      title: 'Customer payment for Acme’s open invoice INV-1043',
+      ghost: { desc: 'Payment received — Acme Corp, INV-1043', acct: '1200 Accounts receivable' },
+      lines: [['1010', 750000, 0], ['1200', 0, 750000, 'INV-1043']],
+      note: 'Marks INV-1043 as paid in AR.',
+      ledgerText: 'New receipt · applied to INV-1043',
       reasons: [
         'Acme Corp has exactly one open invoice for $7,500.00 (INV-1043, due Oct 25).',
-        'The bank reference <span class="num">99812</span> does not appear on the invoice. Acme usually pays without a remittance reference.',
-        'No other open AR items for Acme Corp.',
-      ],
-  }},
-  { id: 'c9', items: ['b7'], sug: {
-      type: 'je', conf: 'medium', score: 74, account: '6420', memo: 'Notion Labs — Oct 2026 subscription',
-      title: 'Notion charged by ACH instead of the company card',
-      short: 'Create entry · 6420 Software',
+        'The bank reference <span class="num">99812</span> isn’t on the invoice. Acme usually pays without a remittance reference.',
+      ] } },
+  { id: 'c7', bank: 'b7', cand: [], tags: [['missing', 'Not in ledger']], hint: 'Usually paid by Amex · coded to 6420 Software', sug: {
+      type: 'je', action: 'Record expense', account: '6420', memo: 'Notion Labs — Oct 2026 subscription',
+      title: 'Notion charged the bank directly instead of the company card',
       reasons: [
         'Notion charged $1,920.00 in Jul, Aug and Sep. Each was coded to 6420 Software & subscriptions.',
         'Those charges came through the Amex card. This month Notion debited the bank directly, so no bill was created.',
         'Worth checking whether Amex also charged Notion in October, in which case this could be a double payment.',
-      ],
-  }},
-  { id: 'c10', items: ['l6'], sug: {
-      type: 'void', conf: 'medium', score: 86, dupOf: 'JE-2291',
-      title: 'Figma subscription was entered twice',
-      short: 'Void duplicate · same as JE-2291',
+      ] } },
+  { id: 'c8', bank: 'b8', cand: ['l8'], tags: [['amount', 'Amount off by $37.40']], sug: {
+      type: 'match_adjust', action: 'Match & book wire fee', glAdj: -3740,
+      title: 'Brightwave’s wire arrived short by the intermediary bank fee',
+      head: 'Matches PMT-0855 and books the $37.40 deducted in transit as a wire fee',
+      lines: [['6815', 3740, 0], ['1010', 0, 3740]],
       reasons: [
-        'JE-2291 has the same vendor, amount and date, and is already matched to the bank debit <span class="num">FIGMA.COM</span> on Oct 9.',
+        'Brightwave paid INV-1031 ($23,450.00) by international wire. The bank received $23,412.60.',
+        'The $37.40 gap is the intermediary bank’s fee. Brightwave’s last two wires were short by $35.00 and $38.10.',
+        'The invoice is billed in USD, so no FX difference is involved.',
+      ] } },
+  { id: 'c9', bank: 'b9', cand: ['l9'], tags: [['date', 'Date off by 14 days']], sug: {
+      type: 'match', action: 'Match to CHK-10471', glAdj: 0,
+      title: 'Check #10471 was cashed two weeks after it was written',
+      reasons: [
+        'The check number and amount ($2,150.00) match exactly.',
+        'Campfire only auto-matches within 3 days, so this one waited for you.',
+        'Pacific Janitorial usually deposits checks 1–3 weeks after receiving them.',
+      ] } },
+  { id: 'c10', bank: 'b10', cand: ['l10'], tags: [['other', 'Payer name differs']], sug: {
+      type: 'match', action: 'Match to PMT-0861', glAdj: 0,
+      title: 'Hooli paid through its parent company, HLI Holdings',
+      reasons: [
+        'HLI Holdings LLC is the parent company that pays Hooli’s invoices. Their last 4 payments came from this name.',
+        'Amount and date match PMT-0861 exactly ($18,000.00, Oct 22).',
+        'No other open receipts for $18,000.00.',
+      ] } },
+  { id: 'c11', bank: 'b11', cand: ['l11a', 'l11b'], tags: [['other', 'Duplicate in ledger']], sug: {
+      type: 'match_void', action: 'Match & void duplicate', glAdj: 540000, keep: 'l11a', void: 'l11b',
+      title: 'The Figma subscription was entered twice in the ledger',
+      head: 'Matches JE-2291 and voids JE-2304 with a reversing entry',
+      lines: [['1010', 540000, 0], ['6420', 0, 540000]],
+      reasons: [
+        'JE-2291 and JE-2304 have the same vendor, amount and date. Only one Figma debit hit the bank.',
         'JE-2291 came from the bill-pay sync. JE-2304 was entered by hand by J. Chen 40 minutes later.',
-        'Only one Figma debit hit the bank in October.',
-      ],
-      bankNote: 'Already matched: Oct 9 · FIGMA.COM SAN FRANCISCO · −$5,400.00 ↔ JE-2291',
-  }},
+      ] } },
+  { id: 'c12', bank: 'b12', cand: [], ctx: ['l12'], tags: [['other', 'Booked to wrong account']], hint: 'Found JE-2268, posted to 1015 SVB Operating', sug: {
+      type: 'post', action: 'Reclass JE-2268 to 1010', glAdj: -25000000,
+      title: 'The savings transfer was booked against the wrong cash account',
+      head: 'Moves the cash side of JE-2268 from 1015 SVB Operating to 1010 Chase Operating',
+      lines: [['1015', 25000000, 0], ['1010', 0, 25000000]],
+      ledgerText: 'JE-2268 · reclassed to 1010',
+      reasons: [
+        'JE-2268 records a $250,000.00 transfer to Chase Savings ••7730 on Oct 15, but the cash side was posted to 1015 SVB Operating.',
+        'SVB’s October statement has no matching outflow.',
+        'The confirmation number in the JE memo (88213) matches this bank transaction.',
+      ] } },
+  { id: 'c13', bank: 'b13', cand: [], ctx: ['l13'], tags: [['other', 'Returned payment'], ['missing', 'Not in ledger']], hint: 'Reverses Initech payment PMT-0848 from Oct 8', sug: {
+      type: 'post', action: 'Reverse PMT-0848', glAdj: -980000,
+      title: 'Initech’s Oct 8 payment bounced',
+      head: 'Reverses PMT-0848 and reopens INV-1022',
+      lines: [['1200', 980000, 0, 'Initech · INV-1022'], ['1010', 0, 980000]],
+      note: 'Reopens INV-1022 in AR and notifies the AR owner.',
+      ghost: { desc: 'Returned payment — Initech, INV-1022 (R01)', acct: '1200 Accounts receivable' },
+      ledgerText: 'Reversal of PMT-0848',
+      reasons: [
+        'Return code R01 means insufficient funds.',
+        'The amount and the original trace number match PMT-0848, Initech’s $9,800.00 payment on Oct 8.',
+        'INV-1022 needs to be reopened so collections can follow up.',
+      ] } },
+  { id: 'c14', bank: 'b14', cand: [], tags: [['amount', 'Partial payment']], hint: 'Found open invoice INV-1040 · Umbrella Corp · $25,000.00', sug: {
+      type: 'post', action: 'Apply to INV-1040', glAdj: 1250000,
+      title: 'Umbrella paid the first half of INV-1040',
+      ghost: { desc: 'Partial payment — Umbrella Corp, INV-1040', acct: '1200 Accounts receivable' },
+      lines: [['1010', 1250000, 0], ['1200', 0, 1250000, 'INV-1040']],
+      note: 'INV-1040 stays open with $12,500.00 still due.',
+      ledgerText: 'New receipt · partial on INV-1040',
+      reasons: [
+        'INV-1040 for $25,000.00 is Umbrella’s only open invoice. This payment is exactly half.',
+        'The bank memo says <span class="num">INV1040 PMT 1 OF 2</span>, and Umbrella’s contract allows a 50/50 split.',
+      ] } },
 ];
 
 /* =========================================================
@@ -606,27 +663,22 @@ const AUTO = (() => {
     const n = out.length + 1;
     out.push({
       id: 'a' + n, rule,
-      conf: rule === 'window' ? between(95, 98) : rule === 'exact' ? 99 : 100,
-      bank:   { id: 'ab' + n, side: 'bank',   date: bankDate, desc: bankDesc, ref: amount > 0 ? 'ACH credit' : 'ACH debit', amount },
-      ledger: { id: 'al' + n, side: 'ledger', date,           desc: ledgerDesc, ref, amount },
+      bank:   { side: 'bank',   date: bankDate, desc: bankDesc, ref: amount > 0 ? 'ACH credit' : 'ACH debit', amount },
+      ledger: { side: 'ledger', inGL: true, date, desc: ledgerDesc, ref, amount },
     });
   };
-  // Rent
   add('2026-10-01', '2026-10-01', 'WEWORK LEASE 4471', 'Office lease — October', 'BILL-' + (bill++), -2850000, 'billpay');
-  // Payroll + taxes for other weeks
   [['2026-10-07', 'Oct 1–7'], ['2026-10-14', 'Oct 8–14'], ['2026-10-28', 'Oct 22–28']].forEach(([d, p]) => {
     const tag = d.slice(5, 7) + d.slice(8, 10) + '26';
     add(d, d, `GUSTO PAYROLL NET ${tag}`, `Payroll ${p} — net pay`, 'JE-' + (je++), -between(17800000, 19200000), 'recurring');
     add(d, d, `GUSTO TAX ${tag}`, `Payroll taxes ${p}`, 'JE-' + (je++), -between(5200000, 6100000), 'recurring');
   });
   add('2026-10-21', '2026-10-21', 'GUSTO TAX 102126', 'Payroll taxes Oct 15–21', 'JE-' + (je++), -5684210, 'recurring');
-  // Stripe payouts every business day (except Oct 2→3 which is unmatched)
   days.forEach(d => {
     if (d === '2026-10-02') return;
     const code = Array.from({ length: 6 }, () => pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.split(''))).join('');
     add(d, shift(d, 1) > '2026-10-31' ? d : shift(d, 1), `STRIPE TRANSFER ST-${code}`, `Stripe payout — ${new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} batch`, 'JE-' + (je++), between(900000, 6200000), 'ref');
   });
-  // Each vendor bills once a month
   vendors.forEach(v => {
     const d = pick(days);
     const lag = rnd() < 0.25 ? between(1, 3) : 0;
@@ -634,7 +686,6 @@ const AUTO = (() => {
     const rule = lag ? 'window' : rnd() < 0.6 ? 'billpay' : 'exact';
     add(d, bd, `${v.b} ${between(1000, 9999)}`, `${v.n} — October`, rule === 'billpay' ? 'BILL-' + (bill++) : 'JE-' + (je++), -between(v.r[0] * 100, v.r[1] * 100), rule);
   });
-  // Fill to 318 with customer receipts and employee expense reimbursements
   const employees = ['A. Patel', 'B. Nguyen', 'C. Romero', 'D. Kim', 'E. Walsh', 'F. Osei', 'G. Larsen', 'H. Ito', 'I. Moreau', 'J. Chen', 'K. Adeyemi', 'L. Silva', 'M. Rossi', 'N. Haddad', 'O. Berg', 'P. Shah'];
   while (out.length < 318) {
     const d = pick(days);
@@ -656,25 +707,26 @@ const AUTO_BY_ID = Object.fromEntries(AUTO.map(a => [a.id, a]));
    State
    ========================================================= */
 let state = {
-  cards: JSON.parse(JSON.stringify(INITIAL_CARDS)).map(c => ({ ...c, status: 'open', flag: null, edits: {} })),
+  cards: JSON.parse(JSON.stringify(INITIAL_CARDS)).map(c => ({ ...c, status: 'open', flag: null, edits: {}, resolvedAt: 0 })),
   tab: 'unmatched',
   selected: 'c1',
-  autoSel: null,
+  matchedSel: null,          // 'card:<id>' | 'auto:<id>'
   drawer: false,
   filter: 'all',
+  matchedBy: 'all',
   autoQuery: '',
   autoRule: 'all',
-  mode: 'default',          // 'default' | 'match'
+  mode: 'default',           // 'default' | 'match' | 'je'
   matchPick: [],
   unmatchedAuto: [],
   showBreakdown: false,
-  showResolved: false,
-  sections: {},             // user's open/closed preference for drawer sections
+  sections: {},
   submitted: false,
   seq: 100,
+  clock: 0,
 };
 const history = [];
-const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'showBreakdown', 'showResolved', 'sections'];
+const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'filter'];
 const snapshot = () => history.push(JSON.stringify(state));
 function undo() {
   if (!history.length) return;
@@ -688,10 +740,7 @@ function undo() {
 /* =========================================================
    Helpers
    ========================================================= */
-const fmt = c => {
-  const s = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return (c < 0 ? '−' : c > 0 ? '+' : '') + '$' + s;
-};
+const fmt = c => (c < 0 ? '−' : c > 0 ? '+' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtPlain = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const dayDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
@@ -700,38 +749,27 @@ const sum = ids => ids.reduce((t, id) => t + ITEMS[id].amount, 0);
 const card = id => state.cards.find(c => c.id === id);
 const openCards = () => state.cards.filter(c => c.status === 'open');
 const resolvedCards = () => state.cards.filter(c => c.status === 'resolved');
-const cardSides = c => ({ b: c.items.filter(i => ITEMS[i].side === 'bank'), l: c.items.filter(i => ITEMS[i].side === 'ledger') });
-const cardKind = c => {
-  const { b, l } = cardSides(c);
-  if (b.length && l.length) return { key: 'both', label: 'On both sides, recorded differently', short: 'Bank ↔ Ledger' };
-  if (b.length) return { key: 'bank', label: 'Bank only · missing from ledger', short: 'Bank only' };
-  return { key: 'ledger', label: 'Ledger only · not at bank', short: 'Ledger only' };
-};
-const totalItems = () => state.cards.reduce((n, c) => n + c.items.length, 0);
-const resolvedItemCount = () => resolvedCards().reduce((n, c) => n + c.items.length, 0);
-const openItemCount = () => openCards().reduce((n, c) => n + c.items.length, 0);
+const totalItems = () => state.cards.length;
 const autoList = () => AUTO.filter(a => !state.unmatchedAuto.includes(a.id));
+const tagKinds = c => c.tags.map(t => t[0]);
 
-function balances() {
-  let bankAdj = 0, glAdj = 0;
-  const transit = [], outstanding = [], jes = [], corrections = [], voids = [];
-  resolvedCards().forEach(c => {
-    const r = c.resolution;
-    if (r.type === 'timing') {
-      c.items.forEach(i => { bankAdj += ITEMS[i].amount; (ITEMS[i].amount > 0 ? transit : outstanding).push(ITEMS[i]); });
-    } else if (r.type === 'je' || r.type === 'apply_invoice') {
-      c.items.forEach(i => { glAdj += ITEMS[i].amount; jes.push({ item: ITEMS[i], r }); });
-    } else if (r.type === 'match_adjust') {
-      const { b, l } = cardSides(c);
-      const d = sum(b) - sum(l);
-      glAdj += d; corrections.push({ c, d });
-    } else if (r.type === 'void') {
-      c.items.forEach(i => { glAdj -= ITEMS[i].amount; voids.push(ITEMS[i]); });
-    }
+function usedLedger() {
+  const used = new Set();
+  resolvedCards().forEach(c => (c.resolution.used || []).concat(c.resolution.voided || []).forEach(id => used.add(id)));
+  return used;
+}
+function openLedgerPool() {
+  const used = usedLedger();
+  return Object.keys(ITEMS).filter(id => {
+    if (!ITEMS[id].inGL || used.has(id)) return false;
+    if (id.startsWith('al')) return state.unmatchedAuto.includes(id.slice(2));
+    return true;
   });
-  const adjBank = STATEMENT_BALANCE + bankAdj;
+}
+function balances() {
+  const glAdj = resolvedCards().reduce((t, c) => t + (c.resolution.glAdj || 0), 0);
   const adjGL = GL_BALANCE + glAdj;
-  return { adjBank, adjGL, diff: adjBank - adjGL, transit, outstanding, jes, corrections, voids };
+  return { adjBank: STATEMENT_BALANCE, adjGL, glAdj, diff: STATEMENT_BALANCE - adjGL };
 }
 const isDone = () => openCards().length === 0 && balances().diff === 0;
 
@@ -752,6 +790,7 @@ const I = {
   close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   search: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   link: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  user: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 };
 
 /* =========================================================
@@ -766,11 +805,8 @@ function renderHeader() {
 
   const b = balances();
   const total = totalItems();
-  const resolved = resolvedItemCount();
+  const resolved = resolvedCards().length;
   const pct = total ? Math.round(resolved / total * 100) : 100;
-  const transitSum = b.transit.reduce((t, i) => t + i.amount, 0);
-  const outSum = b.outstanding.reduce((t, i) => t + i.amount, 0);
-  const glChanges = b.adjGL - GL_BALANCE;
   const flagged = openCards().filter(c => c.flag).length;
 
   const el = document.getElementById('summary');
@@ -778,7 +814,7 @@ function renderHeader() {
   el.innerHTML = `
     <div class="sum-row">
       <div class="sum-cell bal">
-        <div class="sum-label">${I.bank} Adjusted bank</div>
+        <div class="sum-label">${I.bank} Bank statement</div>
         <div class="sum-value num">${fmtPlain(b.adjBank)}</div>
       </div>
       <div class="sum-cell bal">
@@ -792,8 +828,8 @@ function renderHeader() {
       <div class="sum-progress">
         <div class="t">
           ${done
-            ? `<span><b style="color:var(--green)">${I.check} All ${total} items resolved.</b> Bank and ledger agree.</span>`
-            : `<span><b>${resolved} of ${total}</b> resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>Done at 0 open and $0.00</span>`}
+            ? `<span><b style="color:var(--green)">${I.check} All ${total} bank transactions matched.</b> Bank and ledger agree.</span>`
+            : `<span><b>${resolved} of ${total}</b> matched${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>Done at 0 unmatched and $0.00</span>`}
         </div>
         <div class="bar"><span style="width:${pct}%"></span></div>
       </div>
@@ -806,35 +842,37 @@ function renderHeader() {
     <div class="breakdown">
       <div>
         <div class="row"><span>Oct 31 bank statement</span><span class="num">${fmtPlain(STATEMENT_BALANCE)}</span></div>
-        <div class="row"><span>+ Deposits in transit</span><span class="num">${transitSum ? fmt(transitSum) : '—'}</span></div>
-        <div class="row"><span>− Outstanding checks</span><span class="num">${outSum ? fmt(outSum) : '—'}</span></div>
-        <div class="row total"><span>Adjusted bank balance</span><span class="num">${fmtPlain(b.adjBank)}</span></div>
+        <div class="row"><span>Auto-matched by Campfire</span><span>${autoList().length} transactions</span></div>
+        <div class="row"><span>Matched by you</span><span>${resolved} of ${total}</span></div>
       </div>
       <div>
         <div class="row"><span>GL 1010 as of Oct 31</span><span class="num">${fmtPlain(GL_BALANCE)}</span></div>
-        <div class="row"><span>± Entries &amp; corrections from this rec</span><span class="num">${glChanges ? fmt(glChanges) : '—'}</span></div>
-        <div class="row"><span>&nbsp;</span><span></span></div>
+        <div class="row"><span>± Entries &amp; corrections from this rec</span><span class="num">${b.glAdj ? fmt(b.glAdj) : '—'}</span></div>
         <div class="row total"><span>Adjusted ledger balance</span><span class="num">${fmtPlain(b.adjGL)}</span></div>
       </div>
     </div>` : ''}`;
 
-  const openN = openItemCount();
+  const openN = openCards().length;
   const uc = document.getElementById('tabUnmatchedCount');
   uc.textContent = openN ? openN : '✓';
   uc.className = 'badge' + (openN ? '' : ' ok');
-  document.getElementById('tabAutoCount').textContent = autoList().length;
+  document.getElementById('tabAutoCount').textContent = autoList().length + resolved;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === state.tab));
 }
 
+const FILTERS = [['all', 'All'], ['missing', 'Not in ledger'], ['amount', 'Amount differs'], ['date', 'Date differs'], ['other', 'Other']];
 function renderTools() {
   const el = document.getElementById('tabTools');
   if (state.tab === 'unmatched') {
-    el.innerHTML = `<div class="seg" id="filterSeg">
-      ${[['all', 'All'], ['bank', 'Bank only'], ['ledger', 'Ledger only'], ['both', 'Both sides']].map(([k, l]) => `<button data-f="${k}" class="${state.filter === k ? 'on' : ''}">${l}</button>`).join('')}
+    el.innerHTML = `<div class="seg">
+      ${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${state.filter === k ? 'on' : ''}">${l}</button>`).join('')}
     </div>`;
   } else {
     const active = document.activeElement && document.activeElement.id === 'autoSearch';
     el.innerHTML = `
+      <div class="seg">
+        ${[['all', 'All'], ['you', 'By you'], ['campfire', 'By Campfire']].map(([k, l]) => `<button data-mb="${k}" class="${state.matchedBy === k ? 'on' : ''}">${l}</button>`).join('')}
+      </div>
       <select class="select-sm" id="ruleSel">
         <option value="all">All match methods</option>
         ${Object.entries(RULES).map(([k, r]) => `<option value="${k}" ${state.autoRule === k ? 'selected' : ''}>${r.label}</option>`).join('')}
@@ -847,115 +885,107 @@ function renderTools() {
 /* =========================================================
    Render: unmatched list
    ========================================================= */
-function confBadge(s) {
-  if (!s) return '<span class="conf none">No suggestion</span>';
-  return `<span class="conf ${s.conf}">${s.conf === 'high' ? 'High' : 'Review'} · ${s.score}%</span>`;
+const tagsHTML = c => `<div class="tags">${c.tags.map(([k, t]) => `<span class="tag ${k === 'split' ? 'split' : k}">${esc(t)}</span>`).join('')}</div>`;
+function hintText(c) {
+  if (c.cand && c.cand.length) {
+    const refs = c.cand.map(i => ITEMS[i].ref).join(' + ');
+    return `Closest in ledger: ${refs} · ${ITEMS[c.cand[0]].desc}`;
+  }
+  return c.hint || 'No ledger entry found';
 }
-function sidesHTML(c) {
-  const { b, l } = cardSides(c);
-  const bb = b.length ? `<span class="side bank" title="Bank">B${b.length > 1 ? '×' + b.length : ''}</span>` : '';
-  const ll = l.length ? `<span class="side ledger" title="Ledger">L${l.length > 1 ? '×' + l.length : ''}</span>` : '';
-  return `<div class="sides">${bb}${bb && ll ? '<span class="x">↔</span>' : ''}${ll}</div>`;
+function primaryLabel(c) {
+  if (c.sug) return c.sug.action;
+  return 'Resolve';
 }
 function cardRow(c) {
-  const kind = cardKind(c);
-  const { b, l } = cardSides(c);
+  const it = ITEMS[c.bank];
   const sel = c.id === state.selected ? ' sel' : '';
-  const titleItem = l.length ? ITEMS[l[0]] : ITEMS[b[0]];
-  const isBankTitle = titleItem.side === 'bank';
-  const amount = b.length ? sum(b) : sum(l);
-  const date = ITEMS[(b[0] || l[0])].date;
-  let sub = `${fmtDate(date)} · ${kind.short}`;
-  if (l.length > 1) sub += ` · ${l.length} ledger entries`;
-  if (b.length && l.length && sum(b) !== sum(l)) sub += ` · <span class="warn">off by ${fmtPlain(Math.abs(sum(b) - sum(l)))}</span>`;
-  const title = c.items.length > 1 && l.length > 1 ? ITEMS[b[0]].desc : titleItem.desc;
-  const monoTitle = c.items.length > 1 && l.length > 1 ? true : isBankTitle;
-
-  if (c.status === 'resolved') {
-    return `<div class="row resolved${sel}" data-card="${c.id}">
-      ${sidesHTML(c)}
-      <div class="c-main"><div class="c-title ${monoTitle ? 'mono' : ''}">${esc(title)}</div><div class="c-sub">${sub}</div></div>
-      <div class="c-sug res">${I.check}<span class="txt">${esc(c.resolution.label)}</span></div>
-      <div class="c-amt num ${amount > 0 ? 'amt-pos' : ''}">${fmt(amount)}</div>
-      <div class="c-act">${state.submitted ? '' : `<button class="link-btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}</div>
-    </div>`;
-  }
-  const s = c.sug;
-  const act = s
-    ? (s.conf === 'high'
-        ? `<button class="btn sm" data-act="quick-accept" data-id="${c.id}" title="Accept without opening (A)">Accept</button>`
-        : `<button class="btn sm" data-act="open" data-id="${c.id}">Review</button>`)
-    : `<button class="btn sm" data-act="open" data-id="${c.id}">Resolve</button>`;
   return `<div class="row${sel}" data-card="${c.id}">
-    ${sidesHTML(c)}
-    <div class="c-main"><div class="c-title ${monoTitle ? 'mono' : ''}">${esc(title)}${c.flag ? '<span class="flag-tag">Flagged</span>' : ''}</div><div class="c-sub">${sub}</div></div>
-    <div class="c-sug">${s ? I.spark + `<span class="txt">${esc(s.short)}</span>` + confBadge(s) : `<span class="txt" style="color:var(--text-3)">No suggestion. Needs a decision.</span>`}</div>
-    <div class="c-amt num ${amount > 0 ? 'amt-pos' : ''}">${fmt(amount)}</div>
-    <div class="c-act">${act}</div>
+    <span class="date">${fmtDate(it.date)}</span>
+    <div class="c-main">
+      <div class="c-title mono">${esc(it.desc)}${c.flag ? '<span class="flag-tag">Flagged</span>' : ''}</div>
+      <div class="c-sub">${c.sug ? '' : ''}${esc(hintText(c))}</div>
+    </div>
+    ${tagsHTML(c)}
+    <div class="c-amt num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</div>
+    <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
   </div>`;
 }
-const passesFilter = c => state.filter === 'all' || cardKind(c).key === state.filter;
-function groupsForList() {
-  const open = openCards().filter(passesFilter);
-  return {
-    high: open.filter(c => c.sug && c.sug.conf === 'high'),
-    review: open.filter(c => !(c.sug && c.sug.conf === 'high')),
-    resolved: resolvedCards().filter(passesFilter),
-  };
-}
+const passesFilter = c => state.filter === 'all' || tagKinds(c).includes(state.filter);
+const listOrder = () => openCards().filter(passesFilter).sort((a, b) => ITEMS[a.bank].date.localeCompare(ITEMS[b.bank].date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+
 function renderUnmatched() {
-  const { high, review, resolved } = groupsForList();
-  const highItems = high.reduce((n, c) => n + c.items.length, 0);
+  const rows = listOrder();
   let html = '';
   if (isDone()) {
     html += `<div class="done-hero">
       <div class="icon">${I.checkLg}</div>
-      <h3>${state.submitted ? 'Submitted to Daniel for review' : `All ${totalItems()} items resolved`}</h3>
+      <h3>${state.submitted ? 'Submitted to Daniel for review' : `All ${totalItems()} bank transactions are matched`}</h3>
       <p>${state.submitted
         ? 'This reconciliation is locked. Daniel will get a summary of every entry and adjustment you made.'
-        : 'Adjusted bank and ledger balances agree to the cent. Check the summary, then send it to your controller to sign off.'}</p>
+        : 'Bank and ledger agree to the cent. Everything you matched is in the Matched tab if you want to double-check it.'}</p>
       ${state.submitted ? '' : '<button class="btn green" data-act="submit">Review &amp; submit</button>'}
     </div>`;
   } else {
-    html += `<div class="group-head">Ready to accept <span class="hint">· Campfire is confident · ${highItems} items</span><span class="spacer"></span>
-      ${high.length ? `<button class="btn sm" data-act="bulk">Accept all ${high.length}</button>` : ''}</div>`;
-    html += high.length ? high.map(cardRow).join('') : `<div class="empty-group">Nothing left here.</div>`;
-    html += `<div class="group-head">Needs your judgment <span class="hint">· ${review.reduce((n, c) => n + c.items.length, 0)} items</span></div>`;
-    html += review.length ? review.map(cardRow).join('') : `<div class="empty-group">Nothing left here.</div>`;
+    if (!openCards().length) {
+      const pool = openLedgerPool();
+      html += `<div class="warn-note">All bank transactions are matched, but the difference is ${fmtPlain(balances().diff)}. ${pool.length ? `These ledger entries are still unmatched: ${pool.map(i => ITEMS[i].ref).join(', ')}. Check the Matched tab for a transaction recorded as a new entry when it should have been matched.` : ''}</div>`;
+    }
+    html += `<div class="row head"><span>Date</span><span>Bank transaction</span><span>Why it didn’t match</span><span style="text-align:right">Amount</span><span style="text-align:right">Action</span></div>`;
+    html += rows.length ? rows.map(cardRow).join('') : (openCards().length ? `<div class="empty-group">Nothing matches this filter.</div>` : '');
   }
-  const showRes = state.showResolved || isDone();
-  html += `<div class="group-head"><button class="toggle" data-act="toggle-resolved">${I.chev.replace('class="chev"', `class="chev ${showRes ? 'open' : ''}"`)} Resolved</button><span class="hint">· ${resolvedItemCount()} of ${totalItems()} items · reopen any before submitting</span></div>`;
-  if (showRes) html += resolved.length ? resolved.map(cardRow).join('') : `<div class="empty-group">Nothing resolved yet.</div>`;
   document.getElementById('list').innerHTML = html;
 }
 
 /* =========================================================
-   Render: auto-matched list
+   Render: matched list (by you + by Campfire)
    ========================================================= */
-function filteredAuto() {
-  const q = state.autoQuery.trim().toLowerCase().replace(/[$,]/g, '');
-  return autoList().filter(a => {
-    if (state.autoRule !== 'all' && a.rule !== state.autoRule) return false;
-    if (!q) return true;
-    const hay = [a.bank.desc, a.ledger.desc, a.ledger.ref, (Math.abs(a.bank.amount) / 100).toFixed(2), fmtDate(a.bank.date)].join(' ').toLowerCase();
-    return hay.includes(q);
-  });
+function resolvedLedgerText(c) {
+  const r = c.resolution;
+  if (r.ledgerText) return r.ledgerText;
+  if (r.used && r.used.length) return `${r.used.map(i => ITEMS[i].ref).join(' + ')} · ${ITEMS[r.used[0]].desc}`;
+  return 'New entry';
 }
-function renderAuto() {
-  const rows = filteredAuto();
-  const total = autoList().length;
-  const totalAmt = rows.reduce((t, a) => t + Math.abs(a.bank.amount), 0);
-  let html = `<div class="auto-intro">${I.spark}<span>Campfire matched <b>${total}</b> transactions when the October statement was imported. Open any row to see how it was matched, or unmatch it if it looks wrong.</span></div>`;
+function matchedRows() {
+  const q = state.autoQuery.trim().toLowerCase().replace(/[$,]/g, '');
+  const hit = (bank, ledgerText) => !q || [bank.desc, ledgerText, (Math.abs(bank.amount) / 100).toFixed(2), fmtDate(bank.date)].join(' ').toLowerCase().includes(q);
+  const yours = state.matchedBy === 'campfire' || state.autoRule !== 'all' ? [] :
+    resolvedCards().slice().sort((a, b) => b.resolvedAt - a.resolvedAt)
+      .filter(c => hit(ITEMS[c.bank], resolvedLedgerText(c)))
+      .map(c => ({ key: 'card:' + c.id, you: true, c }));
+  const auto = state.matchedBy === 'you' ? [] :
+    autoList().filter(a => (state.autoRule === 'all' || a.rule === state.autoRule) && hit(a.bank, a.ledger.desc + ' ' + a.ledger.ref))
+      .map(a => ({ key: 'auto:' + a.id, a }));
+  return [...yours, ...auto];
+}
+function renderMatched() {
+  const rows = matchedRows();
+  const nYou = resolvedCards().length;
+  const total = autoList().length + nYou;
+  let html = `<div class="auto-intro">${I.spark}<span>Campfire matched <b>${autoList().length}</b> transactions when the October statement was imported${nYou ? `, and you’ve matched <b>${nYou}</b>` : ''}. Open any row to see how it was matched, or unmatch it to send it back.</span></div>`;
   html += `<div class="arow head"><span>Date</span><span>Bank transaction</span><span>Ledger entry</span><span>Matched by</span><span style="text-align:right">Amount</span></div>`;
-  html += rows.map(a => `<div class="arow ${a.id === state.autoSel ? 'sel' : ''}" data-auto="${a.id}">
+  html += rows.map(r => {
+    if (r.you) {
+      const c = r.c, it = ITEMS[c.bank];
+      return `<div class="arow ${state.matchedSel === r.key ? 'sel' : ''}" data-msel="${r.key}">
+        <span class="date">${fmtDate(it.date)}</span>
+        <span class="cell mono">${esc(it.desc)}</span>
+        <span class="cell">${esc(resolvedLedgerText(c))}</span>
+        <span class="cell"><span class="yours-chip">${I.user}You · ${esc(c.resolution.short)}</span></span>
+        <span class="c-amt num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</span>
+      </div>`;
+    }
+    const a = r.a;
+    return `<div class="arow ${state.matchedSel === r.key ? 'sel' : ''}" data-msel="${r.key}">
       <span class="date">${fmtDate(a.bank.date)}</span>
       <span class="cell mono">${esc(a.bank.desc)}</span>
       <span class="cell">${esc(a.ledger.desc)}<span class="ref">${esc(a.ledger.ref)}</span></span>
       <span class="cell"><span class="rule-chip">${I.link}${RULES[a.rule].label}</span></span>
       <span class="c-amt num ${a.bank.amount > 0 ? 'amt-pos' : ''}">${fmt(a.bank.amount)}</span>
-    </div>`).join('');
-  if (!rows.length) html += `<div class="empty-group">No auto-matched transactions fit this search.</div>`;
-  html += `<div class="auto-foot"><span>Showing ${rows.length} of ${total}</span><span>Total volume <span class="num">${fmtPlain(totalAmt)}</span></span></div>`;
+    </div>`;
+  }).join('');
+  if (!rows.length) html += `<div class="empty-group">No matched transactions fit this search.</div>`;
+  html += `<div class="auto-foot"><span>Showing ${rows.length} of ${total}</span></div>`;
   document.getElementById('list').innerHTML = html;
 }
 
@@ -974,10 +1004,13 @@ function highlightDiff(a, b) {
 function txnHTML(it, opts = {}) {
   const amt = opts.amtHTML || fmt(it.amount);
   const dateHTML = opts.markDate ? `<mark>${fmtDate(it.date)}</mark>` : fmtDate(it.date);
-  return `<div class="txn">
+  const descHTML = opts.markDesc ? `<mark>${esc(it.desc)}</mark>` : esc(it.desc);
+  return `<div class="txn ${opts.cls || ''}">
+    ${opts.tag ? `<span class="ghost-tag" style="color:${opts.tagColor || 'var(--text-3)'}">${opts.tag}</span>` : ''}
     <div class="t-amt num">${amt}</div>
-    <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${esc(it.desc)}</div>
+    <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${descHTML}</div>
     <div class="t-meta"><span>${dateHTML}</span><span>·</span><span>${esc(it.ref)}</span></div>
+    ${it.note ? `<div class="t-meta" style="color:var(--amber)">${esc(it.note)}</div>` : ''}
   </div>`;
 }
 function compareCols(left, right) {
@@ -986,103 +1019,88 @@ function compareCols(left, right) {
     <div><div class="col-head">${I.ledger} Ledger · GL 1010</div>${right}</div>
   </div>`;
 }
+function jeAccount(c, s) { return c.edits.account ?? (s && s.account); }
+function ghostHTML(c, s) {
+  const it = ITEMS[c.bank];
+  let desc, acct;
+  if (s && s.type === 'je') { const a = jeAccount(c, s); desc = c.edits.memo ?? s.memo; acct = a ? `${a} ${acctName(a)}` : 'Choose an account'; }
+  else if (s && s.ghost) { desc = s.ghost.desc; acct = s.ghost.acct; }
+  else if (s && s.type === 'post') { desc = s.head; acct = ''; }
+  else return '';
+  return `<div class="txn ghost">
+    <span class="ghost-tag">Proposed entry</span>
+    <div class="t-amt num">${fmt(it.amount)}</div>
+    <div class="t-desc">${esc(desc)}</div>
+    <div class="t-meta"><span>${fmtDate(it.date)}</span>${acct ? `<span>·</span><span>${esc(acct)}</span>` : ''}</div>
+  </div>`;
+}
 function compareHTML(c, s) {
-  const { b, l } = cardSides(c);
+  const b = ITEMS[c.bank];
+  const cand = c.cand || [];
   let left = '', right = '', checks = '';
-  if (b.length && l.length) {
-    const bs = sum(b), ls = sum(l);
+  if (s && s.type === 'match_void') {
+    left = txnHTML(b);
+    right = txnHTML(ITEMS[s.keep], { tag: 'Keep', tagColor: 'var(--green)' }) + txnHTML(ITEMS[s.void], { tag: 'Duplicate · void', tagColor: 'var(--red)', cls: 'context' });
+    checks = `<div class="checks"><div class="check ok"><span class="ic">${I.check}</span><span>Amount matches JE-2291</span></div><div class="check warn"><span class="ic">${I.warn}</span><span>Recorded twice in the ledger</span></div></div>`;
+  } else if (cand.length) {
+    const ls = sum(cand);
     let bAmt = null, lAmt = null;
-    if (b.length === 1 && l.length === 1 && bs !== ls) [bAmt, lAmt] = highlightDiff(fmt(bs), fmt(ls));
-    const bDate = ITEMS[b[0]].date;
-    const datesDiffer = l.some(i => ITEMS[i].date !== bDate);
-    left = b.map(i => txnHTML(ITEMS[i], { amtHTML: bAmt, markDate: datesDiffer })).join('');
-    right = l.map(i => txnHTML(ITEMS[i], { amtHTML: lAmt, markDate: datesDiffer })).join('');
-    if (l.length > 1) right += `<div class="sum-line"><span>Total</span><span class="num">${fmt(ls)}</span></div>`;
-    if (b.length > 1) left += `<div class="sum-line"><span>Total</span><span class="num">${fmt(bs)}</span></div>`;
-    const amtOk = bs === ls;
-    const dd = Math.abs(dayDiff(bDate, ITEMS[l[0]].date));
+    if (cand.length === 1 && b.amount !== ls) [bAmt, lAmt] = highlightDiff(fmt(b.amount), fmt(ls));
+    const datesDiffer = cand.some(i => ITEMS[i].date !== b.date);
+    const nameDiffer = tagKinds(c).includes('other') && c.tags.some(t => /name/i.test(t[1]));
+    left = txnHTML(b, { amtHTML: bAmt, markDate: datesDiffer, markDesc: nameDiffer });
+    right = cand.map(i => txnHTML(ITEMS[i], { amtHTML: lAmt, markDate: datesDiffer, markDesc: nameDiffer })).join('');
+    if (cand.length > 1) right += `<div class="sum-line"><span>Total</span><span class="num">${fmt(ls)}</span></div>`;
+    const amtOk = b.amount === ls;
+    const dd = Math.abs(dayDiff(b.date, ITEMS[cand[0]].date));
     checks = `<div class="checks">
-      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span><span>${amtOk ? 'Amounts match' : `Off by <b class="num">${fmtPlain(Math.abs(bs - ls))}</b>`}</span></div>
+      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span><span>${amtOk ? 'Amounts match' : `Off by <b class="num">${fmtPlain(Math.abs(b.amount - ls))}</b>`}</span></div>
       <div class="check ${dd <= 3 ? 'ok' : 'warn'}"><span class="ic">${dd <= 3 ? I.check : I.warn}</span><span>${dd === 0 ? 'Same date' : `${dd} day${dd > 1 ? 's' : ''} apart`}</span></div>
+      ${nameDiffer ? `<div class="check warn"><span class="ic">${I.warn}</span><span>Different payer name</span></div>` : ''}
     </div>`;
-  } else if (b.length) {
-    left = b.map(i => txnHTML(ITEMS[i])).join('');
-    if (s && (s.type === 'je' || s.type === 'apply_invoice')) {
-      const it = ITEMS[b[0]];
-      const acc = s.type === 'apply_invoice' ? '1200' : (c.edits.account ?? s.account);
-      right = `<div class="txn ghost">
-        <span class="ghost-tag">Proposed entry</span>
-        <div class="t-amt num">${fmt(it.amount)}</div>
-        <div class="t-desc">${s.type === 'apply_invoice' ? `Payment received — Acme Corp, ${s.invoice}` : esc(c.edits.memo ?? s.memo)}</div>
-        <div class="t-meta"><span>${fmtDate(it.date)}</span><span>·</span><span>${acc} ${acctName(acc)}</span></div>
-      </div>`;
-    } else {
-      right = `<div class="txn missing">No ledger entry for this transaction</div>`;
-    }
   } else {
-    right = l.map(i => txnHTML(ITEMS[i])).join('');
-    left = s && s.bankNote ? `<div class="txn context">${esc(s.bankNote)}</div>` : `<div class="txn missing">Not on the October bank statement</div>`;
+    left = txnHTML(b);
+    right = (c.ctx || []).map(i => txnHTML(ITEMS[i], { cls: 'context', tag: 'Related entry' })).join('');
+    const g = ghostHTML(c, s);
+    right += g || (c.ctx ? '' : `<div class="txn missing">No ledger entry for this transaction</div>`);
   }
   return compareCols(left, right) + checks;
 }
 
+function linesFor(c, s) {
+  const it = ITEMS[c.bank];
+  const a = Math.abs(it.amount);
+  if (s.type === 'je') {
+    const acc = jeAccount(c, s);
+    if (!acc) return [];
+    return it.amount < 0 ? [[acc, a, 0], ['1010', 0, a]] : [['1010', a, 0], [acc, 0, a]];
+  }
+  return s.lines || [];
+}
 function effectGist(c, s) {
-  const { b, l } = cardSides(c);
+  const it = ITEMS[c.bank];
   switch (s.type) {
-    case 'match': return `Links to ${l.map(i => ITEMS[i].ref).join(' + ')} · no entry posted`;
-    case 'match_adjust': return `Corrects ${ITEMS[l[0]].ref} by ${fmtPlain(Math.abs(sum(b) - sum(l)))}, then matches`;
-    case 'je': { const acc = c.edits.account ?? s.account; return `Posts ${fmtPlain(Math.abs(ITEMS[b[0]].amount))} to ${acc} ${acctName(acc)}`; }
-    case 'apply_invoice': return `Posts receipt · marks ${s.invoice} paid`;
-    case 'timing': return 'Carried to November · no entry posted';
-    case 'void': return `Reverses ${ITEMS[c.items[0]].ref}`;
+    case 'match': return `Links to ${c.cand.map(i => ITEMS[i].ref).join(' + ')} · no entry posted`;
+    case 'match_adjust': case 'match_void': case 'post': return s.head || s.note || '';
+    case 'je': { const acc = jeAccount(c, s); return acc ? `Posts ${fmtPlain(Math.abs(it.amount))} to ${acc} ${acctName(acc)}` : 'Choose an account'; }
   }
   return '';
 }
 function effectHTML(c, s) {
   if (!s) return '';
-  const { b, l } = cardSides(c);
   if (s.type === 'match') {
-    return `<div class="effect"><div class="effect-note">Links the bank transaction to ${l.map(i => `<span class="num">${ITEMS[i].ref}</span>`).join(' + ')}. <b>No entry is posted.</b></div></div>`;
+    return `<div class="effect"><div class="effect-note">Links the bank transaction to ${c.cand.map(i => `<span class="num">${ITEMS[i].ref}</span>`).join(' + ')}. <b>No entry is posted.</b></div></div>`;
   }
-  if (s.type === 'match_adjust') {
-    const d = sum(b) - sum(l);
-    return `<div class="effect">
-      <div class="effect-head">Corrects <span class="num">${ITEMS[l[0]].ref}</span> from ${fmtPlain(Math.abs(sum(l)))} to ${fmtPlain(Math.abs(sum(b)))}, then matches</div>
-      <table>
-        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">${fmtPlain(Math.abs(d))}</td><td class="r"></td></tr>
-        <tr><td><span class="acct">6430</span>Cloud hosting</td><td class="r"></td><td class="r num">${fmtPlain(Math.abs(d))}</td></tr>
-      </table></div>`;
-  }
-  if (s.type === 'je' || s.type === 'apply_invoice') {
-    const it = ITEMS[b[0]];
-    const acc = s.type === 'apply_invoice' ? '1200' : (c.edits.account ?? s.account);
-    const a = fmtPlain(Math.abs(it.amount));
-    const rows = it.amount < 0
-      ? [[acc, acctName(acc), a, ''], ['1010', 'Cash – Chase Operating', '', a]]
-      : [['1010', 'Cash – Chase Operating', a, ''], [acc, acctName(acc) + (s.invoice ? ` · ${s.invoice}` : ''), '', a]];
-    return `<div class="effect">
-      <div class="effect-head">Journal entry dated ${fmtDate(it.date)}, 2026</div>
-      <table>
-        <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
-        ${rows.map(r => `<tr><td><span class="acct">${r[0]}</span>${esc(r[1])}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td></tr>`).join('')}
-      </table>
-      ${s.type === 'apply_invoice' ? `<div class="effect-note" style="border-top:1px solid var(--border)">Marks <span class="num">${s.invoice}</span> as paid in AR.</div>` : ''}
-    </div>`;
-  }
-  if (s.type === 'timing') {
-    return `<div class="effect"><div class="effect-note"><b>No entry is posted.</b> Listed on this reconciliation as ${s.timing === 'transit' ? 'a deposit in transit' : 'an outstanding item'} and carried into November, where Campfire will match it once it clears.</div></div>`;
-  }
-  if (s.type === 'void') {
-    const it = ITEMS[c.items[0]];
-    const a = fmtPlain(Math.abs(it.amount));
-    return `<div class="effect">
-      <div class="effect-head">Voids <span class="num">${it.ref}</span> with a reversing entry${s.dupOf ? `. ${s.dupOf} stays in place.` : ''}</div>
-      <table>
-        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">${it.amount < 0 ? a : ''}</td><td class="r num">${it.amount > 0 ? a : ''}</td></tr>
-        <tr><td><span class="acct">${s.dupOf ? '6420' : '—'}</span>${s.dupOf ? 'Software &amp; subscriptions' : 'Original offset account'}</td><td class="r num">${it.amount > 0 ? a : ''}</td><td class="r num">${it.amount < 0 ? a : ''}</td></tr>
-      </table></div>`;
-  }
-  return '';
+  const lines = linesFor(c, s);
+  if (!lines.length) return `<div class="effect"><div class="effect-note">Choose an account to preview the entry.</div></div>`;
+  return `<div class="effect">
+    <div class="effect-head">${esc(s.head || `Journal entry dated ${fmtDate(ITEMS[c.bank].date)}, 2026`)}</div>
+    <table>
+      <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
+      ${lines.map(([acc, dr, cr, extra]) => `<tr><td><span class="acct">${acc}</span>${esc(acctName(acc))}${extra ? ` · ${esc(extra)}` : ''}</td><td class="r num">${dr ? fmtPlain(dr) : ''}</td><td class="r num">${cr ? fmtPlain(cr) : ''}</td></tr>`).join('')}
+    </table>
+    ${s.note ? `<div class="effect-note" style="border-top:1px solid var(--border)">${esc(s.note)}</div>` : ''}
+  </div>`;
 }
 
 function section(key, label, gist, inner, defaultOpen) {
@@ -1092,12 +1110,6 @@ function section(key, label, gist, inner, defaultOpen) {
     <div class="inner">${inner}</div>
   </details>`;
 }
-
-const PRIMARY_LABEL = {
-  match: 'Accept match', match_adjust: 'Match & correct ledger', je: 'Create entry',
-  apply_invoice: 'Apply payment', timing: 'Mark as timing difference', void: 'Void duplicate',
-};
-
 function drawerHead({ kicker, title, spark, pos, nav = true }) {
   return `<div class="dr-head">
     <div class="dr-top">
@@ -1110,64 +1122,63 @@ function drawerHead({ kicker, title, spark, pos, nav = true }) {
     <h3 class="dr-title">${spark ? I.spark : ''}<span>${title}</span></h3>
   </div>`;
 }
-function positionLabel(list, id) {
-  const i = list.findIndex(x => x.id === id);
+function positionLabel(list, key) {
+  const i = list.indexOf(key);
   return i >= 0 ? `${i + 1} of ${list.length}` : '';
 }
-
 function moreMenu(c) {
-  const kind = cardKind(c);
   return `<div class="more">
     <button class="btn" data-act="menu" title="More actions">${I.dots}</button>
     <div class="menu" id="moreMenu" hidden>
-      ${c.sug ? `<button data-act="find">Find a different match <kbd>M</kbd></button>` : ''}
-      ${kind.key === 'ledger' ? `<button data-act="manual-void" class="danger">Void this entry</button>` : ''}
+      <button data-act="find">Match to other ledger entries <kbd>M</kbd></button>
+      ${!(c.sug && c.sug.type === 'je') ? `<button data-act="je-mode">Record as a new entry instead</button>` : ''}
       <button data-act="flag">${c.flag ? 'Remove flag' : 'Flag for follow-up'} <kbd>F</kbd></button>
     </div>
   </div>`;
 }
+const flagBanner = c => c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
 
-function drawerSuggested(c) {
+function drawerOpen(c) {
   const s = c.sug;
-  const kind = cardKind(c);
+  const pos = positionLabel(listOrder().map(x => x.id), c.id);
+  const kicker = tagsHTML(c);
+  if (!s) {
+    return drawerJE(c, { kicker, pos, title: 'No ledger entry matches this bank transaction' });
+  }
   const isJE = s.type === 'je';
-  const isMatchy = s.type === 'match' || s.type === 'match_adjust';
-  const flagHTML = c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
+  const isMatchy = ['match', 'match_adjust', 'match_void'].includes(s.type);
   return `
-    ${drawerHead({ kicker: `${kind.label} ${confBadge(s)}`, title: esc(s.title), spark: true, pos: positionLabel(visibleOpenOrder(), c.id) })}
+    ${drawerHead({ kicker, title: esc(s.title), spark: true, pos })}
     <div class="dr-body">
-      ${flagHTML}
+      ${flagBanner(c)}
       <div class="d-section">${compareHTML(c, s)}</div>
       ${isJE ? `<div class="d-section">
           <div class="field"><label for="accSel">Post to account</label>
-            <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === (c.edits.account ?? s.account) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+            <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === jeAccount(c, s) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
         </div>` : ''}
-      ${section('why', 'Why Campfire thinks so', `${s.reasons.length} reasons`, `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`, s.conf !== 'high')}
+      ${section('why', 'Why Campfire suggests this', `${s.reasons.length} reasons`, `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`, true)}
       ${section('effect', 'What happens', esc(effectGist(c, s)), `
         ${isJE ? `<div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>` : ''}
         ${effectHTML(c, s)}`, false)}
     </div>
     <div class="dr-actions">
       ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
-      <button class="btn primary" data-act="accept">${PRIMARY_LABEL[s.type]} <kbd>↵</kbd></button>
+      <button class="btn primary" data-act="do" data-id="${c.id}">${esc(s.action)} <kbd>↵</kbd></button>
       ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
       <span class="spacer"></span>
       ${moreMenu(c)}`}
     </div>`;
 }
 
-function drawerManual(c) {
-  const kind = cardKind(c);
-  const isBank = kind.key === 'bank';
+function drawerJE(c, { kicker, pos, title }) {
+  const it = ITEMS[c.bank];
   const acc = c.edits.account || '';
-  const it = ITEMS[c.items[0]];
-  const flagHTML = c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
+  const tmp = { type: 'je', account: acc, memo: c.edits.memo ?? it.desc };
   return `
-    ${drawerHead({ kicker: `${kind.label} ${confBadge(null)}`, title: isBank ? 'No ledger entry found for this bank transaction' : kind.key === 'ledger' ? 'This ledger entry hasn’t shown up at the bank' : 'Choose how to resolve these items', pos: positionLabel(visibleOpenOrder(), c.id) })}
+    ${drawerHead({ kicker, title, pos })}
     <div class="dr-body">
-      ${flagHTML}
-      <div class="d-section">${compareHTML(c, null)}</div>
-      ${isBank && c.items.length === 1 ? `
+      ${flagBanner(c)}
+      <div class="d-section">${compareCols(txnHTML(it), ghostHTML(c, tmp))}</div>
       <div class="d-section">
         <div class="d-label">Record it in the ledger</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -1175,56 +1186,44 @@ function drawerManual(c) {
             <select id="accSel"><option value="">Choose an account…</option>${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === acc ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
           <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? it.desc)}" /></div>
         </div>
-      </div>` : ''}
-      ${kind.key === 'ledger' ? section('options', 'Which option fits?', 'Timing, void or match', `
-        <ul class="reasons">
-          <li><span><b>Timing difference:</b> it will clear next month, such as an uncleared check or a late deposit. Carried forward, no entry posted.</span></li>
-          <li><span><b>Void:</b> the entry was a mistake or a duplicate. Posts a reversing entry.</span></li>
-          <li><span><b>Find match:</b> it’s at the bank under a different amount or description.</span></li>
-        </ul>`, true) : ''}
+        <div style="margin-top:12px">${effectHTML(c, tmp)}</div>
+      </div>
     </div>
     <div class="dr-actions">
       ${state.submitted ? '' : `
-      ${isBank && c.items.length === 1
-        ? `<button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>`
-        : kind.key === 'ledger' ? `<button class="btn primary" data-act="manual-timing">Mark as timing difference <kbd>↵</kbd></button>` : ''}
-      <button class="btn" data-act="find">Find match <kbd>M</kbd></button>
+      <button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>
+      <button class="btn" data-act="find">Match to ledger entries <kbd>M</kbd></button>
+      ${state.mode === 'je' ? `<button class="btn" data-act="cancel-mode">Back</button>` : ''}
       <span class="spacer"></span>
       ${moreMenu(c)}`}
     </div>`;
 }
 
 function drawerMatchMode(c) {
-  const { b, l } = cardSides(c);
-  const otherSide = b.length && !l.length ? 'ledger' : l.length && !b.length ? 'bank' : (ITEMS[c.items[0]].side === 'bank' ? 'ledger' : 'bank');
-  const selfIds = c.items.filter(id => ITEMS[id].side !== otherSide);
-  const candidates = openCards().flatMap(oc => oc.items).filter(id => ITEMS[id].side === otherSide && !c.items.includes(id));
-  const target = sum(selfIds);
+  const b = ITEMS[c.bank];
+  const pool = openLedgerPool();
   const picked = state.matchPick;
   const pickedSum = sum(picked);
-  const diff = target - pickedSum;
+  const diff = b.amount - pickedSum;
   const ok = picked.length && diff === 0;
   return `
-    ${drawerHead({ kicker: 'Find a match', title: `Pick the ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} that make up this ${otherSide === 'ledger' ? 'bank transaction' : 'entry'}`, nav: false })}
+    ${drawerHead({ kicker: 'Match manually', title: 'Pick the ledger entries that make up this bank transaction', nav: false })}
     <div class="dr-body">
+      <div class="d-section"><div class="d-label">Bank transaction</div>${txnHTML(b)}</div>
       <div class="d-section">
-        <div class="d-label">Matching</div>
-        ${selfIds.map(id => txnHTML(ITEMS[id])).join('')}
-      </div>
-      <div class="d-section">
-        <div class="d-label">Open ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} · ${candidates.length}</div>
-        ${candidates.length ? candidates.map(id => {
+        <div class="d-label">Unmatched ledger entries · ${pool.length}</div>
+        ${pool.length ? pool.map(id => {
           const it = ITEMS[id];
           const on = picked.includes(id);
           return `<label class="cand ${on ? 'on' : ''}" data-pick="${id}">
             <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" />
             <span class="date">${fmtDate(it.date)}</span>
-            <span class="desc ${it.side === 'bank' ? 'mono' : ''}">${esc(it.desc)}</span>
+            <span class="desc">${esc(it.desc)} <span style="color:var(--text-3)">${esc(it.ref)}</span></span>
             <span class="num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</span>
           </label>`;
-        }).join('') : `<div class="empty-group" style="padding:4px 0;border:0">No open ${otherSide} items left to match against.</div>`}
+        }).join('') : `<div class="empty-group" style="padding:4px 0;border:0">No unmatched ledger entries left.</div>`}
         <div class="match-total">
-          <span class="k">This side</span><span class="num">${fmt(target)}</span>
+          <span class="k">Bank transaction</span><span class="num">${fmt(b.amount)}</span>
           <span class="k">Selected (${picked.length})</span><span class="num">${fmt(pickedSum)}</span>
           <span class="k">Difference</span><span class="num ${ok ? 'good' : picked.length ? 'bad' : ''}">${picked.length ? fmtPlain(diff) : '—'}</span>
         </div>
@@ -1232,33 +1231,32 @@ function drawerMatchMode(c) {
       </div>
     </div>
     <div class="dr-actions">
-      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match ${picked.length ? picked.length + selfIds.length : ''} items <kbd>↵</kbd></button>
-      <button class="btn" data-act="cancel-match">Cancel <kbd>Esc</kbd></button>
+      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match to ${picked.length || ''} ${picked.length === 1 ? 'entry' : 'entries'} <kbd>↵</kbd></button>
+      <button class="btn" data-act="cancel-mode">Cancel <kbd>Esc</kbd></button>
     </div>`;
 }
 
 function drawerResolved(c) {
-  const kind = cardKind(c);
   const s = c.resolution.sug;
+  const keys = matchedRows().map(r => r.key);
   return `
-    ${drawerHead({ kicker: kind.label, title: esc(c.resolution.label) })}
+    ${drawerHead({ kicker: `<span class="yours-chip">${I.user}Matched by you</span>`, title: esc(c.resolution.label), pos: positionLabel(keys, 'card:' + c.id) })}
     <div class="dr-body">
-      <div class="d-section"><div class="resolved-banner">${I.check} Resolved by Maya Okafor · just now</div></div>
-      <div class="d-section">${compareHTML(c, s)}</div>
-      ${s ? section('effect', 'Result', esc(effectGist(c, s)), effectHTML(c, s), true) : ''}
+      <div class="d-section">${compareHTML({ ...c, cand: c.resolution.used && c.resolution.used.length ? c.resolution.used : c.cand }, s)}</div>
+      <div class="d-section"><div class="d-label">Originally flagged because</div>${tagsHTML(c)}</div>
+      ${s ? section('effect', 'Result', esc(effectGist({ ...c, cand: c.resolution.used || [] }, s)), effectHTML({ ...c, cand: c.resolution.used || [] }, s), true) : ''}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}
-      <span class="spacer"></span>
-      ${!isDone() ? `<button class="btn primary" data-act="next-open">Next open item</button>` : ''}
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn danger" data-act="reopen" data-id="${c.id}">Unmatch</button><span class="locked-note" style="flex:1">Sends it back to Unmatched and removes any entry it posted.</span>`}
     </div>`;
 }
 
 function drawerAuto(a) {
   const rule = RULES[a.rule];
   const dd = Math.abs(dayDiff(a.bank.date, a.ledger.date));
+  const keys = matchedRows().map(r => r.key);
   return `
-    ${drawerHead({ kicker: `Auto-matched by Campfire <span class="conf high">${a.conf}%</span>`, title: esc(a.ledger.desc), pos: positionLabel(filteredAuto(), a.id) })}
+    ${drawerHead({ kicker: `<span class="rule-chip">${I.link}Auto-matched by Campfire</span>`, title: esc(a.ledger.desc), pos: positionLabel(keys, 'auto:' + a.id) })}
     <div class="dr-body">
       <div class="d-section">
         ${compareCols(txnHTML(a.bank, { markDate: dd > 0 }), txnHTML(a.ledger, { markDate: dd > 0 }))}
@@ -1272,12 +1270,11 @@ function drawerAuto(a) {
           <span class="k">Method</span><span>${rule.label}</span>
           <span class="k">Why</span><span style="line-height:1.5;color:var(--text-2)">${rule.explain}</span>
           <span class="k">Matched</span><span>Nov 1, 6:02 AM, on statement import</span>
-          <span class="k">Confidence</span><span>${a.conf}%</span>
         </div>`, true)}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn danger" data-act="unmatch" data-id="${a.id}">Unmatch</button>
-      <span class="locked-note" style="flex:1">Moves both sides to Unmatched so you can resolve them yourself.</span>`}
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn danger" data-act="unmatch-auto" data-id="${a.id}">Unmatch</button>
+      <span class="locked-note" style="flex:1">Moves the bank transaction to Unmatched so you can resolve it yourself.</span>`}
     </div>`;
 }
 
@@ -1285,16 +1282,16 @@ function renderDrawer() {
   const el = document.getElementById('drawer');
   let html = '';
   if (state.drawer) {
-    if (state.tab === 'auto') {
-      const a = AUTO_BY_ID[state.autoSel];
-      if (a && !state.unmatchedAuto.includes(a.id)) html = drawerAuto(a);
-    } else {
+    if (state.tab === 'auto' && state.matchedSel) {
+      const [kind, id] = state.matchedSel.split(':');
+      if (kind === 'auto' && AUTO_BY_ID[id] && !state.unmatchedAuto.includes(id)) html = drawerAuto(AUTO_BY_ID[id]);
+      if (kind === 'card' && card(id) && card(id).status === 'resolved') html = drawerResolved(card(id));
+    } else if (state.tab === 'unmatched') {
       const c = card(state.selected);
-      if (c) {
-        if (c.status === 'resolved') html = drawerResolved(c);
-        else if (state.mode === 'match') html = drawerMatchMode(c);
-        else if (c.sug) html = drawerSuggested(c);
-        else html = drawerManual(c);
+      if (c && c.status === 'open') {
+        if (state.mode === 'match') html = drawerMatchMode(c);
+        else if (state.mode === 'je') html = drawerJE(c, { kicker: tagsHTML(c), title: 'Record as a new entry', pos: '' });
+        else html = drawerOpen(c);
       }
     }
   }
@@ -1313,126 +1310,88 @@ function renderDrawer() {
 function render() {
   renderHeader();
   renderTools();
-  if (state.tab === 'unmatched') renderUnmatched(); else renderAuto();
+  if (state.tab === 'unmatched') renderUnmatched(); else renderMatched();
   renderDrawer();
   const selEl = state.tab === 'unmatched'
     ? document.querySelector(`.row[data-card="${state.selected}"]`)
-    : document.querySelector(`.arow[data-auto="${state.autoSel}"]`);
+    : document.querySelector(`.arow[data-msel="${state.matchedSel}"]`);
   if (selEl) selEl.scrollIntoView({ block: 'nearest' });
 }
 
 /* =========================================================
    Actions
    ========================================================= */
-function visibleOpenOrder() {
-  const { high, review } = groupsForList();
-  return [...high, ...review];
-}
-function visibleOrder() {
-  const { high, review, resolved } = groupsForList();
-  return [...high, ...review, ...((state.showResolved || isDone()) ? resolved : [])];
-}
-function selectNextOpen(fromId) {
-  const order = visibleOpenOrder();
-  const idx = order.findIndex(c => c.id === fromId);
-  const next = order[idx + 1] || order[0];
-  state.selected = next ? next.id : null;
-}
+const SHORT = { match: 'Matched', match_adjust: 'Matched & corrected', match_void: 'Matched & voided dup', je: 'New entry', post: 'Entry posted' };
 
-function resolutionLabel(c, type) {
-  const s = c.sug;
-  const { b, l } = cardSides(c);
-  switch (type) {
-    case 'match': return l.length > 1 ? `Matched to ${l.length} ledger entries` : `Matched to ${ITEMS[l[0]].ref}`;
-    case 'match_adjust': return `Matched · corrected ${ITEMS[l[0]].ref} by ${fmtPlain(Math.abs(sum(b) - sum(l)))}`;
-    case 'je': return `Entry created · ${c.edits.account ?? s.account} ${acctName(c.edits.account ?? s.account)}`;
-    case 'apply_invoice': return `Payment applied to ${s.invoice}`;
-    case 'timing': return (s && s.timing === 'transit') || ITEMS[c.items[0]].amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding check · carried to Nov';
-    case 'void': return `Voided ${ITEMS[c.items[0]].ref} as duplicate`;
-  }
-  return 'Resolved';
-}
-
-function resolveCard(c, type, opts = {}) {
+function resolve(c, { type, label, short, glAdj = 0, used = [], voided = [], ledgerText, sug }) {
+  const order = listOrder().map(x => x.id);
+  const idx = order.indexOf(c.id);
   c.status = 'resolved';
-  c.resolution = { type, label: opts.label || resolutionLabel(c, type), sug: opts.sug || c.sug || null };
+  c.resolvedAt = ++state.clock;
   c.flag = null;
+  c.resolution = { type, label, short: short || SHORT[type], glAdj, used, voided, ledgerText, sug };
   state.mode = 'default';
   state.matchPick = [];
-}
-function afterResolve(id, label) {
-  if (state.selected === id) selectNextOpen(id);
-  if (!state.selected || !card(state.selected) || card(state.selected).status !== 'open') state.drawer = false;
-  render(); flash(id); toast(label, true); maybeCelebrate();
-}
-
-function acceptCard(c) {
-  if (!c || c.status !== 'open' || state.submitted || !c.sug) return;
-  snapshot();
-  const label = resolutionLabel(c, c.sug.type);
-  const sugCopy = { ...c.sug };
-  if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; sugCopy.memo = c.edits.memo ?? c.sug.memo; }
-  resolveCard(c, c.sug.type, { sug: sugCopy, label });
-  afterResolve(c.id, label);
-}
-function acceptSelected() {
-  const c = card(state.selected);
-  if (!c || c.status !== 'open' || state.submitted) return;
-  if (state.mode === 'match') return confirmMatch();
-  if (!c.sug) {
-    const kind = cardKind(c);
-    if (kind.key === 'bank') return manualJE();
-    if (kind.key === 'ledger') return manualTiming();
-    return;
+  if (state.selected === c.id) {
+    const rest = order.filter(id => id !== c.id);
+    state.selected = rest[Math.min(idx, rest.length - 1)] || null;
   }
-  acceptCard(c);
+  if (!state.selected) state.drawer = false;
+  const row = document.querySelector(`.row[data-card="${c.id}"]`);
+  const finish = () => { render(); toast(`${label} · moved to Matched`, true); maybeCelebrate(); };
+  if (row) { row.classList.add('out'); setTimeout(finish, 220); } else finish();
 }
 
-const singleCard = id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} });
-
-function rejectSelected() {
-  const c = card(state.selected);
-  if (!c || c.status !== 'open' || !c.sug || c.items.length < 2) return;
+function doPrimary(c) {
+  if (!c || c.status !== 'open' || state.submitted) return;
+  const s = c.sug;
+  if (!s) { openCard(c.id); return; }
   snapshot();
-  const idx = state.cards.indexOf(c);
-  const singles = c.items.map(singleCard);
-  state.cards.splice(idx, 1, ...singles);
-  state.selected = singles[0].id;
-  render();
-  toast('Split into separate items. Resolve each one on its own.', true);
+  const it = ITEMS[c.bank];
+  const sugCopy = JSON.parse(JSON.stringify(s));
+  switch (s.type) {
+    case 'match':
+      return resolve(c, { type: 'match', label: `Matched to ${c.cand.map(i => ITEMS[i].ref).join(' + ')}`, used: c.cand, sug: sugCopy });
+    case 'match_adjust':
+      return resolve(c, { type: 'match_adjust', label: `Matched to ${ITEMS[c.cand[0]].ref} · ${fmtPlain(Math.abs(s.glAdj))} adjusted`, used: c.cand, glAdj: s.glAdj, sug: sugCopy });
+    case 'match_void':
+      return resolve(c, { type: 'match_void', label: `Matched to ${ITEMS[s.keep].ref} · voided ${ITEMS[s.void].ref}`, used: [s.keep], voided: [s.void], glAdj: s.glAdj, sug: sugCopy });
+    case 'je': {
+      const acc = jeAccount(c, s);
+      sugCopy.account = acc; sugCopy.memo = c.edits.memo ?? s.memo;
+      return resolve(c, { type: 'je', label: `Recorded to ${acc} ${acctName(acc)}`, glAdj: it.amount, ledgerText: `New entry · ${acc} ${acctName(acc)}`, sug: sugCopy });
+    }
+    case 'post':
+      return resolve(c, { type: 'post', label: s.action.replace(/^Apply/, 'Applied').replace(/^Reverse/, 'Reversed').replace(/^Reclass/, 'Reclassed'), short: s.action.split(' ')[0], glAdj: s.glAdj, ledgerText: s.ledgerText, sug: sugCopy });
+  }
 }
 
 function manualJE() {
   const c = card(state.selected);
   if (!c || !c.edits.account) return;
   snapshot();
-  const sug = { type: 'je', account: c.edits.account, memo: c.edits.memo ?? ITEMS[c.items[0]].desc };
-  const label = `Entry created · ${c.edits.account} ${acctName(c.edits.account)}`;
-  resolveCard(c, 'je', { sug, label });
-  afterResolve(c.id, label);
+  const it = ITEMS[c.bank];
+  const acc = c.edits.account;
+  const sug = { type: 'je', account: acc, memo: c.edits.memo ?? it.desc };
+  resolve(c, { type: 'je', label: `Recorded to ${acc} ${acctName(acc)}`, glAdj: it.amount, ledgerText: `New entry · ${acc} ${acctName(acc)}`, sug });
 }
-function manualTiming() {
+
+function rejectSelected() {
   const c = card(state.selected);
-  if (!c) return;
+  if (!c || c.status !== 'open' || !c.sug || !['match', 'match_adjust', 'match_void'].includes(c.sug.type)) return;
   snapshot();
-  const it = ITEMS[c.items[0]];
-  const sug = { type: 'timing', timing: it.amount > 0 ? 'transit' : 'outstanding' };
-  const label = it.amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding · carried to Nov';
-  resolveCard(c, 'timing', { sug, label });
-  afterResolve(c.id, label);
-}
-function manualVoid() {
-  const c = card(state.selected);
-  if (!c) return;
-  snapshot();
-  const label = `Voided ${ITEMS[c.items[0]].ref}`;
-  resolveCard(c, 'void', { sug: { type: 'void' }, label });
-  afterResolve(c.id, label);
+  c.sug = null;
+  c.cand = [];
+  c.tags = [['missing', 'No match found']];
+  c.hint = 'You rejected Campfire’s suggestion';
+  state.mode = 'default';
+  render();
+  toast('Suggestion removed. Record it as a new entry or match it manually.', true);
 }
 
 function startMatch() {
   const c = card(state.selected);
-  if (!c || c.status !== 'open' || state.submitted) return;
+  if (!c || c.status !== 'open' || state.submitted || state.tab !== 'unmatched') return;
   state.drawer = true;
   state.mode = 'match';
   state.matchPick = [];
@@ -1440,117 +1399,65 @@ function startMatch() {
 }
 function confirmMatch() {
   const c = card(state.selected);
-  const picked = state.matchPick;
-  if (!c || !picked.length) return;
-  const otherSide = ITEMS[picked[0]].side;
-  const selfSide = c.items.filter(id => ITEMS[id].side !== otherSide);
-  if (sum(selfSide) !== sum(picked)) return;
+  const picked = state.matchPick.slice();
+  if (!c || !picked.length || sum(picked) !== ITEMS[c.bank].amount) return;
   snapshot();
-  const all = [...selfSide, ...picked];
-  state.cards = state.cards.flatMap(oc => {
-    if (oc.status !== 'open') return [oc];
-    const rest = oc.items.filter(id => !all.includes(id));
-    if (rest.length === oc.items.length) return [oc];
-    return rest.map(singleCard);
-  });
-  const nc = { id: 'c' + (++state.seq), items: all, sug: null, status: 'open', flag: null, edits: {}, manual: true };
-  state.cards.push(nc);
-  const { l } = cardSides(nc);
-  const label = `Matched manually to ${l.map(i => ITEMS[i].ref).join(' + ')}`;
-  resolveCard(nc, 'match', { sug: { type: 'match' }, label });
-  state.selected = (visibleOpenOrder()[0] || {}).id || null;
-  if (!state.selected) state.drawer = false;
-  render(); flash(nc.id); toast(label, true); maybeCelebrate();
+  c.cand = picked;
+  resolve(c, { type: 'match', label: `Matched to ${picked.map(i => ITEMS[i].ref).join(' + ')}`, short: 'Matched manually', used: picked, sug: { type: 'match' } });
 }
 
 function reopen(id) {
   const c = card(id);
   if (!c || state.submitted) return;
   snapshot();
-  if (c.manual) {
-    const idx = state.cards.indexOf(c);
-    const singles = c.items.map(singleCard);
-    state.cards.splice(idx, 1, ...singles);
-    state.selected = singles[0].id;
-  } else {
-    c.status = 'open';
-    delete c.resolution;
-    state.selected = c.id;
-  }
+  c.status = 'open';
+  delete c.resolution;
+  state.tab = 'unmatched';
+  state.selected = c.id;
+  state.drawer = true;
   state.mode = 'default';
   render();
-  toast('Reopened', true);
+  toast('Moved back to Unmatched', true);
 }
 
 function unmatchAuto(id) {
   const a = AUTO_BY_ID[id];
   if (!a || state.submitted) return;
   snapshot();
-  ITEMS[a.bank.id] = { ...a.bank };
-  ITEMS[a.ledger.id] = { ...a.ledger };
+  const bid = 'ab' + id, lid = 'al' + id;
+  ITEMS[bid] = { ...a.bank };
+  ITEMS[lid] = { ...a.ledger };
   state.unmatchedAuto.push(id);
-  state.cards.push(singleCard(a.bank.id), singleCard(a.ledger.id));
-  const list = filteredAuto();
-  state.autoSel = list.length ? (list.find(x => x.bank.date >= a.bank.date) || list[0]).id : null;
+  state.cards.push({
+    id: 'c' + (++state.seq), bank: bid, cand: [lid], tags: [['other', 'Unmatched by you']], status: 'open', flag: null, edits: {}, resolvedAt: 0,
+    sug: { type: 'match', action: `Match to ${a.ledger.ref}`, glAdj: 0, title: 'You unmatched this from Campfire’s auto-matches', reasons: [`Campfire originally matched it by <b>${RULES[a.rule].label.toLowerCase()}</b>. ${RULES[a.rule].explain}`, 'Rematch it if you unmatched it by mistake. Otherwise record a new entry or match it to other ledger entries.'] },
+  });
+  const keys = matchedRows().map(r => r.key);
+  state.matchedSel = keys[0] || null;
   state.drawer = false;
   render();
-  toast('Moved 2 items to Unmatched', true);
+  toast('Moved to Unmatched', true);
 }
 
 function toggleFlag() {
   const c = card(state.selected);
-  if (!c || c.status !== 'open' || state.submitted) return;
+  if (!c || c.status !== 'open' || state.submitted || state.tab !== 'unmatched') return;
   if (c.flag) { snapshot(); c.flag = null; render(); toast('Flag removed', true); return; }
   openModal(`
-    <div class="modal-head"><h3>Flag for follow-up</h3><p>Flagged items stay open, so the reconciliation can’t be submitted until they’re resolved.</p></div>
+    <div class="modal-head"><h3>Flag for follow-up</h3><p>Flagged transactions stay in Unmatched, so you can’t submit until they’re resolved.</p></div>
     <div class="modal-body">
       <div class="field"><label for="flagNote">Note</label><textarea id="flagNote" rows="3" placeholder="e.g. Asked J. Chen whether Amex also charged Notion in October"></textarea></div>
       <div style="height:12px"></div>
     </div>
-    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="save-flag">Flag item</button></div>`);
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="save-flag">Flag</button></div>`);
   setTimeout(() => document.getElementById('flagNote')?.focus(), 30);
-}
-
-function bulkAccept() {
-  const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
-  if (!list.length || state.submitted) return;
-  const n = list.reduce((t, c) => t + c.items.length, 0);
-  openModal(`
-    <div class="modal-head"><h3>Accept ${list.length} high-confidence suggestions?</h3>
-      <p>This resolves ${n} of the ${openItemCount()} open items. You can reopen any of them before submitting.</p></div>
-    <div class="modal-body">
-      <div class="m-list">
-        ${list.map(c => `<div class="m-row"><div><div>${esc(c.sug.title)}</div><div class="s">${esc(effectGist(c, c.sug))}</div></div><span class="conf high">${c.sug.score}%</span></div>`).join('')}
-      </div>
-    </div>
-    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-bulk">Accept ${list.length} suggestions</button></div>`);
-}
-function confirmBulk() {
-  const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
-  snapshot();
-  list.forEach(c => {
-    const sugCopy = { ...c.sug };
-    if (c.sug.type === 'je') sugCopy.account = c.edits.account ?? c.sug.account;
-    c.status = 'resolved';
-    c.resolution = { type: c.sug.type, label: resolutionLabel(c, c.sug.type), sug: sugCopy };
-  });
-  state.mode = 'default';
-  if (!card(state.selected) || card(state.selected).status !== 'open') {
-    state.selected = (visibleOpenOrder()[0] || {}).id || null;
-  }
-  closeModal();
-  render();
-  list.forEach(c => flash(c.id));
-  toast(`Accepted ${list.length} suggestions`, true);
-  maybeCelebrate();
 }
 
 function submitModal() {
   if (!isDone()) return;
   const b = balances();
-  const transitSum = b.transit.reduce((t, i) => t + i.amount, 0);
-  const outSum = b.outstanding.reduce((t, i) => t + i.amount, 0);
-  const matches = resolvedCards().filter(c => c.resolution.type === 'match');
+  const posted = resolvedCards().filter(c => linesFor(c, c.resolution.sug || {}).length || c.resolution.glAdj);
+  const matched = resolvedCards().filter(c => !posted.includes(c));
   openModal(`
     <div class="modal-head"><h3>Submit October reconciliation for review</h3>
       <p>Daniel Reyes will be asked to review and sign off. The entries below are posted to the GL when you submit.</p></div>
@@ -1558,34 +1465,25 @@ function submitModal() {
       <div class="m-group-title">Reconciliation</div>
       <table class="recon-table">
         <tr><td>Bank statement balance, Oct 31</td><td class="r num">${fmtPlain(STATEMENT_BALANCE)}</td></tr>
-        <tr class="indent"><td>Add deposits in transit</td><td class="r num">${fmt(transitSum)}</td></tr>
-        <tr class="indent"><td>Less outstanding checks</td><td class="r num">${fmt(outSum)}</td></tr>
-        <tr class="total"><td>Adjusted bank balance</td><td class="r num">${fmtPlain(b.adjBank)}</td></tr>
         <tr><td style="padding-top:10px">GL 1010 balance, Oct 31</td><td class="r num" style="padding-top:10px">${fmtPlain(GL_BALANCE)}</td></tr>
-        <tr class="indent"><td>Entries, corrections and voids below</td><td class="r num">${fmt(b.adjGL - GL_BALANCE)}</td></tr>
+        <tr class="indent"><td>Entries and corrections below</td><td class="r num">${fmt(b.glAdj)}</td></tr>
         <tr class="total"><td>Adjusted ledger balance</td><td class="r num">${fmtPlain(b.adjGL)}</td></tr>
         <tr class="total"><td style="color:var(--green)">Difference</td><td class="r num" style="color:var(--green)">$0.00</td></tr>
       </table>
-      ${b.jes.length || b.corrections.length || b.voids.length ? `<div class="m-group-title">Posted to the GL</div><div class="m-list">
-        ${b.jes.map(j => `<div class="m-row"><div><div>${esc(j.r.label)}</div><div class="s">${fmtDate(j.item.date)} · ${esc(j.item.desc)}</div></div><span class="num">${fmt(j.item.amount)}</span></div>`).join('')}
-        ${b.corrections.map(x => `<div class="m-row"><div><div>${esc(x.c.resolution.label)}</div><div class="s">Typo correction, per the attached invoice</div></div><span class="num">${fmt(x.d)}</span></div>`).join('')}
-        ${b.voids.map(v => `<div class="m-row"><div><div>Voided ${esc(v.ref)}</div><div class="s">${esc(v.desc)}</div></div><span class="num">${fmt(-v.amount)}</span></div>`).join('')}
-      </div>` : ''}
-      <div class="m-group-title">Matched, no entry needed</div>
-      <div class="m-list">${matches.map(c => `<div class="m-row"><div><div>${esc(c.resolution.label)}</div><div class="s">${c.items.length} items</div></div><span class="num">${fmt(sum(cardSides(c).b))}</span></div>`).join('') || '<div class="m-row"><div class="s">None</div><span></span></div>'}</div>
+      <div class="m-group-title">Entries posted to the GL · ${posted.length}</div>
+      <div class="m-list">${posted.map(c => `<div class="m-row"><div><div>${esc(c.resolution.label)}</div><div class="s">${fmtDate(ITEMS[c.bank].date)} · ${esc(ITEMS[c.bank].desc)}</div></div><span class="num">${fmt(c.resolution.glAdj)}</span></div>`).join('') || '<div class="m-row"><div class="s">None</div><span></span></div>'}</div>
+      <div class="m-group-title">Matched to existing entries · ${matched.length}</div>
+      <div class="m-list">${matched.map(c => `<div class="m-row"><div><div>${esc(c.resolution.label)}</div><div class="s">${esc(ITEMS[c.bank].desc)}</div></div><span class="num">${fmt(ITEMS[c.bank].amount)}</span></div>`).join('') || '<div class="m-row"><div class="s">None</div><span></span></div>'}</div>
       <div class="m-group-title">Auto-matched by Campfire</div>
-      <div class="m-list"><div class="m-row"><div><div>${autoList().length} transactions</div><div class="s">Available to Daniel in the Auto-matched tab</div></div><span></span></div></div>
-      <div class="field" style="margin-bottom:12px"><label for="subNote">Note to reviewer (optional)</label><textarea id="subNote" rows="2" placeholder="e.g. Corrected an AWS bill typo. Notion charged by ACH this month, confirmed with J. Chen."></textarea></div>
+      <div class="m-list"><div class="m-row"><div><div>${autoList().length} transactions</div><div class="s">Daniel can review them in the Matched tab</div></div><span></span></div></div>
+      <div class="field" style="margin-bottom:12px"><label for="subNote">Note to reviewer (optional)</label><textarea id="subNote" rows="2" placeholder="e.g. Reclassed the savings transfer from SVB. Initech payment bounced, AR notified."></textarea></div>
     </div>
     <div class="modal-foot"><button class="btn" data-act="close-modal">Keep editing</button><button class="btn green" data-act="confirm-submit">Submit for review</button></div>`);
 }
 
 let celebrated = false;
 function maybeCelebrate() {
-  if (isDone() && !celebrated) {
-    celebrated = true;
-    toast(`All ${totalItems()} items resolved. Bank and ledger agree to the cent.`);
-  }
+  if (isDone() && !celebrated) { celebrated = true; toast(`All ${totalItems()} bank transactions matched. Bank and ledger agree to the cent.`); }
   if (!isDone()) celebrated = false;
 }
 
@@ -1607,25 +1505,18 @@ function openModal(html) {
 }
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 const modalOpen = () => !!document.querySelector('#modalRoot .scrim');
-function flash(id) {
-  requestAnimationFrame(() => {
-    const el = document.querySelector(`.row[data-card="${id}"]`);
-    if (el) el.classList.add('flash');
-  });
-}
 function showShortcuts() {
   openModal(`
-    <div class="modal-head"><h3>Keyboard shortcuts</h3><p>You can clear the whole queue without touching the mouse.</p></div>
+    <div class="modal-head"><h3>Keyboard shortcuts</h3><p>You can clear the whole list without touching the mouse.</p></div>
     <div class="modal-body"><div class="shortcuts">
-      <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next item</span>
-      <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous item</span>
-      <span><kbd>↵</kbd></span><span>Open details, or run the primary action when details are open</span>
-      <span><kbd>A</kbd></span><span>Accept the selected suggestion without opening it</span>
-      <span><kbd>N</kbd></span><span>Not a match (split a suggested pair)</span>
-      <span><kbd>M</kbd></span><span>Find a match manually</span>
+      <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next transaction</span>
+      <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous transaction</span>
+      <span><kbd>↵</kbd></span><span>Open details, or run the action when details are open</span>
+      <span><kbd>N</kbd></span><span>Not a match</span>
+      <span><kbd>M</kbd></span><span>Match to ledger entries manually</span>
       <span><kbd>F</kbd></span><span>Flag for follow-up</span>
-      <span><kbd>⇧</kbd> <kbd>A</kbd></span><span>Accept all high-confidence suggestions</span>
-      <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Unmatched / Auto-matched tab</span>
+      <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Unmatched / Matched tab</span>
+      <span><kbd>/</kbd></span><span>Search matched transactions</span>
       <span><kbd>Z</kbd> / <kbd>⌘Z</kbd></span><span>Undo</span>
       <span><kbd>Esc</kbd></span><span>Close details / cancel</span>
     </div></div>
@@ -1649,15 +1540,15 @@ function openCard(id) {
 }
 function move(delta) {
   if (state.tab === 'auto') {
-    const list = filteredAuto();
-    if (!list.length) return;
-    const i = list.findIndex(a => a.id === state.autoSel);
-    state.autoSel = list[i < 0 ? 0 : Math.max(0, Math.min(list.length - 1, i + delta))].id;
+    const keys = matchedRows().map(r => r.key);
+    if (!keys.length) return;
+    const i = keys.indexOf(state.matchedSel);
+    state.matchedSel = keys[i < 0 ? 0 : Math.max(0, Math.min(keys.length - 1, i + delta))];
   } else {
-    const order = visibleOrder();
+    const order = listOrder().map(c => c.id);
     if (!order.length) return;
-    const i = order.findIndex(c => c.id === state.selected);
-    state.selected = order[i < 0 ? 0 : Math.max(0, Math.min(order.length - 1, i + delta))].id;
+    const i = order.indexOf(state.selected);
+    state.selected = order[i < 0 ? 0 : Math.max(0, Math.min(order.length - 1, i + delta))];
     state.mode = 'default';
   }
   render();
@@ -1674,32 +1565,25 @@ document.addEventListener('click', e => {
   if (act) {
     e.stopPropagation();
     switch (act) {
-      case 'accept': return acceptSelected();
-      case 'quick-accept': return acceptCard(card(actEl.dataset.id));
-      case 'open': return openCard(actEl.dataset.id);
+      case 'do': return doPrimary(card(actEl.dataset.id));
       case 'reject': return rejectSelected();
       case 'find': return startMatch();
-      case 'cancel-match': state.mode = 'default'; state.matchPick = []; return renderDrawer();
+      case 'je-mode': state.mode = 'je'; return renderDrawer();
+      case 'cancel-mode': state.mode = 'default'; state.matchPick = []; return renderDrawer();
       case 'confirm-match': return confirmMatch();
       case 'manual-je': return manualJE();
-      case 'manual-timing': return manualTiming();
-      case 'manual-void': return manualVoid();
       case 'flag': return toggleFlag();
       case 'save-flag': {
         const note = document.getElementById('flagNote').value.trim() || 'Needs follow-up.';
-        snapshot(); card(state.selected).flag = note; closeModal(); render(); return toast('Flagged. It stays open until it’s resolved.', true);
+        snapshot(); card(state.selected).flag = note; closeModal(); render(); return toast('Flagged. It stays in Unmatched until it’s resolved.', true);
       }
       case 'menu': { const m = document.getElementById('moreMenu'); m.hidden = !m.hidden; return; }
-      case 'bulk': return bulkAccept();
-      case 'confirm-bulk': return confirmBulk();
       case 'reopen': return reopen(actEl.dataset.id);
-      case 'next-open': selectNextOpen(state.selected); state.mode = 'default'; return render();
+      case 'unmatch-auto': return unmatchAuto(actEl.dataset.id);
       case 'prev': return move(-1);
       case 'next-item': return move(1);
       case 'close-drawer': state.drawer = false; state.mode = 'default'; return render();
-      case 'unmatch': return unmatchAuto(actEl.dataset.id);
       case 'breakdown': state.showBreakdown = !state.showBreakdown; return renderHeader();
-      case 'toggle-resolved': state.showResolved = !state.showResolved; return renderUnmatched();
       case 'undo': return undo();
       case 'submit': return submitModal();
       case 'confirm-submit': state.submitted = true; closeModal(); render(); return toast('Submitted to Daniel Reyes for review');
@@ -1713,11 +1597,13 @@ document.addEventListener('click', e => {
   const f = e.target.closest('button[data-f]');
   if (f) {
     state.filter = f.dataset.f;
-    const order = visibleOrder();
-    if (!order.find(c => c.id === state.selected)) { state.selected = order[0] ? order[0].id : null; state.drawer = false; }
+    const order = listOrder().map(c => c.id);
+    if (!order.includes(state.selected)) { state.selected = order[0] || null; state.drawer = false; }
     state.mode = 'default';
     return render();
   }
+  const mb = e.target.closest('button[data-mb]');
+  if (mb) { state.matchedBy = mb.dataset.mb; return render(); }
 
   const pick = e.target.closest('[data-pick]');
   if (pick) {
@@ -1730,18 +1616,18 @@ document.addEventListener('click', e => {
   const row = e.target.closest('[data-card]');
   if (row) return openCard(row.dataset.card);
 
-  const arow = e.target.closest('[data-auto]');
-  if (arow) { state.autoSel = arow.dataset.auto; state.drawer = true; return render(); }
+  const mrow = e.target.closest('[data-msel]');
+  if (mrow) { state.matchedSel = mrow.dataset.msel; state.drawer = true; return render(); }
 
   const m = document.getElementById('moreMenu');
   if (m && !m.hidden && !e.target.closest('.more')) m.hidden = true;
 });
 
 document.addEventListener('input', e => {
-  if (e.target.id === 'autoSearch') { state.autoQuery = e.target.value; renderAuto(); renderDrawer(); }
+  if (e.target.id === 'autoSearch') { state.autoQuery = e.target.value; renderMatched(); renderDrawer(); }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'ruleSel') { state.autoRule = e.target.value; renderAuto(); }
+  if (e.target.id === 'ruleSel') { state.autoRule = e.target.value; renderMatched(); }
 });
 document.getElementById('drawer').addEventListener('toggle', e => {
   const d = e.target;
@@ -1754,7 +1640,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (modalOpen()) return closeModal();
     if (typing) return e.target.blur();
-    if (state.mode === 'match') { state.mode = 'default'; state.matchPick = []; return renderDrawer(); }
+    if (state.mode !== 'default') { state.mode = 'default'; state.matchPick = []; return renderDrawer(); }
     if (state.drawer) { state.drawer = false; return render(); }
     return;
   }
@@ -1771,18 +1657,22 @@ document.addEventListener('keydown', e => {
   switch (e.key) {
     case 'j': case 'ArrowDown': e.preventDefault(); return move(1);
     case 'k': case 'ArrowUp': e.preventDefault(); return move(-1);
-    case 'Enter':
+    case 'Enter': {
       e.preventDefault();
-      if (!state.drawer) {
-        if (state.tab === 'auto') { if (state.autoSel || filteredAuto()[0]) { state.autoSel = state.autoSel || filteredAuto()[0].id; state.drawer = true; render(); } }
-        else if (state.selected) openCard(state.selected);
-      } else if (state.tab === 'unmatched') acceptSelected();
-      return;
-    case 'a': if (state.tab === 'unmatched') acceptCard(card(state.selected)); return;
-    case 'A': if (state.tab === 'unmatched') bulkAccept(); return;
-    case 'n': if (state.tab === 'unmatched') rejectSelected(); return;
-    case 'm': if (state.tab === 'unmatched') startMatch(); return;
-    case 'f': if (state.tab === 'unmatched') toggleFlag(); return;
+      if (state.tab === 'auto') {
+        const keys = matchedRows().map(r => r.key);
+        if (!state.drawer && keys.length) { state.matchedSel = state.matchedSel || keys[0]; state.drawer = true; render(); }
+        return;
+      }
+      if (!state.drawer) { if (state.selected) openCard(state.selected); return; }
+      if (state.mode === 'match') return confirmMatch();
+      const c = card(state.selected);
+      if (state.mode === 'je' || (c && !c.sug)) return manualJE();
+      return doPrimary(c);
+    }
+    case 'n': return rejectSelected();
+    case 'm': return startMatch();
+    case 'f': return toggleFlag();
     case 'z': return undo();
     case '1': return setTab('unmatched');
     case '2': return setTab('auto');
