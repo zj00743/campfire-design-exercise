@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chase Operating ••4821 · October 2026 reconciliation · Campfire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface-2: #fbfaf8;
+    --border: #e7e4de;
+    --border-strong: #d6d2ca;
+    --text: #1d1b18;
+    --text-2: #5f5a52;
+    --text-3: #8e877c;
+    --brand: #e8590c;
+    --brand-soft: #fff1e8;
+    --brand-ink: #b8460a;
+    --green: #16794c;
+    --green-soft: #e7f5ee;
+    --amber: #a15c07;
+    --amber-soft: #fdf3e1;
+    --red: #b42318;
+    --red-soft: #fdecea;
+    --blue: #2856c7;
+    --blue-soft: #eaf0fd;
+    --bank: #2856c7;
+    --ledger: #7a3fc2;
+    --ledger-soft: #f3ecfc;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(30, 25, 15, .05), 0 1px 1px rgba(30, 25, 15, .03);
+    --shadow-lg: 0 12px 40px rgba(30, 25, 15, .18);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px; color: var(--text); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column;
+  }
+  button { font: inherit; cursor: pointer; }
+  select, input, textarea { font: inherit; color: inherit; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  kbd {
+    font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--border-strong); border-bottom-width: 2px; background: var(--surface);
+    color: var(--text-2); line-height: 1.4;
+  }
+
+  /* ---------- Top nav ---------- */
+  .topbar {
+    height: 48px; flex: none; display: flex; align-items: center; gap: 16px;
+    padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .logo-mark {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--brand);
+    display: grid; place-items: center; color: #fff;
+  }
+  .crumbs { display: flex; align-items: center; gap: 6px; color: var(--text-3); }
+  .crumbs a { color: var(--text-2); text-decoration: none; }
+  .crumbs a:hover { color: var(--text); }
+  .crumbs .cur { color: var(--text); font-weight: 500; }
+  .topbar .spacer { flex: 1; }
+  .avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; color: #fff; background: #6b5b95;
+  }
+  .ghost-btn {
+    background: none; border: 1px solid transparent; color: var(--text-2);
+    padding: 5px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ghost-btn:hover { background: var(--bg); color: var(--text); }
+
+  /* ---------- Page header ---------- */
+  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .header { padding: 18px 24px 0; flex: none; }
+  .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .title-row h1 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-2); white-space: nowrap;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.progress { color: var(--amber); background: var(--amber-soft); border-color: #f4dfb8; }
+  .pill.done { color: var(--green); background: var(--green-soft); border-color: #bfe3cf; }
+  .pill.review { color: var(--blue); background: var(--blue-soft); border-color: #c9d7f7; }
+  .meta { color: var(--text-3); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .meta b { color: var(--text-2); font-weight: 500; }
+
+  /* ---------- Summary strip ---------- */
+  .summary {
+    margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; transition: border-color .3s;
+  }
+  .summary.is-done { border-color: #a9dbc0; }
+  .bal { padding: 14px 18px; border-right: 1px solid var(--border); }
+  .bal-label { color: var(--text-3); font-size: 11.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .bal-value { font-size: 18px; font-weight: 500; margin-top: 4px; }
+  .bal-sub { margin-top: 6px; color: var(--text-3); font-size: 11.5px; line-height: 1.6; }
+  .bal-sub .row { display: flex; justify-content: space-between; gap: 8px; }
+  .bal-sub .row .num { color: var(--text-2); }
+  .src-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .status-cell { padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: background .3s; }
+  .summary.is-done .status-cell { background: var(--green-soft); }
+  .diff-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .diff-value { font-size: 22px; font-weight: 600; }
+  .diff-value.off { color: var(--red); }
+  .diff-value.zero { color: var(--green); }
+  .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+  .progress-text b { color: var(--text); font-weight: 600; }
+  .bar { height: 6px; border-radius: 99px; background: #efece6; overflow: hidden; display: flex; }
+  .bar > span { display: block; height: 100%; background: var(--green); transition: width .4s cubic-bezier(.2,.8,.2,1); }
+  .done-cta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .done-cta .msg { color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+  /* ---------- Workspace ---------- */
+  .workspace {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(460px, 1fr) minmax(420px, 520px);
+    gap: 16px; padding: 16px 24px 20px;
+  }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .panel-head {
+    flex: none; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-head h2 { font-size: 13px; margin: 0; font-weight: 600; }
+  .panel-head .count { color: var(--text-3); font-weight: 500; }
+  .panel-head .spacer { flex: 1; }
+  .scroll { overflow-y: auto; flex: 1; min-height: 0; }
+
+  .seg { display: inline-flex; background: var(--bg); border-radius: 7px; padding: 2px; border: 1px solid var(--border); }
+  .seg button {
+    border: 0; background: none; padding: 3px 9px; border-radius: 5px; color: var(--text-2); font-size: 12px;
+  }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 500; }
+
+  /* group */
+  .group-head {
+    position: sticky; top: 0; z-index: 2; background: var(--surface-2);
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+    border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 600;
+    color: var(--text-2); text-transform: uppercase; letter-spacing: .04em;
+  }
+  .group-head .spacer { flex: 1; }
+  .group-head .hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
+
+  /* card rows */
+  .card {
+    display: grid; grid-template-columns: 4px 1fr; border-bottom: 1px solid var(--border);
+    cursor: pointer; position: relative; background: var(--surface);
+  }
+  .card:hover { background: #fcfbf9; }
+  .card.sel { background: #fff8f3; }
+  .card .rail { background: transparent; }
+  .card.sel .rail { background: var(--brand); }
+  .card-body { padding: 11px 16px 11px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .card-top { display: flex; align-items: center; gap: 8px; }
+  .kind { font-size: 11.5px; color: var(--text-2); font-weight: 500; }
+  .card-top .spacer { flex: 1; }
+  .line { display: grid; grid-template-columns: 20px 52px 1fr auto; gap: 8px; align-items: center; }
+  .side {
+    width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .side.bank { background: var(--bank); }
+  .side.ledger { background: var(--ledger); }
+  .line .date { color: var(--text-3); font-size: 12px; }
+  .line .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line .desc.bankdesc { font-family: var(--mono); font-size: 11.5px; letter-spacing: -.01em; }
+  .amt { text-align: right; white-space: nowrap; }
+  .amt.pos { color: var(--green); }
+  .sug {
+    display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2);
+    padding-left: 28px;
+  }
+  .sug .spark { color: var(--brand); flex: none; }
+  .sug .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conf {
+    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+  }
+  .conf.high { color: var(--green); background: var(--green-soft); }
+  .conf.medium { color: var(--amber); background: var(--amber-soft); }
+  .conf.none { color: var(--text-3); background: var(--bg); }
+  .flag-tag { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; color: var(--red); background: var(--red-soft); }
+
+  .card.resolved { cursor: pointer; }
+  .card.resolved .card-body { opacity: .78; }
+  .res-line { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--green); padding-left: 28px; }
+  .res-line .who { color: var(--text-3); }
+  .res-line .spacer { flex: 1; }
+  .link-btn { background: none; border: 0; color: var(--text-2); padding: 0; text-decoration: underline; text-underline-offset: 2px; font-size: 12px; }
+  .link-btn:hover { color: var(--text); }
+
+  .card.flash { animation: flash 1s ease; }
+  @keyframes flash { from { background: var(--green-soft); } to { background: var(--surface); } }
+
+  .empty-group { padding: 18px 16px; color: var(--text-3); font-size: 12px; }
+
+  /* done hero */
+  .done-hero { padding: 36px 28px; text-align: center; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #f3fbf7, #fff); }
+  .done-hero .icon { width: 48px; height: 48px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; margin: 0 auto 12px; }
+  .done-hero h3 { margin: 0 0 6px; font-size: 16px; }
+  .done-hero p { margin: 0 auto 16px; color: var(--text-2); max-width: 380px; line-height: 1.5; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 7px; padding: 7px 12px; font-weight: 500; font-size: 13px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow); white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #c6c1b7; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.primary:hover { background: #34312c; }
+  .btn.brand { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .btn.brand:hover { background: #d4500b; }
+  .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.green:hover { background: #12663f; }
+  .btn.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+  .btn.danger-text { color: var(--red); }
+  .btn kbd { background: rgba(255,255,255,.14); color: inherit; border-color: rgba(255,255,255,.3); }
+  .btn:not(.primary):not(.brand):not(.green) kbd { background: var(--bg); }
+
+  /* ---------- Detail panel ---------- */
+  .detail-empty { padding: 40px 24px; color: var(--text-3); text-align: center; }
+  .d-section { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+  .d-section:last-child { border-bottom: 0; }
+  .d-kicker { font-size: 11.5px; color: var(--text-3); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .d-title { font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.35; }
+  .d-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .col-head { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--text-2); }
+  .txn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: var(--surface);
+    display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px;
+  }
+  .txn .t-amt { font-size: 14px; font-weight: 500; }
+  .txn .t-desc { font-size: 12px; line-height: 1.35; word-break: break-word; }
+  .txn .t-desc.bankdesc { font-family: var(--mono); font-size: 11px; }
+  .txn .t-meta { font-size: 11.5px; color: var(--text-3); display: flex; gap: 6px; flex-wrap: wrap; }
+  .txn mark { background: #fff0c2; color: inherit; padding: 0 2px; border-radius: 3px; }
+  .txn.missing {
+    border-style: dashed; background: var(--surface-2); color: var(--text-3); font-size: 12px;
+    min-height: 76px; justify-content: center; align-items: flex-start;
+  }
+  .txn.ghost { border-style: dashed; border-color: #f0b58f; background: #fffaf6; }
+  .txn.ghost .ghost-tag { font-size: 10.5px; font-weight: 600; color: var(--brand-ink); text-transform: uppercase; letter-spacing: .05em; }
+  .txn.context { background: var(--surface-2); }
+  .sum-line { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); padding: 2px 2px 0; }
+
+  .checks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.45; }
+  .check .ic { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .check.ok .ic { background: var(--green-soft); color: var(--green); }
+  .check.warn .ic { background: var(--amber-soft); color: var(--amber); }
+
+  .reasons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .reasons li { display: flex; gap: 8px; line-height: 1.5; color: var(--text-2); font-size: 12.5px; }
+  .reasons li::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); margin-top: 8px; }
+  .source-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--blue); background: var(--blue-soft); padding: 1px 6px; border-radius: 4px; text-decoration: none; }
+
+  .effect { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .effect-head { padding: 8px 10px; background: var(--surface-2); font-size: 12px; color: var(--text-2); border-bottom: 1px solid var(--border); }
+  .effect table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .effect td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  .effect tr:last-child td { border-bottom: 0; }
+  .effect td.r { text-align: right; width: 90px; }
+  .effect .acct { color: var(--text-3); font-family: var(--mono); font-size: 11px; margin-right: 4px; }
+  .effect-note { padding: 9px 10px; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .field label { font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .field select, .field input, .field textarea {
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 8px; background: var(--surface); font-size: 12.5px;
+    width: 100%;
+  }
+  .field select:focus, .field input:focus, .field textarea:focus { outline: 2px solid #f7c9ab; border-color: var(--brand); }
+
+  .actions {
+    flex: none; border-top: 1px solid var(--border); padding: 12px 18px; display: flex; gap: 8px; flex-wrap: wrap;
+    align-items: center; background: var(--surface);
+  }
+  .actions .spacer { flex: 1; }
+  .more { position: relative; }
+  .menu {
+    position: absolute; bottom: calc(100% + 6px); right: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: var(--shadow-lg); padding: 4px; min-width: 220px; z-index: 20;
+  }
+  .menu button {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+    border: 0; background: none; padding: 7px 10px; border-radius: 5px; text-align: left; color: var(--text);
+  }
+  .menu button:hover { background: var(--bg); }
+  .menu button.danger { color: var(--red); }
+
+  /* manual match */
+  .cand { display: grid; grid-template-columns: 18px 52px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
+  .cand:hover { background: var(--surface-2); }
+  .cand.on { border-color: var(--brand); background: #fff8f3; }
+  .cand input { margin: 0; accent-color: var(--brand); }
+  .cand .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cand .date { color: var(--text-3); font-size: 12px; }
+  .match-total { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; }
+  .match-total .k { color: var(--text-2); }
+  .match-total .bad { color: var(--red); font-weight: 600; }
+  .match-total .good { color: var(--green); font-weight: 600; }
+
+  .resolved-banner { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+  .flag-banner { padding: 10px 12px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-size: 12.5px; line-height: 1.45; }
+
+  /* ---------- Toast ---------- */
+  .toast-wrap { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast {
+    pointer-events: auto; background: #1f1d1a; color: #fff; border-radius: 9px; padding: 9px 10px 9px 14px;
+    display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lg); font-size: 12.5px;
+    animation: up .2s ease;
+  }
+  .toast button { background: rgba(255,255,255,.12); border: 0; color: #fff; padding: 4px 9px; border-radius: 6px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+  .toast button:hover { background: rgba(255,255,255,.2); }
+  .toast kbd { background: transparent; color: #ddd; border-color: rgba(255,255,255,.3); }
+  @keyframes up { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* ---------- Modal ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(28, 24, 18, .38); z-index: 40; display: grid; place-items: center; animation: fade .15s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .modal { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .modal-head { padding: 16px 20px 12px; }
+  .modal-head h3 { margin: 0; font-size: 16px; }
+  .modal-head p { margin: 6px 0 0; color: var(--text-2); line-height: 1.5; }
+  .modal-body { padding: 0 20px 8px; overflow-y: auto; }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2); }
+  .m-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+  .m-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 12.5px; align-items: center; }
+  .m-row:last-child { border-bottom: 0; }
+  .m-row .s { color: var(--text-3); font-size: 11.5px; margin-top: 2px; }
+  .m-group-title { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; margin: 12px 0 6px; }
+  .recon-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+  .recon-table td { padding: 5px 0; }
+  .recon-table td.r { text-align: right; }
+  .recon-table tr.total td { border-top: 1px solid var(--border); font-weight: 600; padding-top: 7px; }
+  .recon-table tr.indent td:first-child { padding-left: 14px; color: var(--text-2); }
+
+  .shortcuts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 12.5px; padding-bottom: 12px; }
+
+  .locked-note { font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 1100px) {
+    .summary { grid-template-columns: 1fr 1fr; }
+    .status-cell { grid-column: 1 / -1; border-top: 1px solid var(--border); }
+    .bal:nth-child(2) { border-right: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"/><rect x="4" y="19.5" width="16" height="2.5" rx="1.25"/></svg>
+      </div>
+      Campfire
+    </div>
+    <nav class="crumbs">
+      <a href="#">Close</a><span>/</span>
+      <a href="#">October 2026</a><span>/</span>
+      <a href="#">Bank reconciliations</a><span>/</span>
+      <span class="cur">Chase Operating ••4821</span>
+    </nav>
+    <div class="spacer"></div>
+    <button class="ghost-btn" id="helpBtn" title="Keyboard shortcuts">
+      <kbd>?</kbd> Shortcuts
+    </button>
+    <div class="avatar" title="Maya Okafor · Staff Accountant">MO</div>
+  </div>
+
+  <div class="page">
+    <header class="header">
+      <div class="title-row">
+        <h1>Chase Operating ••4821</h1>
+        <span id="statusPill"></span>
+      </div>
+      <div class="meta">
+        <span>Period <b>Oct 1 – Oct 31, 2026</b></span>
+        <span>GL account <b>1010 · Cash – Chase Operating</b></span>
+        <span>Preparer <b>Maya Okafor</b></span>
+        <span>Reviewer <b>Daniel Reyes, Controller</b></span>
+        <span>Close day <b>3 of 5</b></span>
+        <span>Auto-matched by Campfire <b>318 transactions</b></span>
+      </div>
+      <div class="summary" id="summary"></div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Unmatched items">
+        <div class="panel-head">
+          <h2>Unmatched items <span class="count" id="openCount"></span></h2>
+          <div class="spacer"></div>
+          <div class="seg" id="filterSeg">
+            <button data-f="all" class="on">All</button>
+            <button data-f="bank">Bank only</button>
+            <button data-f="ledger">Ledger only</button>
+            <button data-f="both">Both sides</button>
+          </div>
+        </div>
+        <div class="scroll" id="queue"></div>
+      </section>
+
+      <section class="panel" aria-label="Item detail" id="detail"></section>
+    </main>
+  </div>
+
+  <div class="toast-wrap" id="toasts"></div>
+  <div id="modalRoot"></div>
+
+<script>
+/* =========================================================
+   Data
+   ========================================================= */
+const STATEMENT_BALANCE = 218490612; // cents
+const GL_BALANCE        = 218543165; // cents
+
+const ACCOUNTS = [
+  { code: '6430', name: 'Cloud hosting' },
+  { code: '6420', name: 'Software & subscriptions' },
+  { code: '6810', name: 'Bank fees & charges' },
+  { code: '7010', name: 'Interest income' },
+  { code: '1200', name: 'Accounts receivable' },
+  { code: '6100', name: 'Payroll expense' },
+  { code: '6900', name: 'Miscellaneous expense' },
+  { code: '1999', name: 'Suspense / clearing' },
+];
+const acctName = c => (ACCOUNTS.find(a => a.code === c) || {}).name || c;
+
+const ITEMS = {
+  b1:  { id: 'b1',  side: 'bank',   date: '2026-10-03', desc: 'STRIPE TRANSFER ST-8X2K4Q', ref: 'ACH credit', amount: 4821055 },
+  l1:  { id: 'l1',  side: 'ledger', date: '2026-10-02', desc: 'Stripe payout — Sep 30 batch', ref: 'JE-2241', amount: 4821055 },
+  b3:  { id: 'b3',  side: 'bank',   date: '2026-10-21', desc: 'GUSTO PAYROLL NET 102126', ref: 'ACH debit', amount: -18640218 },
+  l3a: { id: 'l3a', side: 'ledger', date: '2026-10-21', desc: 'Payroll Oct 15–21 — Engineering & Product', ref: 'JE-2276', amount: -14211840 },
+  l3b: { id: 'l3b', side: 'ledger', date: '2026-10-21', desc: 'Payroll Oct 15–21 — G&A and Sales', ref: 'JE-2277', amount: -4428378 },
+  b4:  { id: 'b4',  side: 'bank',   date: '2026-10-31', desc: 'MONTHLY SERVICE FEE', ref: 'Bank fee', amount: -4500 },
+  b5:  { id: 'b5',  side: 'bank',   date: '2026-10-31', desc: 'INTEREST PAYMENT', ref: 'Interest', amount: 31247 },
+  l4:  { id: 'l4',  side: 'ledger', date: '2026-10-29', desc: 'Check #10482 — Brightline Facilities', ref: 'CHK-10482', amount: -320000 },
+  l5:  { id: 'l5',  side: 'ledger', date: '2026-10-31', desc: 'Customer payment — Globex Inc.', ref: 'PMT-0871', amount: 1500000 },
+  b2:  { id: 'b2',  side: 'bank',   date: '2026-10-14', desc: 'AMAZON WEB SERVICES AWS.AMAZON.CO WA', ref: 'ACH debit', amount: -1284730 },
+  l2:  { id: 'l2',  side: 'ledger', date: '2026-10-14', desc: 'Amazon Web Services — Inv. 4417-0926', ref: 'BILL-1187', amount: -1287430 },
+  b8:  { id: 'b8',  side: 'bank',   date: '2026-10-28', desc: 'DEPOSIT REF 99812 ACME CORP', ref: 'Deposit', amount: 750000 },
+  b7:  { id: 'b7',  side: 'bank',   date: '2026-10-24', desc: 'ACH DEBIT NOTION LABS INC', ref: 'ACH debit', amount: -192000 },
+  l6:  { id: 'l6',  side: 'ledger', date: '2026-10-09', desc: 'Figma — annual subscription', ref: 'JE-2304', amount: -540000 },
+};
+
+const INITIAL_CARDS = [
+  { id: 'c1', items: ['b1', 'l1'], sug: {
+      type: 'match', conf: 'high', score: 98,
+      title: 'Same Stripe payout, posted one day apart',
+      short: 'Match · same payout, 1 day apart',
+      reasons: [
+        'Amounts match exactly: $48,210.55.',
+        'Stripe batches settle T+1. The ledger entry uses the payout date (Oct 2) and the bank uses the settlement date (Oct 3).',
+        'The Stripe payout ID <span class="num">po_1Q8X2K4Q</span> matches the bank reference <span class="num">ST-8X2K4Q</span>.',
+      ],
+  }},
+  { id: 'c2', items: ['b3', 'l3a', 'l3b'], sug: {
+      type: 'match', conf: 'high', score: 96,
+      title: 'One Gusto payroll debit covers two payroll entries',
+      short: 'Match 1 → 2 · payroll split by department',
+      reasons: [
+        'The two journal entries add up to the bank debit exactly: $142,118.40 + $44,283.78 = $186,402.18.',
+        'Gusto pulls net pay in one ACH. Your team books payroll by department, so it is always split this way. Sep and Aug were matched the same way.',
+        'All three are dated Oct 21. The bank memo <span class="num">102126</span> is the pay date.',
+      ],
+  }},
+  { id: 'c3', items: ['b4'], sug: {
+      type: 'je', conf: 'high', score: 99, account: '6810', memo: 'Chase monthly service fee — Oct 2026',
+      title: 'Record the monthly bank service fee',
+      short: 'Create entry · 6810 Bank fees',
+      reasons: [
+        'Chase charges $45.00 on the last business day of every month.',
+        'The last 11 months were all posted to 6810 Bank fees & charges.',
+      ],
+  }},
+  { id: 'c4', items: ['b5'], sug: {
+      type: 'je', conf: 'high', score: 99, account: '7010', memo: 'Chase interest earned — Oct 2026',
+      title: 'Record interest earned for October',
+      short: 'Create entry · 7010 Interest income',
+      reasons: [
+        'Interest is credited monthly and is only known once the statement arrives.',
+        'Prior months were posted to 7010 Interest income. September was $298.12.',
+      ],
+  }},
+  { id: 'c5', items: ['l4'], sug: {
+      type: 'timing', timing: 'outstanding', conf: 'high', score: 94,
+      title: 'Check written Oct 29 has not cleared yet',
+      short: 'Outstanding check · carry to November',
+      reasons: [
+        'Check #10482 was mailed 2 days before month end. Brightline checks usually clear in 4–6 days.',
+        'No bank debit for $3,200.00 or check #10482 appeared in October.',
+      ],
+      bankNote: 'Not on the October statement. Campfire will match it automatically when it clears.',
+  }},
+  { id: 'c6', items: ['l5'], sug: {
+      type: 'timing', timing: 'transit', conf: 'high', score: 97,
+      title: 'Deposit recorded Oct 31 landed at the bank Nov 2',
+      short: 'Deposit in transit · cleared Nov 2',
+      reasons: [
+        'The live bank feed shows <span class="num">DEPOSIT GLOBEX INC</span> for $15,000.00 on Nov 2.',
+        'The payment was received and recorded on Oct 31, a Saturday, so the bank processed it the next business day.',
+      ],
+      bankNote: 'Seen in the November bank feed: Nov 2 · DEPOSIT GLOBEX INC · +$15,000.00',
+  }},
+  { id: 'c7', items: ['b2', 'l2'], sug: {
+      type: 'match_adjust', conf: 'medium', score: 82,
+      title: 'Likely the same AWS payment, with a typo in the ledger',
+      short: 'Match & fix ledger · $27.00 off, likely typo',
+      reasons: [
+        'The amounts differ by $27.00. <b>12,847</b> vs <b>12,874</b> looks like two digits were swapped when the bill was entered.',
+        'The attached AWS invoice PDF shows a total of $12,847.30, which matches the bank. <a class="source-chip" href="#">Invoice 4417-0926.pdf</a>',
+        'Same vendor, same date, and no other AWS activity this month.',
+      ],
+  }},
+  { id: 'c8', items: ['b8'], sug: {
+      type: 'apply_invoice', conf: 'medium', score: 88, account: '1200', invoice: 'INV-1043',
+      title: 'Customer payment for open invoice INV-1043',
+      short: 'Apply to INV-1043 · Acme Corp',
+      reasons: [
+        'Acme Corp has exactly one open invoice for $7,500.00 (INV-1043, due Oct 25).',
+        'The bank reference <span class="num">99812</span> does not appear on the invoice. Acme usually pays without a remittance reference.',
+        'No other open AR items for Acme Corp.',
+      ],
+  }},
+  { id: 'c9', items: ['b7'], sug: {
+      type: 'je', conf: 'medium', score: 74, account: '6420', memo: 'Notion Labs — Oct 2026 subscription',
+      title: 'Notion charged by ACH instead of the company card',
+      short: 'Create entry · 6420 Software',
+      reasons: [
+        'Notion charged $1,920.00 in Jul, Aug and Sep. Each was coded to 6420 Software & subscriptions.',
+        'Those charges came through the Amex card. This month Notion debited the bank directly, so no bill was created.',
+        'Worth checking whether Amex also charged Notion in October, in which case this could be a double payment.',
+      ],
+  }},
+  { id: 'c10', items: ['l6'], sug: {
+      type: 'void', conf: 'medium', score: 86, dupOf: 'JE-2291',
+      title: 'Figma subscription was entered twice',
+      short: 'Void duplicate · same as JE-2291',
+      reasons: [
+        'JE-2291 has the same vendor, amount and date, and is already matched to the bank debit <span class="num">FIGMA.COM</span> on Oct 9.',
+        'JE-2291 came from the bill-pay sync. JE-2304 was entered by hand by J. Chen 40 minutes later.',
+        'Only one Figma debit hit the bank in October.',
+      ],
+      bankNote: 'Already matched: Oct 9 · FIGMA.COM SAN FRANCISCO · −$5,400.00 ↔ JE-2291',
+  }},
+];
+
+/* =========================================================
+   State
+   ========================================================= */
+let state = {
+  cards: JSON.parse(JSON.stringify(INITIAL_CARDS)).map(c => ({ ...c, status: 'open', flag: null, edits: {} })),
+  selected: 'c1',
+  filter: 'all',
+  mode: 'default',          // 'default' | 'match'
+  matchPick: [],
+  submitted: false,
+  seq: 100,
+};
+const history = [];
+const snapshot = () => history.push(JSON.stringify(state));
+function undo() {
+  if (!history.length) return;
+  state = JSON.parse(history.pop());
+  render();
+  toast('Undone');
+}
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const fmt = (c, signed = true) => {
+  const neg = c < 0;
+  const s = (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!signed) return (neg ? '−' : '') + '$' + s;
+  return (neg ? '−' : c > 0 ? '+' : '') + '$' + s;
+};
+const fmtPlain = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const dayDiff = (a, b) => Math.round((new Date(a) - new Date(b)) / 86400000);
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const sum = ids => ids.reduce((t, id) => t + ITEMS[id].amount, 0);
+const card = id => state.cards.find(c => c.id === id);
+const openCards = () => state.cards.filter(c => c.status === 'open');
+const resolvedCards = () => state.cards.filter(c => c.status === 'resolved');
+const cardSides = c => {
+  const b = c.items.filter(i => ITEMS[i].side === 'bank');
+  const l = c.items.filter(i => ITEMS[i].side === 'ledger');
+  return { b, l };
+};
+const cardKind = c => {
+  const { b, l } = cardSides(c);
+  if (b.length && l.length) return { key: 'both', label: 'On both sides, recorded differently' };
+  if (b.length) return { key: 'bank', label: 'Bank only · missing from ledger' };
+  return { key: 'ledger', label: 'Ledger only · not at bank' };
+};
+const TOTAL_ITEMS = Object.keys(ITEMS).length;
+const resolvedItemCount = () => resolvedCards().reduce((n, c) => n + c.items.length, 0);
+
+function balances() {
+  let bankAdj = 0, glAdj = 0;
+  const transit = [], outstanding = [], jes = [], corrections = [], voids = [];
+  resolvedCards().forEach(c => {
+    const r = c.resolution;
+    if (r.type === 'timing') {
+      c.items.forEach(i => { bankAdj += ITEMS[i].amount; (ITEMS[i].amount > 0 ? transit : outstanding).push(ITEMS[i]); });
+    } else if (r.type === 'je' || r.type === 'apply_invoice') {
+      c.items.forEach(i => { glAdj += ITEMS[i].amount; jes.push({ item: ITEMS[i], r }); });
+    } else if (r.type === 'match_adjust') {
+      const { b, l } = cardSides(c);
+      const d = sum(b) - sum(l);
+      glAdj += d; corrections.push({ c, d });
+    } else if (r.type === 'void') {
+      c.items.forEach(i => { glAdj -= ITEMS[i].amount; voids.push(ITEMS[i]); });
+    }
+  });
+  const adjBank = STATEMENT_BALANCE + bankAdj;
+  const adjGL = GL_BALANCE + glAdj;
+  return { adjBank, adjGL, diff: adjBank - adjGL, transit, outstanding, jes, corrections, voids };
+}
+const isDone = () => openCards().length === 0 && balances().diff === 0;
+
+/* =========================================================
+   Icons
+   ========================================================= */
+const I = {
+  spark: '<svg class="spark" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.8L20 10l-6.1 2.2L12 18l-1.9-5.8L4 10l6.1-2.2zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
+  check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  checkLg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  warn: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+  flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  bank: '<span class="src-dot" style="background:var(--bank)"></span>',
+  ledger: '<span class="src-dot" style="background:var(--ledger)"></span>',
+  dots: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+};
+
+/* =========================================================
+   Render: header + summary
+   ========================================================= */
+function renderHeader() {
+  const done = isDone();
+  const pill = document.getElementById('statusPill');
+  if (state.submitted) pill.innerHTML = '<span class="pill review"><span class="dot"></span>Submitted for review</span>';
+  else if (done) pill.innerHTML = '<span class="pill done"><span class="dot"></span>Ready to submit</span>';
+  else pill.innerHTML = '<span class="pill progress"><span class="dot"></span>In progress</span>';
+
+  const b = balances();
+  const resolved = resolvedItemCount();
+  const pct = Math.round(resolved / TOTAL_ITEMS * 100);
+  const transitSum = b.transit.reduce((t, i) => t + i.amount, 0);
+  const outSum = b.outstanding.reduce((t, i) => t + i.amount, 0);
+  const glChanges = b.adjGL - GL_BALANCE;
+  const flagged = openCards().filter(c => c.flag).length;
+
+  const statusInner = done ? `
+      <div class="diff-row">
+        <div>
+          <div class="bal-label">Difference</div>
+          <div class="diff-value zero num">$0.00</div>
+        </div>
+        <div style="text-align:right">
+          <div class="bal-label" style="justify-content:flex-end">Items</div>
+          <div style="font-size:15px;font-weight:600;margin-top:4px">${resolved} of ${TOTAL_ITEMS} resolved</div>
+        </div>
+      </div>
+      <div class="done-cta">
+        <span class="msg">${I.check} Bank and ledger agree. October is reconciled.</span>
+        ${state.submitted
+          ? '<span class="locked-note">Sent to Daniel Reyes · locked</span>'
+          : '<button class="btn green sm" data-act="submit">Submit for review</button>'}
+      </div>`
+  : `
+      <div class="diff-row">
+        <div>
+          <div class="bal-label">Unreconciled difference</div>
+          <div class="diff-value num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
+        </div>
+        <div style="text-align:right;color:var(--text-3);font-size:11.5px;line-height:1.5;max-width:200px">
+          Done when every item is resolved <br/>and the difference is $0.00
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-text"><span><b>${resolved} of ${TOTAL_ITEMS}</b> items resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>${TOTAL_ITEMS - resolved} left</span></div>
+        <div class="bar"><span style="width:${pct}%"></span></div>
+      </div>`;
+
+  document.getElementById('summary').className = 'summary' + (done ? ' is-done' : '');
+  document.getElementById('summary').innerHTML = `
+    <div class="bal">
+      <div class="bal-label">${I.bank} Adjusted bank balance</div>
+      <div class="bal-value num">${fmtPlain(b.adjBank)}</div>
+      <div class="bal-sub">
+        <div class="row"><span>Oct 31 statement</span><span class="num">${fmtPlain(STATEMENT_BALANCE)}</span></div>
+        <div class="row"><span>Deposits in transit</span><span class="num">${transitSum ? fmt(transitSum) : '—'}</span></div>
+        <div class="row"><span>Outstanding checks</span><span class="num">${outSum ? fmt(outSum) : '—'}</span></div>
+      </div>
+    </div>
+    <div class="bal">
+      <div class="bal-label">${I.ledger} Adjusted ledger balance</div>
+      <div class="bal-value num">${fmtPlain(b.adjGL)}</div>
+      <div class="bal-sub">
+        <div class="row"><span>GL 1010 as of Oct 31</span><span class="num">${fmtPlain(GL_BALANCE)}</span></div>
+        <div class="row"><span>Entries &amp; corrections from this rec</span><span class="num">${glChanges ? fmt(glChanges) : '—'}</span></div>
+        <div class="row"><span>&nbsp;</span><span></span></div>
+      </div>
+    </div>
+    <div class="status-cell">${statusInner}</div>`;
+}
+
+/* =========================================================
+   Render: queue
+   ========================================================= */
+function cardLine(id) {
+  const it = ITEMS[id];
+  return `<div class="line">
+    <span class="side ${it.side}" title="${it.side === 'bank' ? 'Bank' : 'Ledger'}">${it.side === 'bank' ? 'B' : 'L'}</span>
+    <span class="date">${fmtDate(it.date)}</span>
+    <span class="desc ${it.side === 'bank' ? 'bankdesc' : ''}" title="${esc(it.desc)}">${esc(it.desc)}</span>
+    <span class="amt num ${it.amount > 0 ? 'pos' : ''}">${fmt(it.amount)}</span>
+  </div>`;
+}
+function confBadge(s) {
+  if (!s) return '<span class="conf none">No suggestion</span>';
+  return `<span class="conf ${s.conf}">${s.conf === 'high' ? 'High' : 'Review'} · ${s.score}%</span>`;
+}
+function cardHTML(c) {
+  const kind = cardKind(c);
+  const sel = c.id === state.selected ? ' sel' : '';
+  if (c.status === 'resolved') {
+    return `<div class="card resolved${sel}" data-card="${c.id}">
+      <div class="rail"></div>
+      <div class="card-body">
+        ${c.items.map(cardLine).join('')}
+        <div class="res-line">${I.check} <span>${esc(c.resolution.label)}</span><span class="who">· Maya, just now</span><span class="spacer"></span>
+          ${state.submitted ? '' : `<button class="link-btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}</div>
+      </div>
+    </div>`;
+  }
+  const s = c.sug;
+  return `<div class="card${sel}" data-card="${c.id}">
+    <div class="rail"></div>
+    <div class="card-body">
+      <div class="card-top">
+        <span class="kind">${kind.label}</span>
+        ${c.flag ? `<span class="flag-tag">Flagged</span>` : ''}
+        <span class="spacer"></span>
+        ${confBadge(s)}
+      </div>
+      ${c.items.map(cardLine).join('')}
+      <div class="sug">${s ? I.spark + `<span class="txt">${esc(s.short)}</span>` : `<span class="txt" style="color:var(--text-3)">${kind.key === 'bank' ? 'Create an entry or find a match' : kind.key === 'ledger' ? 'Mark outstanding, void, or find a match' : 'Choose how to resolve'}</span>`}</div>
+    </div>
+  </div>`;
+}
+function passesFilter(c) {
+  return state.filter === 'all' || cardKind(c).key === state.filter;
+}
+function renderQueue() {
+  const open = openCards();
+  const high = open.filter(c => c.sug && c.sug.conf === 'high' && passesFilter(c));
+  const review = open.filter(c => !(c.sug && c.sug.conf === 'high') && passesFilter(c));
+  const resolved = resolvedCards().filter(passesFilter);
+  const highItemCount = high.reduce((n, c) => n + c.items.length, 0);
+  const openItems = open.reduce((n, c) => n + c.items.length, 0);
+  document.getElementById('openCount').textContent = `· ${openItems} open`;
+
+  let html = '';
+  if (isDone()) {
+    html += `<div class="done-hero">
+      <div class="icon">${I.checkLg}</div>
+      <h3>${state.submitted ? 'Submitted to Daniel for review' : 'All 14 items resolved'}</h3>
+      <p>${state.submitted
+        ? 'This reconciliation is locked. Daniel will get a summary of every entry and adjustment you made.'
+        : 'Adjusted bank and ledger balances agree to the cent. Check the summary, then send it to your controller to sign off.'}</p>
+      ${state.submitted ? '' : '<button class="btn green" data-act="submit">Review &amp; submit</button>'}
+    </div>`;
+  } else {
+    html += `<div class="group-head">Ready to accept <span class="hint">· Campfire is confident · ${high.length} ${high.length === 1 ? 'suggestion' : 'suggestions'}, ${highItemCount} items</span><span class="spacer"></span>
+      ${high.length ? `<button class="btn sm" data-act="bulk">Review &amp; accept all</button>` : ''}</div>`;
+    html += high.length ? high.map(cardHTML).join('') : `<div class="empty-group">Nothing left here.</div>`;
+    html += `<div class="group-head">Needs your judgment <span class="hint">· ${review.length} ${review.length === 1 ? 'suggestion' : 'suggestions'}</span></div>`;
+    html += review.length ? review.map(cardHTML).join('') : `<div class="empty-group">Nothing left here.</div>`;
+  }
+  html += `<div class="group-head">Resolved <span class="hint">· ${resolvedItemCount()} of ${TOTAL_ITEMS} items</span></div>`;
+  html += resolved.length ? resolved.map(cardHTML).join('') : `<div class="empty-group">Resolved items will show up here. You can reopen any of them before submitting.</div>`;
+  document.getElementById('queue').innerHTML = html;
+}
+
+/* =========================================================
+   Render: detail
+   ========================================================= */
+function highlightDiff(a, b) {
+  // highlight differing digits between two same-length formatted amounts
+  if (a.length !== b.length) return [esc(a), esc(b)];
+  let x = '', y = '';
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) { x += `<mark>${a[i]}</mark>`; y += `<mark>${b[i]}</mark>`; }
+    else { x += a[i]; y += b[i]; }
+  }
+  return [x, y];
+}
+function txnHTML(id, opts = {}) {
+  const it = ITEMS[id];
+  const amt = opts.amtHTML || fmt(it.amount);
+  const dateHTML = opts.markDate ? `<mark>${fmtDate(it.date)}</mark>` : fmtDate(it.date);
+  return `<div class="txn">
+    <div class="t-amt num ${it.amount > 0 ? '' : ''}">${amt}</div>
+    <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${esc(it.desc)}</div>
+    <div class="t-meta"><span>${dateHTML}</span><span>·</span><span>${esc(it.ref)}</span></div>
+  </div>`;
+}
+
+function compareHTML(c) {
+  const { b, l } = cardSides(c);
+  const s = c.sug;
+  let left = '', right = '';
+  let checks = '';
+
+  if (b.length && l.length) {
+    const bs = sum(b), ls = sum(l);
+    let bAmt = null, lAmt = null;
+    if (b.length === 1 && l.length === 1 && bs !== ls) {
+      [bAmt, lAmt] = highlightDiff(fmt(bs), fmt(ls));
+    }
+    const bDate = ITEMS[b[0]].date;
+    const datesDiffer = l.some(i => ITEMS[i].date !== bDate);
+    left = b.map(i => txnHTML(i, { amtHTML: bAmt, markDate: datesDiffer })).join('');
+    right = l.map(i => txnHTML(i, { amtHTML: lAmt, markDate: datesDiffer })).join('');
+    if (l.length > 1) right += `<div class="sum-line"><span>Total of ${l.length} entries</span><span class="num">${fmt(ls)}</span></div>`;
+    if (b.length > 1) left += `<div class="sum-line"><span>Total of ${b.length}</span><span class="num">${fmt(bs)}</span></div>`;
+
+    const amtOk = bs === ls;
+    const dd = Math.abs(dayDiff(bDate, ITEMS[l[0]].date));
+    checks = `<div class="checks">
+      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span>
+        <span>${amtOk ? 'Amounts match exactly' : `Amounts differ by <b class="num">${fmtPlain(Math.abs(bs - ls))}</b>`}</span></div>
+      <div class="check ${dd <= 3 ? 'ok' : 'warn'}"><span class="ic">${dd <= 3 ? I.check : I.warn}</span>
+        <span>${dd === 0 ? 'Same date' : `Dates ${dd} day${dd > 1 ? 's' : ''} apart, within the normal settlement window`}</span></div>
+    </div>`;
+  } else if (b.length) {
+    left = b.map(i => txnHTML(i)).join('');
+    if (s && (s.type === 'je' || s.type === 'apply_invoice')) {
+      const it = ITEMS[b[0]];
+      right = `<div class="txn ghost">
+        <span class="ghost-tag">Proposed entry</span>
+        <div class="t-amt num">${fmt(it.amount)}</div>
+        <div class="t-desc">${s.type === 'apply_invoice' ? `Payment received — Acme Corp, ${s.invoice}` : esc(c.edits.memo ?? s.memo)}</div>
+        <div class="t-meta"><span>${fmtDate(it.date)}</span><span>·</span><span>${s.type === 'apply_invoice' ? '1200 Accounts receivable' : (c.edits.account ?? s.account) + ' ' + acctName(c.edits.account ?? s.account)}</span></div>
+      </div>`;
+    } else {
+      right = `<div class="txn missing">No ledger entry for this transaction</div>`;
+    }
+  } else {
+    right = l.map(i => txnHTML(i)).join('');
+    left = `<div class="txn ${s && s.bankNote ? 'context' : 'missing'}" style="${s && s.bankNote ? 'font-size:12px;color:var(--text-2);line-height:1.45' : ''}">${s && s.bankNote ? esc(s.bankNote) : 'Not on the October bank statement'}</div>`;
+  }
+
+  return `<div class="compare">
+    <div><div class="col-head">${I.bank} Bank · Chase statement</div>${left}</div>
+    <div><div class="col-head">${I.ledger} Ledger · GL 1010</div>${right}</div>
+  </div>${checks}`;
+}
+
+function effectHTML(c) {
+  const s = c.sug;
+  if (!s) return '';
+  const { b, l } = cardSides(c);
+  if (s.type === 'match') {
+    return `<div class="effect"><div class="effect-note">Links the bank transaction to ${l.map(i => `<span class="num">${ITEMS[i].ref}</span>`).join(' + ')}. <b>No entry is posted.</b></div></div>`;
+  }
+  if (s.type === 'match_adjust') {
+    const d = sum(b) - sum(l);
+    return `<div class="effect">
+      <div class="effect-head">Corrects <span class="num">BILL-1187</span> from ${fmtPlain(Math.abs(sum(l)))} to ${fmtPlain(Math.abs(sum(b)))}, then matches</div>
+      <table>
+        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">${fmtPlain(Math.abs(d))}</td><td class="r"></td></tr>
+        <tr><td><span class="acct">6430</span>Cloud hosting</td><td class="r"></td><td class="r num">${fmtPlain(Math.abs(d))}</td></tr>
+      </table></div>`;
+  }
+  if (s.type === 'je' || s.type === 'apply_invoice') {
+    const it = ITEMS[b[0]];
+    const acc = s.type === 'apply_invoice' ? '1200' : (c.edits.account ?? s.account);
+    const a = fmtPlain(Math.abs(it.amount));
+    const rows = it.amount < 0
+      ? [[acc, acctName(acc), a, ''], ['1010', 'Cash – Chase Operating', '', a]]
+      : [['1010', 'Cash – Chase Operating', a, ''], [acc, acctName(acc) + (s.invoice ? ` · ${s.invoice}` : ''), '', a]];
+    return `<div class="effect">
+      <div class="effect-head">Posts a journal entry dated ${fmtDate(it.date)}, 2026</div>
+      <table>
+        <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
+        ${rows.map(r => `<tr><td><span class="acct">${r[0]}</span>${esc(r[1])}</td><td class="r num">${r[2]}</td><td class="r num">${r[3]}</td></tr>`).join('')}
+      </table>
+      ${s.type === 'apply_invoice' ? `<div class="effect-note" style="border-top:1px solid var(--border)">Marks <span class="num">INV-1043</span> as paid in AR.</div>` : ''}
+    </div>`;
+  }
+  if (s.type === 'timing') {
+    return `<div class="effect"><div class="effect-note"><b>No entry is posted.</b> Listed on this reconciliation as ${s.timing === 'transit' ? 'a deposit in transit' : 'an outstanding check'} and carried into November, where Campfire will match it once it clears.</div></div>`;
+  }
+  if (s.type === 'void') {
+    return `<div class="effect">
+      <div class="effect-head">Voids <span class="num">JE-2304</span> with a reversing entry. JE-2291 stays in place.</div>
+      <table>
+        <tr><td><span class="acct">1010</span>Cash – Chase Operating</td><td class="r num">$5,400.00</td><td class="r"></td></tr>
+        <tr><td><span class="acct">6420</span>Software &amp; subscriptions</td><td class="r"></td><td class="r num">$5,400.00</td></tr>
+      </table></div>`;
+  }
+  return '';
+}
+
+const PRIMARY_LABEL = {
+  match: 'Accept match',
+  match_adjust: 'Match & correct ledger',
+  je: 'Create entry',
+  apply_invoice: 'Apply payment',
+  timing: 'Mark as timing difference',
+  void: 'Void duplicate',
+};
+
+function detailOpenSuggested(c) {
+  const s = c.sug;
+  const kind = cardKind(c);
+  const isJE = s.type === 'je';
+  const isMatchy = s.type === 'match' || s.type === 'match_adjust';
+  return `
+    <div class="scroll">
+      <div class="d-section">
+        <div class="d-kicker">${kind.label} <span style="flex:1"></span>${confBadge(s)}</div>
+        <h3 class="d-title">${I.spark.replace('class="spark"', 'class="spark" style="color:var(--brand);vertical-align:-1px;margin-right:4px"')}${esc(s.title)}</h3>
+      </div>
+      ${c.flag ? `<div class="d-section" style="padding-top:12px;padding-bottom:12px"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : ''}
+      <div class="d-section">${compareHTML(c)}</div>
+      <div class="d-section">
+        <div class="d-label">Why Campfire suggests this</div>
+        <ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>
+      </div>
+      <div class="d-section">
+        <div class="d-label">What happens when you accept</div>
+        ${isJE ? `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+            <div class="field"><label for="accSel">Account</label>
+              <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === (c.edits.account ?? s.account) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+            <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>
+          </div>` : ''}
+        ${effectHTML(c)}
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="accept">${PRIMARY_LABEL[s.type]} <kbd>↵</kbd></button>
+      ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
+      <span class="spacer"></span>
+      ${moreMenu(c)}
+    </div>`;
+}
+
+function detailOpenManual(c) {
+  const kind = cardKind(c);
+  const { b, l } = cardSides(c);
+  const isBank = kind.key === 'bank';
+  const acc = c.edits.account || '';
+  const it = ITEMS[c.items[0]];
+  return `
+    <div class="scroll">
+      <div class="d-section">
+        <div class="d-kicker">${kind.label} <span style="flex:1"></span>${confBadge(null)}</div>
+        <h3 class="d-title">${isBank ? 'No ledger entry found for this bank transaction' : kind.key === 'ledger' ? 'This ledger entry has not shown up at the bank' : 'Choose how to resolve these items'}</h3>
+      </div>
+      ${c.flag ? `<div class="d-section" style="padding-top:12px;padding-bottom:12px"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : ''}
+      <div class="d-section">${compareHTML(c)}</div>
+      ${isBank && c.items.length === 1 ? `
+      <div class="d-section">
+        <div class="d-label">Record it in the ledger</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field"><label for="accSel">Account</label>
+            <select id="accSel"><option value="">Choose an account…</option>${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === acc ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+          <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? it.desc)}" /></div>
+        </div>
+      </div>` : ''}
+      ${!isBank && kind.key === 'ledger' ? `
+      <div class="d-section">
+        <div class="d-label">Options</div>
+        <ul class="reasons">
+          <li><span><b>Timing difference:</b> it will clear next month, such as an uncleared check or a late deposit. Carried forward, no entry posted.</span></li>
+          <li><span><b>Void:</b> the entry was a mistake or a duplicate. Posts a reversing entry.</span></li>
+          <li><span><b>Find match:</b> it is at the bank under a different amount or description.</span></li>
+        </ul>
+      </div>` : ''}
+    </div>
+    <div class="actions">
+      ${isBank && c.items.length === 1
+        ? `<button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>`
+        : kind.key === 'ledger'
+          ? `<button class="btn primary" data-act="manual-timing">Mark as timing difference <kbd>↵</kbd></button>`
+          : ''}
+      <button class="btn" data-act="find">Find match <kbd>M</kbd></button>
+      <span class="spacer"></span>
+      ${moreMenu(c)}
+    </div>`;
+}
+
+function moreMenu(c) {
+  const kind = cardKind(c);
+  return `<div class="more">
+    <button class="btn" data-act="menu" title="More actions">${I.dots}</button>
+    <div class="menu" id="moreMenu" hidden>
+      ${c.sug ? `<button data-act="find">Find a different match <kbd>M</kbd></button>` : ''}
+      ${kind.key === 'ledger' ? `<button data-act="manual-void" class="danger">Void this entry</button>` : ''}
+      <button data-act="flag">${c.flag ? 'Remove flag' : 'Flag for follow-up'} <kbd>F</kbd></button>
+    </div>
+  </div>`;
+}
+
+function detailMatchMode(c) {
+  const { b, l } = cardSides(c);
+  const selfIds = c.items;
+  const lookFor = b.length && !l.length ? 'ledger' : l.length && !b.length ? 'bank' : null;
+  const otherSide = lookFor || (ITEMS[selfIds[0]].side === 'bank' ? 'ledger' : 'bank');
+  const candidates = openCards().flatMap(oc => oc.items).filter(id => ITEMS[id].side === otherSide && !selfIds.includes(id));
+  const target = sum(selfIds.filter(id => ITEMS[id].side !== otherSide));
+  const picked = state.matchPick;
+  const pickedSum = sum(picked);
+  const diff = target - pickedSum;
+  const ok = picked.length && diff === 0;
+  return `
+    <div class="scroll">
+      <div class="d-section">
+        <div class="d-kicker">Find a match</div>
+        <h3 class="d-title">Pick the ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} that make up this ${otherSide === 'ledger' ? 'bank transaction' : 'entry'}</h3>
+      </div>
+      <div class="d-section">
+        <div class="d-label">Matching</div>
+        ${selfIds.filter(id => ITEMS[id].side !== otherSide).map(id => txnHTML(id)).join('')}
+      </div>
+      <div class="d-section">
+        <div class="d-label">Open ${otherSide === 'ledger' ? 'ledger entries' : 'bank transactions'} · ${candidates.length}</div>
+        ${candidates.length ? candidates.map(id => {
+          const it = ITEMS[id];
+          const on = picked.includes(id);
+          return `<label class="cand ${on ? 'on' : ''}" data-pick="${id}">
+            <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" />
+            <span class="date">${fmtDate(it.date)}</span>
+            <span class="desc ${it.side === 'bank' ? 'bankdesc num' : ''}" style="${it.side === 'bank' ? 'font-size:11.5px' : ''}">${esc(it.desc)}</span>
+            <span class="num ${it.amount > 0 ? 'amt pos' : 'amt'}">${fmt(it.amount)}</span>
+          </label>`;
+        }).join('') : `<div class="empty-group" style="padding:4px 0">No open ${otherSide} items left to match against.</div>`}
+        <div class="match-total">
+          <span class="k">This side</span><span class="num">${fmt(target)}</span>
+          <span class="k">Selected (${picked.length})</span><span class="num">${fmt(pickedSum)}</span>
+          <span class="k">Difference</span><span class="num ${ok ? 'good' : picked.length ? 'bad' : ''}">${picked.length ? fmtPlain(diff) : '—'}</span>
+        </div>
+        ${picked.length && diff !== 0 ? `<div style="font-size:12px;color:var(--text-3);margin-top:8px">Amounts have to balance before you can match.</div>` : ''}
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match ${picked.length ? picked.length + 1 : ''} items <kbd>↵</kbd></button>
+      <button class="btn" data-act="cancel-match">Cancel <kbd>Esc</kbd></button>
+    </div>`;
+}
+
+function detailResolved(c) {
+  const kind = cardKind(c);
+  return `
+    <div class="scroll">
+      <div class="d-section">
+        <div class="d-kicker">${kind.label}</div>
+        <h3 class="d-title">${esc(c.resolution.label)}</h3>
+      </div>
+      <div class="d-section"><div class="resolved-banner">${I.check} Resolved by Maya Okafor · just now${c.resolution.note ? ' · ' + esc(c.resolution.note) : ''}</div></div>
+      <div class="d-section">${compareHTML({ ...c, sug: c.resolution.sug || c.sug })}</div>
+      ${c.resolution.sug ? `<div class="d-section"><div class="d-label">Result</div>${effectHTML({ ...c, sug: c.resolution.sug })}</div>` : ''}
+    </div>
+    <div class="actions">
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<button class="btn" data-act="reopen" data-id="${c.id}">Reopen</button>`}
+      <span class="spacer"></span>
+      ${!isDone() ? `<button class="btn primary" data-act="next">Next open item <kbd>J</kbd></button>` : ''}
+    </div>`;
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const c = card(state.selected);
+  if (!c) {
+    el.innerHTML = isDone()
+      ? `<div class="detail-empty"><div style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:6px">Nothing left to review</div>Select a resolved item to see what changed, or submit the reconciliation.</div>`
+      : `<div class="detail-empty">Select an item to review it.</div>`;
+    return;
+  }
+  if (c.status === 'resolved') el.innerHTML = detailResolved(c);
+  else if (state.mode === 'match') el.innerHTML = detailMatchMode(c);
+  else if (c.sug) el.innerHTML = detailOpenSuggested(c);
+  else el.innerHTML = detailOpenManual(c);
+
+  const accSel = el.querySelector('#accSel');
+  if (accSel) accSel.addEventListener('change', e => { c.edits.account = e.target.value; renderDetail(); });
+  const memo = el.querySelector('#memoIn');
+  if (memo) memo.addEventListener('input', e => { c.edits.memo = e.target.value; });
+}
+
+function render() {
+  renderHeader();
+  renderQueue();
+  renderDetail();
+  const selEl = document.querySelector(`.card[data-card="${state.selected}"]`);
+  if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+}
+
+/* =========================================================
+   Actions
+   ========================================================= */
+function visibleOpenOrder() {
+  const open = openCards().filter(passesFilter);
+  const high = open.filter(c => c.sug && c.sug.conf === 'high');
+  const rest = open.filter(c => !(c.sug && c.sug.conf === 'high'));
+  return [...high, ...rest];
+}
+function visibleOrder() {
+  return [...visibleOpenOrder(), ...resolvedCards().filter(passesFilter)];
+}
+function selectNextOpen(fromId) {
+  const order = visibleOpenOrder();
+  const idx = order.findIndex(c => c.id === fromId);
+  const next = order[idx + 1] || order[0];
+  state.selected = next ? next.id : null;
+}
+
+function resolutionLabel(c, type) {
+  const s = c.sug;
+  const { b, l } = cardSides(c);
+  switch (type) {
+    case 'match': return l.length > 1 ? `Matched to ${l.length} ledger entries` : `Matched to ${ITEMS[l[0]].ref}`;
+    case 'match_adjust': return `Matched · corrected ${ITEMS[l[0]].ref} by ${fmtPlain(Math.abs(sum(b) - sum(l)))}`;
+    case 'je': return `Entry created · ${c.edits.account ?? s.account} ${acctName(c.edits.account ?? s.account)}`;
+    case 'apply_invoice': return `Payment applied to ${s.invoice}`;
+    case 'timing': return s && s.timing === 'transit' || ITEMS[c.items[0]].amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding check · carried to Nov';
+    case 'void': return `Voided ${ITEMS[c.items[0]].ref} as duplicate`;
+  }
+  return 'Resolved';
+}
+
+function resolveCard(c, type, opts = {}) {
+  const prevSel = c.id;
+  c.status = 'resolved';
+  c.resolution = { type, label: opts.label || resolutionLabel(c, type), sug: opts.sug || c.sug || null, note: opts.note };
+  c.flag = null;
+  state.mode = 'default';
+  state.matchPick = [];
+  selectNextOpen(prevSel);
+  if (!state.selected) state.selected = null;
+}
+
+function acceptSelected() {
+  const c = card(state.selected);
+  if (!c || c.status !== 'open' || state.submitted) return;
+  if (state.mode === 'match') return confirmMatch();
+  if (!c.sug) {
+    const kind = cardKind(c);
+    if (kind.key === 'bank') return manualJE();
+    if (kind.key === 'ledger') return manualTiming();
+    return;
+  }
+  snapshot();
+  const label = resolutionLabel(c, c.sug.type);
+  const sugCopy = { ...c.sug };
+  if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; sugCopy.memo = c.edits.memo ?? c.sug.memo; }
+  const id = c.id;
+  resolveCard(c, c.sug.type, { sug: sugCopy, label });
+  render();
+  flash(id);
+  toast(`${label}`, true);
+  maybeCelebrate();
+}
+
+function rejectSelected() {
+  const c = card(state.selected);
+  if (!c || c.status !== 'open' || !c.sug || c.items.length < 2) return;
+  snapshot();
+  const idx = state.cards.indexOf(c);
+  const singles = c.items.map(id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} }));
+  state.cards.splice(idx, 1, ...singles);
+  state.selected = singles[0].id;
+  render();
+  toast('Split into separate items. Resolve each one on its own.', true);
+}
+
+function manualJE() {
+  const c = card(state.selected);
+  if (!c || !c.edits.account) return;
+  snapshot();
+  const sug = { type: 'je', account: c.edits.account, memo: c.edits.memo ?? ITEMS[c.items[0]].desc };
+  const label = `Entry created · ${c.edits.account} ${acctName(c.edits.account)}`;
+  const id = c.id;
+  resolveCard(c, 'je', { sug, label });
+  render(); flash(id); toast(label, true); maybeCelebrate();
+}
+function manualTiming() {
+  const c = card(state.selected);
+  if (!c) return;
+  snapshot();
+  const it = ITEMS[c.items[0]];
+  const sug = { type: 'timing', timing: it.amount > 0 ? 'transit' : 'outstanding' };
+  const id = c.id;
+  resolveCard(c, 'timing', { sug, label: it.amount > 0 ? 'Deposit in transit · carried to Nov' : 'Outstanding · carried to Nov' });
+  render(); flash(id); toast('Marked as timing difference', true); maybeCelebrate();
+}
+function manualVoid() {
+  const c = card(state.selected);
+  if (!c) return;
+  snapshot();
+  const id = c.id;
+  resolveCard(c, 'void', { sug: { type: 'void' }, label: `Voided ${ITEMS[c.items[0]].ref}` });
+  render(); flash(id); toast('Entry voided', true); maybeCelebrate();
+}
+
+function startMatch() {
+  const c = card(state.selected);
+  if (!c || c.status !== 'open') return;
+  state.mode = 'match';
+  state.matchPick = [];
+  renderDetail();
+}
+function confirmMatch() {
+  const c = card(state.selected);
+  const picked = state.matchPick;
+  if (!c || !picked.length) return;
+  const sideSelf = c.items.filter(id => !picked.includes(id));
+  const otherSide = ITEMS[picked[0]].side;
+  const selfSide = c.items.filter(id => ITEMS[id].side !== otherSide);
+  if (sum(selfSide) !== sum(picked)) return;
+  snapshot();
+  const all = [...selfSide, ...picked];
+  // pull picked + self items out of existing open cards
+  state.cards = state.cards.flatMap(oc => {
+    if (oc.status !== 'open') return [oc];
+    const rest = oc.items.filter(id => !all.includes(id));
+    if (rest.length === oc.items.length) return [oc];
+    if (!rest.length) return [];
+    return rest.map(id => ({ id: 'c' + (++state.seq), items: [id], sug: null, status: 'open', flag: null, edits: {} }));
+  });
+  const nc = { id: 'c' + (++state.seq), items: all, sug: null, status: 'open', flag: null, edits: {}, manual: true };
+  state.cards.push(nc);
+  const { l } = cardSides(nc);
+  const label = `Matched manually to ${l.map(i => ITEMS[i].ref).join(' + ')}`;
+  resolveCard(nc, 'match', { sug: { type: 'match' }, label });
+  state.selected = (visibleOpenOrder()[0] || {}).id || null;
+  render(); flash(nc.id); toast(label, true); maybeCelebrate();
+}
+
+function reopen(id) {
+  const c = card(id);
+  if (!c || state.submitted) return;
+  snapshot();
+  if (c.manual) {
+    const idx = state.cards.indexOf(c);
+    const singles = c.items.map(i => ({ id: 'c' + (++state.seq), items: [i], sug: null, status: 'open', flag: null, edits: {} }));
+    state.cards.splice(idx, 1, ...singles);
+    state.selected = singles[0].id;
+  } else {
+    c.status = 'open';
+    delete c.resolution;
+    state.selected = c.id;
+  }
+  state.mode = 'default';
+  render();
+  toast('Reopened', true);
+}
+
+function toggleFlag() {
+  const c = card(state.selected);
+  if (!c || c.status !== 'open') return;
+  if (c.flag) { snapshot(); c.flag = null; render(); toast('Flag removed', true); return; }
+  openModal(`
+    <div class="modal-head"><h3>Flag for follow-up</h3><p>Flagged items stay open, so the reconciliation can't be submitted until they're resolved.</p></div>
+    <div class="modal-body">
+      <div class="field"><label for="flagNote">Note</label><textarea id="flagNote" rows="3" placeholder="e.g. Asked J. Chen whether Amex also charged Notion in October"></textarea></div>
+      <div style="height:12px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="save-flag">Flag item</button></div>`);
+  setTimeout(() => document.getElementById('flagNote')?.focus(), 30);
+}
+
+function bulkAccept() {
+  const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
+  if (!list.length) return;
+  const n = list.reduce((t, c) => t + c.items.length, 0);
+  openModal(`
+    <div class="modal-head"><h3>Accept ${list.length} high-confidence suggestions?</h3>
+      <p>This resolves ${n} of the ${openCards().reduce((t, c) => t + c.items.length, 0)} open items. You can reopen any of them before submitting.</p></div>
+    <div class="modal-body">
+      <div class="m-list">
+        ${list.map(c => `<div class="m-row"><div><div>${esc(c.sug.title)}</div><div class="s">${esc(c.sug.short)} · ${c.items.length} item${c.items.length > 1 ? 's' : ''}</div></div><span class="conf high">${c.sug.score}%</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-bulk">Accept ${list.length} suggestions</button></div>`);
+}
+function confirmBulk() {
+  const list = openCards().filter(c => c.sug && c.sug.conf === 'high');
+  snapshot();
+  list.forEach(c => {
+    c.status = 'resolved';
+    const sugCopy = { ...c.sug };
+    if (c.sug.type === 'je') { sugCopy.account = c.edits.account ?? c.sug.account; }
+    c.resolution = { type: c.sug.type, label: resolutionLabel(c, c.sug.type), sug: sugCopy };
+  });
+  state.mode = 'default';
+  state.selected = (visibleOpenOrder()[0] || {}).id || null;
+  closeModal();
+  render();
+  list.forEach(c => flash(c.id));
+  toast(`Accepted ${list.length} suggestions`, true);
+  maybeCelebrate();
+}
+
+function submitModal() {
+  if (!isDone()) return;
+  const b = balances();
+  const transitSum = b.transit.reduce((t, i) => t + i.amount, 0);
+  const outSum = b.outstanding.reduce((t, i) => t + i.amount, 0);
+  const matches = resolvedCards().filter(c => c.resolution.type === 'match');
+  openModal(`
+    <div class="modal-head"><h3>Submit October reconciliation for review</h3>
+      <p>Daniel Reyes will be asked to review and sign off. The entries below are posted to the GL when you submit.</p></div>
+    <div class="modal-body">
+      <div class="m-group-title">Reconciliation</div>
+      <table class="recon-table">
+        <tr><td>Bank statement balance, Oct 31</td><td class="r num">${fmtPlain(STATEMENT_BALANCE)}</td></tr>
+        <tr class="indent"><td>Add deposits in transit</td><td class="r num">${fmt(transitSum)}</td></tr>
+        <tr class="indent"><td>Less outstanding checks</td><td class="r num">${fmt(outSum)}</td></tr>
+        <tr class="total"><td>Adjusted bank balance</td><td class="r num">${fmtPlain(b.adjBank)}</td></tr>
+        <tr><td style="padding-top:10px">GL 1010 balance, Oct 31</td><td class="r num" style="padding-top:10px">${fmtPlain(GL_BALANCE)}</td></tr>
+        <tr class="indent"><td>Entries, corrections and voids below</td><td class="r num">${fmt(b.adjGL - GL_BALANCE)}</td></tr>
+        <tr class="total"><td>Adjusted ledger balance</td><td class="r num">${fmtPlain(b.adjGL)}</td></tr>
+        <tr class="total"><td style="color:var(--green)">Difference</td><td class="r num" style="color:var(--green)">$0.00</td></tr>
+      </table>
+      ${b.jes.length || b.corrections.length || b.voids.length ? `<div class="m-group-title">Posted to the GL</div><div class="m-list">
+        ${b.jes.map(j => `<div class="m-row"><div><div>${esc(j.r.label)}</div><div class="s">${fmtDate(j.item.date)} · ${esc(j.item.desc)}</div></div><span class="num">${fmt(j.item.amount)}</span></div>`).join('')}
+        ${b.corrections.map(x => `<div class="m-row"><div><div>${esc(x.c.resolution.label)}</div><div class="s">Typo correction, per the attached invoice</div></div><span class="num">${fmt(x.d)}</span></div>`).join('')}
+        ${b.voids.map(v => `<div class="m-row"><div><div>Voided ${esc(v.ref)}</div><div class="s">${esc(v.desc)} · duplicate</div></div><span class="num">${fmt(-v.amount)}</span></div>`).join('')}
+      </div>` : ''}
+      <div class="m-group-title">Matched, no entry needed</div>
+      <div class="m-list">${matches.map(c => `<div class="m-row"><div><div>${esc(c.resolution.label)}</div><div class="s">${c.items.length} items</div></div><span class="num">${fmt(sum(cardSides(c).b))}</span></div>`).join('') || '<div class="m-row"><div class="s">None</div><span></span></div>'}</div>
+      <div class="field" style="margin-bottom:12px"><label for="subNote">Note to reviewer (optional)</label><textarea id="subNote" rows="2" placeholder="e.g. Corrected an AWS bill typo. Notion charged by ACH this month, confirmed with J. Chen."></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Keep editing</button><button class="btn green" data-act="confirm-submit">Submit for review</button></div>`);
+}
+
+let celebrated = false;
+function maybeCelebrate() {
+  if (isDone() && !celebrated) {
+    celebrated = true;
+    toast('All 14 items resolved. Bank and ledger agree to the cent.');
+  }
+  if (!isDone()) celebrated = false;
+}
+
+/* =========================================================
+   UI plumbing: toast, modal, flash
+   ========================================================= */
+function toast(msg, withUndo = false) {
+  const wrap = document.getElementById('toasts');
+  wrap.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span>${esc(msg)}</span>${withUndo ? '<button data-act="undo">Undo <kbd>Z</kbd></button>' : ''}`;
+  wrap.appendChild(t);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.remove(), 5000);
+}
+function openModal(html) {
+  document.getElementById('modalRoot').innerHTML = `<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+const modalOpen = () => !!document.querySelector('#modalRoot .scrim');
+function flash(id) {
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`.card[data-card="${id}"]`);
+    if (el) { el.classList.add('flash'); }
+  });
+}
+function showShortcuts() {
+  openModal(`
+    <div class="modal-head"><h3>Keyboard shortcuts</h3><p>You can clear the whole queue without touching the mouse.</p></div>
+    <div class="modal-body"><div class="shortcuts">
+      <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next item</span>
+      <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous item</span>
+      <span><kbd>↵</kbd></span><span>Accept the suggestion / primary action</span>
+      <span><kbd>N</kbd></span><span>Not a match (split suggested pair)</span>
+      <span><kbd>M</kbd></span><span>Find a match manually</span>
+      <span><kbd>F</kbd></span><span>Flag for follow-up</span>
+      <span><kbd>⇧</kbd> <kbd>A</kbd></span><span>Accept all high-confidence suggestions</span>
+      <span><kbd>Z</kbd> / <kbd>⌘Z</kbd></span><span>Undo</span>
+      <span><kbd>Esc</kbd></span><span>Cancel / close</span>
+    </div></div>
+    <div class="modal-foot"><button class="btn primary" data-act="close-modal">Got it</button></div>`);
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+document.addEventListener('click', e => {
+  const actEl = e.target.closest('[data-act]');
+  const act = actEl && actEl.dataset.act;
+
+  if (act === 'scrim' && e.target === actEl) return closeModal();
+  if (act && act !== 'scrim') {
+    e.stopPropagation();
+    switch (act) {
+      case 'accept': return acceptSelected();
+      case 'reject': return rejectSelected();
+      case 'find': return startMatch();
+      case 'cancel-match': state.mode = 'default'; state.matchPick = []; return renderDetail();
+      case 'confirm-match': return confirmMatch();
+      case 'manual-je': return manualJE();
+      case 'manual-timing': return manualTiming();
+      case 'manual-void': return manualVoid();
+      case 'flag': return toggleFlag();
+      case 'save-flag': {
+        const note = document.getElementById('flagNote').value.trim() || 'Needs follow-up.';
+        snapshot(); card(state.selected).flag = note; closeModal(); render(); return toast('Flagged. It stays open until it’s resolved.', true);
+      }
+      case 'menu': { const m = document.getElementById('moreMenu'); m.hidden = !m.hidden; return; }
+      case 'bulk': return bulkAccept();
+      case 'confirm-bulk': return confirmBulk();
+      case 'reopen': return reopen(actEl.dataset.id);
+      case 'next': selectNextOpen(state.selected); state.mode = 'default'; return render();
+      case 'undo': return undo();
+      case 'submit': return submitModal();
+      case 'confirm-submit': state.submitted = true; closeModal(); render(); return toast('Submitted to Daniel Reyes for review');
+      case 'close-modal': return closeModal();
+    }
+  }
+
+  const pick = e.target.closest('[data-pick]');
+  if (pick) {
+    e.preventDefault();
+    const id = pick.dataset.pick;
+    state.matchPick = state.matchPick.includes(id) ? state.matchPick.filter(x => x !== id) : [...state.matchPick, id];
+    return renderDetail();
+  }
+
+  const cardEl = e.target.closest('[data-card]');
+  if (cardEl) {
+    state.selected = cardEl.dataset.card;
+    state.mode = 'default';
+    state.matchPick = [];
+    render();
+    return;
+  }
+
+  const m = document.getElementById('moreMenu');
+  if (m && !m.hidden && !e.target.closest('.more')) m.hidden = true;
+});
+
+document.getElementById('filterSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]');
+  if (!b) return;
+  state.filter = b.dataset.f;
+  document.querySelectorAll('#filterSeg button').forEach(x => x.classList.toggle('on', x === b));
+  const order = visibleOrder();
+  if (!order.find(c => c.id === state.selected)) state.selected = order[0] ? order[0].id : null;
+  state.mode = 'default';
+  render();
+});
+document.getElementById('helpBtn').addEventListener('click', showShortcuts);
+
+document.addEventListener('keydown', e => {
+  const typing = !!(e.target.matches && e.target.matches('input, textarea, select'));
+  if (e.key === 'Escape') {
+    if (modalOpen()) return closeModal();
+    if (state.mode === 'match') { state.mode = 'default'; state.matchPick = []; return renderDetail(); }
+    if (typing) return e.target.blur();
+    return;
+  }
+  if (modalOpen()) {
+    if (e.key === 'Enter' && !typing) {
+      const btn = document.querySelector('#modalRoot .modal-foot .btn.primary, #modalRoot .modal-foot .btn.green');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+    return;
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+  const order = visibleOrder();
+  const idx = order.findIndex(c => c.id === state.selected);
+  switch (e.key) {
+    case 'j': case 'ArrowDown':
+      e.preventDefault();
+      if (order.length) { state.selected = order[Math.min(idx + 1, order.length - 1)].id; state.mode = 'default'; render(); }
+      break;
+    case 'k': case 'ArrowUp':
+      e.preventDefault();
+      if (order.length) { state.selected = order[Math.max(idx - 1, 0)].id; state.mode = 'default'; render(); }
+      break;
+    case 'Enter': e.preventDefault(); acceptSelected(); break;
+    case 'n': rejectSelected(); break;
+    case 'm': startMatch(); break;
+    case 'f': toggleFlag(); break;
+    case 'z': undo(); break;
+    case 'A': bulkAccept(); break;
+    case '?': showShortcuts(); break;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
