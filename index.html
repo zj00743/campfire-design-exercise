@@ -194,13 +194,25 @@
   .chev.open { transform: rotate(90deg); }
 
   .row {
-    display: grid; grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 200px) 116px 184px;
-    gap: 14px; align-items: center; padding: 10px 16px 10px 16px; min-height: 58px;
+    display: grid; grid-template-columns: 62px minmax(156px, 0.85fr) 56px minmax(108px, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 168px;
+    gap: 12px; align-items: center; padding: 8px 14px; min-height: 62px;
     border-bottom: 1px solid var(--border); cursor: pointer; position: relative; background: var(--surface);
   }
   .row.head { min-height: 0; cursor: default; position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-size: 12px; font-weight: 500; color: var(--text-3); padding-top: 10px; padding-bottom: 10px; }
   .row.head:hover { background: var(--surface-2); }
-  .row .date { color: var(--text-3); font-size: 12px; }
+  .row:not(.head) .date { color: var(--text); font-size: 13px; font-weight: 500; }
+  .c-party, .c-issue { min-width: 0; }
+  .c-party { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-issue { display: flex; align-items: center; gap: 7px; }
+  .issue-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .issue-ic { display: inline-grid; place-items: center; flex: none; color: var(--text-3); }
+  .issue-ic.date, .issue-ic.timing { color: var(--blue); }
+  .issue-ic.amount, .issue-ic.payer, .issue-ic.account, .issue-ic.partial, .issue-ic.duplicate { color: var(--amber); }
+  .issue-ic.split { color: var(--ledger); }
+  .issue-ic.missing, .issue-ic.returned { color: var(--red); }
+  .row:not(.head) .c-party, .row:not(.head) .issue-label, .row:not(.head) .date { font-weight: 500; color: var(--text); font-size: 13px; line-height: 1.35; }
+  .gap-card { border: 1px dashed #d4cfc6; background: #faf9f7; border-radius: 8px; padding: 9px 12px; display: flex; align-items: center; }
+  .gap-card .gap-title { color: #6d6860; font-weight: 500; font-size: 13px; }
   .tags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
   .tag { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 5px; white-space: nowrap; border: 1px solid transparent; }
   .tag.date { color: var(--blue); background: var(--blue-soft); border-color: #d3dff9; }
@@ -218,14 +230,15 @@
   .row.sel { background: #fff8f3; box-shadow: inset 3px 0 0 var(--brand); }
   .sides { display: flex; align-items: center; gap: 3px; }
   .sides .x { color: var(--text-3); font-size: 10px; }
-  .side { min-width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; padding: 0 4px; }
-  .side.bank { background: var(--bank); }
-  .side.ledger { background: var(--ledger); }
+  .side { min-width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; background: transparent; border: 1px solid currentColor; padding: 0 3px; }
+  .side.bank { color: var(--bank); }
+  .side.ledger { color: var(--ledger); }
   .c-main { min-width: 0; }
   .c-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
   .c-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-sub .warn { color: var(--amber); font-weight: 500; }
   .c-sub .diff-date { color: var(--blue); font-weight: 500; }
+  .c-sub .diff-party { color: var(--amber); font-weight: 500; }
   .c-sug { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); min-width: 0; }
   .c-sug .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-sug.res { color: var(--green); }
@@ -414,9 +427,9 @@
   .locked-note { font-size: 12px; color: var(--text-3); }
 
   @media (max-width: 1280px) {
-    .row { grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 170px) 112px 164px; }
-    body.drawer-open .row { grid-template-columns: 66px 48px minmax(0, 1fr) minmax(0, 1fr) 112px; }
-    body.drawer-open .row > .tags, body.drawer-open .row > .c-act { display: none; }
+    .row { grid-template-columns: 62px minmax(128px, 0.8fr) 52px minmax(80px, 0.5fr) minmax(0, 1fr) minmax(0, 1fr) 140px; }
+    body.drawer-open .row { grid-template-columns: 62px minmax(120px, 0.75fr) 52px minmax(0, 1fr) minmax(0, 1fr); }
+    body.drawer-open .row > .c-party, body.drawer-open .row > .c-act { display: none; }
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
     body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
     body.drawer-open .sum-cell.bal { display: none; }
@@ -501,35 +514,35 @@ const ACCOUNTS = [
 const acctName = c => (ACCOUNTS.find(a => a.code === c) || {}).name || (c === '1010' ? 'Cash – Chase Operating' : c);
 
 const ITEMS = {
-  b1:  { side: 'bank', date: '2026-10-03', desc: 'Stripe transfer ST-8X2K4Q', ref: 'ACH credit', amount: 4821055 },
-  b2:  { side: 'bank', date: '2026-10-14', desc: 'Amazon Web Services aws.amazon.co WA', ref: 'ACH debit', amount: -1284730 },
-  b3:  { side: 'bank', date: '2026-10-21', desc: 'Gusto payroll net 102126', ref: 'ACH debit', amount: -18640218 },
-  b4:  { side: 'bank', date: '2026-10-31', desc: 'Monthly service fee', ref: 'Bank fee', amount: -4500 },
-  b5:  { side: 'bank', date: '2026-10-31', desc: 'Interest payment', ref: 'Interest', amount: 31247 },
-  b6:  { side: 'bank', date: '2026-10-28', desc: 'Deposit ref 99812 Acme Corp', ref: 'Deposit', amount: 750000 },
-  b7:  { side: 'bank', date: '2026-10-24', desc: 'ACH debit Notion Labs Inc', ref: 'ACH debit', amount: -192000 },
-  b8:  { side: 'bank', date: '2026-10-16', desc: 'Wire in Brightwave Media GmbH', ref: 'Incoming wire', amount: 2341260 },
-  b9:  { side: 'bank', date: '2026-10-20', desc: 'Check 10471', ref: 'Check paid', amount: -215000 },
-  b10: { side: 'bank', date: '2026-10-22', desc: 'ACH credit HLI Holdings LLC', ref: 'ACH credit', amount: 1800000 },
-  b11: { side: 'bank', date: '2026-10-09', desc: 'Figma.com San Francisco CA', ref: 'ACH debit', amount: -540000 },
-  b12: { side: 'bank', date: '2026-10-15', desc: 'Online transfer to savings ••7730 conf# 88213', ref: 'Transfer', amount: -25000000 },
-  b13: { side: 'bank', date: '2026-10-27', desc: 'ACH return R01 Initech', ref: 'Returned item', amount: -980000 },
-  b14: { side: 'bank', date: '2026-10-29', desc: 'ACH credit Umbrella Corp INV1040 pmt 1 of 2', ref: 'ACH credit', amount: 1250000 },
+  b1:  { side: 'bank', date: '2026-10-03', desc: 'Stripe transfer ST-8X2K4Q', ref: 'ACH credit', party: 'Stripe', amount: 4821055 },
+  b2:  { side: 'bank', date: '2026-10-14', desc: 'Amazon Web Services aws.amazon.co WA', ref: 'ACH debit', party: 'Amazon Web Services', amount: -1284730 },
+  b3:  { side: 'bank', date: '2026-10-21', desc: 'Gusto payroll net 102126', ref: 'ACH debit', party: 'Gusto', amount: -18640218 },
+  b4:  { side: 'bank', date: '2026-10-31', desc: 'Monthly service fee', ref: 'Bank fee', party: 'Chase', amount: -4500 },
+  b5:  { side: 'bank', date: '2026-10-31', desc: 'Interest payment', ref: 'Interest', party: 'Chase', amount: 31247 },
+  b6:  { side: 'bank', date: '2026-10-28', desc: 'Deposit ref 99812 Acme Corp', ref: 'Deposit', party: 'Acme Corp', amount: 750000 },
+  b7:  { side: 'bank', date: '2026-10-24', desc: 'ACH debit Notion Labs Inc', ref: 'ACH debit', party: 'Notion Labs', amount: -192000 },
+  b8:  { side: 'bank', date: '2026-10-16', desc: 'Wire in Brightwave Media GmbH', ref: 'Incoming wire', party: 'Brightwave Media', amount: 2341260 },
+  b9:  { side: 'bank', date: '2026-10-20', desc: 'Check 10471', ref: 'Check paid', party: 'Pacific Janitorial', amount: -215000 },
+  b10: { side: 'bank', date: '2026-10-22', desc: 'ACH credit HLI Holdings LLC', ref: 'ACH credit', party: 'HLI Holdings', amount: 1800000 },
+  b11: { side: 'bank', date: '2026-10-09', desc: 'Figma.com San Francisco CA', ref: 'ACH debit', party: 'Figma', amount: -540000 },
+  b12: { side: 'bank', date: '2026-10-15', desc: 'Online transfer to savings ••7730 conf# 88213', ref: 'Transfer', party: '', amount: -25000000 },
+  b13: { side: 'bank', date: '2026-10-27', desc: 'ACH return R01 Initech', ref: 'Returned item', party: 'Initech', amount: -980000 },
+  b14: { side: 'bank', date: '2026-10-29', desc: 'ACH credit Umbrella Corp INV1040 pmt 1 of 2', ref: 'ACH credit', party: 'Umbrella Corp', amount: 1250000 },
 
   l4:   { side: 'ledger', inGL: true, lonly: true, date: '2026-10-29', desc: 'Check #10482 — Brightline Facilities', ref: 'CHK-10482', amount: -320000 },
   l5:   { side: 'ledger', inGL: true, lonly: true, date: '2026-10-31', desc: 'Customer payment — Globex Inc., INV-1035', ref: 'PMT-0871', amount: 1500000 },
   l15:  { side: 'ledger', inGL: true, lonly: true, date: '2026-10-23', desc: 'Carta — 409A valuation', ref: 'BILL-1203', amount: -186000 },
   l16:  { side: 'ledger', inGL: true, lonly: true, date: '2026-10-26', desc: 'Customer payment — Soylent Co, INV-1037', ref: 'PMT-0866', amount: 420000 },
 
-  l1:   { side: 'ledger', inGL: true, date: '2026-10-02', desc: 'Stripe payout — Sep 30 batch', ref: 'JE-2241', amount: 4821055 },
-  l2:   { side: 'ledger', inGL: true, date: '2026-10-14', desc: 'Amazon Web Services — Inv. 4417-0926', ref: 'BILL-1187', amount: -1287430 },
-  l3a:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — Engineering & Product', ref: 'JE-2276', amount: -14211840 },
-  l3b:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — G&A and Sales', ref: 'JE-2277', amount: -4428378 },
-  l8:   { side: 'ledger', inGL: true, date: '2026-10-16', desc: 'Customer payment — Brightwave Media GmbH, INV-1031', ref: 'PMT-0855', amount: 2345000 },
-  l9:   { side: 'ledger', inGL: true, date: '2026-10-06', desc: 'Check #10471 — Pacific Janitorial', ref: 'CHK-10471', amount: -215000 },
-  l10:  { side: 'ledger', inGL: true, date: '2026-10-22', desc: 'Customer payment — Hooli Inc., INV-1036', ref: 'PMT-0861', amount: 1800000 },
-  l11a: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (bill pay sync)', ref: 'JE-2291', amount: -540000 },
-  l11b: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (entered by J. Chen)', ref: 'JE-2304', amount: -540000 },
+  l1:   { side: 'ledger', inGL: true, date: '2026-10-02', desc: 'Stripe payout — Sep 30 batch', ref: 'JE-2241', party: 'Stripe', amount: 4821055 },
+  l2:   { side: 'ledger', inGL: true, date: '2026-10-14', desc: 'Amazon Web Services — Inv. 4417-0926', ref: 'BILL-1187', party: 'Amazon Web Services', amount: -1287430 },
+  l3a:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — Engineering & Product', ref: 'JE-2276', party: 'Gusto', amount: -14211840 },
+  l3b:  { side: 'ledger', inGL: true, date: '2026-10-21', desc: 'Payroll Oct 15–21 — G&A and Sales', ref: 'JE-2277', party: 'Gusto', amount: -4428378 },
+  l8:   { side: 'ledger', inGL: true, date: '2026-10-16', desc: 'Customer payment — Brightwave Media GmbH, INV-1031', ref: 'PMT-0855', party: 'Brightwave Media', amount: 2345000 },
+  l9:   { side: 'ledger', inGL: true, date: '2026-10-06', desc: 'Check #10471 — Pacific Janitorial', ref: 'CHK-10471', party: 'Pacific Janitorial', amount: -215000 },
+  l10:  { side: 'ledger', inGL: true, date: '2026-10-22', desc: 'Customer payment — Hooli Inc., INV-1036', ref: 'PMT-0861', party: 'Hooli Inc.', amount: 1800000 },
+  l11a: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (bill pay sync)', ref: 'JE-2291', party: 'Figma', amount: -540000 },
+  l11b: { side: 'ledger', inGL: true, date: '2026-10-09', desc: 'Figma — annual subscription (entered by J. Chen)', ref: 'JE-2304', party: 'Figma', amount: -540000 },
   l12:  { side: 'ledger', context: true, date: '2026-10-15', desc: 'Transfer to Chase Savings ••7730', ref: 'JE-2268', amount: -25000000, note: 'Cash side posted to 1015 · SVB Operating, not 1010' },
   l13:  { side: 'ledger', context: true, date: '2026-10-08', desc: 'Customer payment — Initech, INV-1022', ref: 'PMT-0848', amount: 980000, note: 'Already matched to the Oct 8 deposit' },
 };
@@ -745,8 +758,35 @@ const INVESTIGATIONS = {
       { id: 'void', label: 'The payment was recorded twice', detail: 'The cash arrived through Stripe. Void PMT-0866. INV-1037 stays paid.', action: 'Void PMT-0866' },
     ] },
 };
+const WHY = {
+  c1: '1 day apart',
+  c2: '$27 difference',
+  c3: 'Split into 2 entries',
+  c4: 'Missing entry',
+  c5: 'Missing entry',
+  c6: 'Missing entry',
+  c7: 'Possible double payment',
+  c8: '$37.40 difference',
+  c9: '14 days apart',
+  c10: 'Different payer',
+  c11: 'Duplicate entry',
+  c12: 'Wrong account',
+  c13: 'Returned payment',
+  c14: 'Partial payment',
+  c15: 'Outstanding check',
+  c16: 'Cleared Nov 2',
+  c17: 'Paid from SVB',
+  c18: 'Duplicate receipt',
+};
+const ISSUE = {
+  c1: 'date', c2: 'amount', c3: 'split', c4: 'missing', c5: 'missing', c6: 'missing',
+  c7: 'duplicate', c8: 'amount', c9: 'date', c10: 'payer', c11: 'duplicate', c12: 'account',
+  c13: 'returned', c14: 'partial', c15: 'timing', c16: 'timing', c17: 'account', c18: 'duplicate',
+};
 INITIAL_CARDS.forEach(c => {
   c.level = LEVEL_OF[c.id];
+  c.why = WHY[c.id];
+  c.issue = ISSUE[c.id];
   if (INVESTIGATIONS[c.id]) c.inv = INVESTIGATIONS[c.id];
 });
 
@@ -1057,43 +1097,70 @@ function sidesHTML(c) {
   const title = bb && ll ? 'In both, but they don’t agree' : bb ? 'In bank, not in ledger' : 'In ledger, not in bank';
   return `<div class="sides" title="${title}">${bb}${bb && ll ? '<span class="x">↔</span>' : ''}${ll}</div>`;
 }
-function ledgerCell(c) {
-  const led = rowLedger(c);
-  if (!led.length) return '<div class="c-main"></div>';
-  const b = c.bank ? ITEMS[c.bank] : null;
-  if (led.length === 1) {
-    const l = ITEMS[led[0]];
-    const dateDiff = b && l.date !== b.date;
-    const amtDiff = b && l.amount !== b.amount;
-    const parts = [
-      dateDiff ? `<span class="diff-date">${fmtDate(l.date)}</span>` : fmtDate(l.date),
-      esc(l.ref),
-      amtDiff ? `<span class="warn num">${fmt(l.amount)}</span>` : '',
-      l.note ? `<span class="warn">${esc(l.note.split(',')[0])}</span>` : '',
-    ].filter(Boolean);
-    return `<div class="c-main"><div class="c-title">${esc(l.desc)}</div><div class="c-sub">${parts.join(' · ')}</div></div>`;
+const gapCard = title => `<div class="gap-card"><div class="gap-title">${title}</div></div>`;
+const issueSvg = body => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const ISSUE_ICON = {
+  date: issueSvg('<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v3M16 3v3"/>'),
+  amount: issueSvg('<path d="M12 3.5v17M16.2 8c0-1.6-1.7-2.7-4.2-2.7S7.8 6.4 7.8 8.2 9.6 10.6 12 11.2s4.2 1.5 4.2 3.4-1.9 3.2-4.2 3.2-4.2-1.3-4.2-2.9"/>'),
+  split: issueSvg('<path d="M7 4v16M7 12h7M14 8l4 4-4 4"/>'),
+  missing: issueSvg('<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3.2 2.4"/><path d="M12 9v6M9 12h6"/>'),
+  duplicate: issueSvg('<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M6.5 15.5V6A1.5 1.5 0 0 1 8 4.5h7.5"/>'),
+  payer: issueSvg('<circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.5c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/>'),
+  account: issueSvg('<rect x="3" y="5" width="8" height="14" rx="1.5"/><rect x="13" y="5" width="8" height="14" rx="1.5"/><path d="M11 12h2"/>'),
+  returned: issueSvg('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v5h5"/>'),
+  partial: issueSvg('<circle cx="12" cy="12" r="8"/><path d="M12 4.5V12h7.5"/>'),
+  timing: issueSvg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>'),
+  other: issueSvg('<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16.5h.01"/>'),
+};
+function issueCell(c) {
+  const kind = c.issue || 'other';
+  const label = c.why || c.tags.map(t => t[1]).join(' · ');
+  return `<div class="c-issue"><span class="issue-ic ${kind}">${ISSUE_ICON[kind] || ISSUE_ICON.other}</span><span class="issue-label">${esc(label)}</span></div>`;
+}
+function diffSubs(bank, leds) {
+  if (!bank || !leds.length) return null;
+  const bankBits = [], ledBits = [];
+  if (leds.some(l => l.date !== bank.date)) {
+    bankBits.push(`<span class="diff-date">${fmtDate(bank.date)}</span>`);
+    ledBits.push([...new Set(leds.map(l => l.date))].map(d => `<span class="diff-date">${fmtDate(d)}</span>`).join(', '));
   }
-  const total = sum(led);
-  const dup = c.tags.some(t => /Duplicate/.test(t[1]));
-  return `<div class="c-main">
-    <div class="c-title">${led.map(i => esc(ITEMS[i].ref)).join(' + ')} <span style="color:var(--text-3);font-weight:400">· ${esc(ITEMS[led[0]].desc.split(' — ')[0])}</span></div>
-    <div class="c-sub">${dup ? `${led.length} identical entries · <span class="warn num">${fmt(total)} total</span>` : `${led.length} entries · total <span class="num">${fmt(total)}</span>`}</div>
-  </div>`;
+  const total = leds.reduce((t, l) => t + l.amount, 0);
+  if (total !== bank.amount && !leds.every(l => l.amount === bank.amount)) {
+    bankBits.push(`<span class="warn num">${fmt(bank.amount)}</span>`);
+    ledBits.push(leds.map(l => `<span class="warn num">${fmt(l.amount)}</span>`).join(leds.length > 1 ? ' + ' : ''));
+  }
+  const parties = [...new Set(leds.map(l => l.party).filter(Boolean))];
+  if (bank.party && parties.some(p => p !== bank.party)) {
+    bankBits.push(`<span class="diff-party">${esc(bank.party)}</span>`);
+    ledBits.push(parties.map(p => `<span class="diff-party">${esc(p)}</span>`).join(', '));
+  }
+  return bankBits.length ? { bank: bankBits.join(' · '), ledger: ledBits.join(' · ') } : null;
+}
+function entryCell(title, sub, flag) {
+  return `<div class="c-main"><div class="c-title">${title}${flag || ''}</div>${sub ? `<div class="c-sub">${sub}</div>` : ''}</div>`;
+}
+function ledgerCell(c, flag, sub) {
+  const led = rowLedger(c);
+  if (!led.length) return gapCard('No ledger entry');
+  const mark = c.bank ? '' : flag;
+  if (led.length === 1) return entryCell(esc(ITEMS[led[0]].desc), sub, mark);
+  const name = ITEMS[led[0]].desc.split(' — ')[0];
+  return entryCell(`${led.map(i => esc(ITEMS[i].ref)).join(' + ')} <span style="color:var(--text-3);font-weight:400">· ${esc(name)}</span>`, sub, mark);
 }
 function cardRow(c) {
   const it = pi(c);
   const sel = c.id === state.selected ? ' sel' : '';
   const flag = c.flag ? '<span class="flag-tag">Flagged</span>' : '';
+  const bank = c.bank ? ITEMS[c.bank] : null;
+  const leds = rowLedger(c).map(id => ITEMS[id]);
+  const diff = diffSubs(bank, leds);
   return `<div class="row${sel}" data-card="${c.id}">
     ${sidesHTML(c)}
+    ${issueCell(c)}
     <span class="date">${fmtDate(it.date)}</span>
-    ${c.bank ? `<div class="c-main">
-      <div class="c-title">${esc(it.desc)}${flag}</div>
-      <div class="c-sub">${esc(it.ref)}</div>
-    </div>` : `<div class="c-main">${flag}</div>`}
-    ${ledgerCell(c)}
-    ${tagsHTML(c)}
-    <div class="c-amt num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</div>
+    <span class="c-party">${bank && bank.party ? esc(bank.party) : ''}</span>
+    ${bank ? entryCell(esc(bank.desc), diff && diff.bank, flag) : gapCard('No bank transaction')}
+    ${ledgerCell(c, flag, diff && diff.ledger)}
     <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
   </div>`;
 }
@@ -1165,7 +1232,7 @@ function renderUnmatched() {
       const pool = openLedgerPool();
       html += `<div class="warn-note">Every item is resolved, but the difference is ${fmtPlain(balances().diff)}. ${pool.length ? `These ledger entries are still unmatched: ${pool.map(i => ITEMS[i].ref).join(', ')}. Check the Matched tab for a transaction recorded as a new entry when it should have been matched.` : ''}</div>`;
     }
-    html += `<div class="row head"><span title="B = bank statement, L = ledger">Source</span><span>Date</span><span>Bank transaction</span><span>Ledger entry</span><span>Why it didn’t match</span><span style="text-align:right">Amount</span><span style="text-align:right">Action</span></div>`;
+    html += `<div class="row head"><span title="B = bank statement, L = ledger">Source</span><span class="c-issue">Issue</span><span>Date</span><span class="c-party">Vendor / customer</span><span>Bank transaction</span><span>Ledger entry</span><span class="c-act">Action</span></div>`;
     html += LEVEL_ORDER.map(l => {
       const group = rows.filter(c => c.level === l);
       return group.length ? groupHead(l, group) + group.map(cardRow).join('') : '';
