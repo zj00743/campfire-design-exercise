@@ -132,16 +132,63 @@
   .select-sm { border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 8px; background: var(--surface); font-size: 12.5px; }
 
   /* ---------- List ---------- */
-  .list-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 24px; }
-  .list { background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); box-shadow: var(--shadow); }
-  .group-head {
-    position: sticky; top: 0; z-index: 2; background: var(--surface-2);
-    display: flex; align-items: center; gap: 10px; padding: 8px 16px; min-height: 40px;
-    border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 600;
-    color: var(--text-2);
+  .list-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 24px 24px; }
+  .list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* ---------- Levels of human involvement ---------- */
+  .lv-confirm     { --lv: var(--green); --lv-soft: var(--green-soft); }
+  .lv-review      { --lv: var(--blue);  --lv-soft: var(--blue-soft); }
+  .lv-investigate { --lv: var(--amber); --lv-soft: var(--amber-soft); }
+  .lv-ic { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; background: var(--lv-soft); color: var(--lv); flex: none; }
+  .lanes { margin-bottom: 14px; }
+  .lanes[hidden] { display: none; }
+  .lanes-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; min-height: 18px; }
+  .lanes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .lane {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 12px 14px 0; cursor: pointer; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    transition: border-color .15s, box-shadow .15s, background .15s;
   }
+  .lane:hover { border-color: var(--border-strong); }
+  .lane:focus-visible { outline: 2px solid #f7c9ab; outline-offset: 1px; }
+  .lane.on { border-color: var(--lv); box-shadow: 0 0 0 1px var(--lv), var(--shadow); }
+  .lane-top { display: flex; align-items: center; gap: 8px; }
+  .lane-title { font-weight: 600; font-size: 13px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lane-count { font-size: 18px; font-weight: 600; line-height: 1; display: inline-flex; align-items: baseline; }
+  .lane-count small { font-size: 11.5px; font-weight: 500; color: var(--text-3); margin-left: 3px; }
+  .lane.done .lane-count { color: var(--green); }
+  .lane-desc { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+  .lane-foot { font-size: 11.5px; color: var(--text-3); padding-bottom: 10px; margin-top: auto; }
+  .lane.done .lane-foot { color: var(--green); }
+  .lane-bar { height: 3px; background: #efece6; margin: 0 -14px; }
+  .lane-bar > span { display: block; height: 100%; background: var(--lv); transition: width .4s cubic-bezier(.2,.8,.2,1); }
+
+  .group-head {
+    background: var(--surface-2);
+    display: flex; align-items: center; gap: 8px; padding: 7px 16px; min-height: 42px;
+    border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+    color: var(--text);
+  }
+  .group-head .lv-ic { width: 20px; height: 20px; }
+  .group-head .g-count { font-weight: 600; color: var(--text-3); }
   .group-head .spacer { flex: 1; }
-  .group-head .hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
+  .group-head .hint { font-weight: 400; color: var(--text-3); font-size: 12px; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lv-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--lv); background: var(--lv-soft); padding: 2px 7px 2px 3px; border-radius: 5px; white-space: nowrap; }
+  .lv-chip .lv-ic { width: 16px; height: 16px; background: none; }
+  .lv-chip .lv-ic svg { width: 11px; height: 11px; }
+
+  .chk, .opt { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; font-size: 12.5px; line-height: 1.45; }
+  .chk:hover, .opt:hover { background: var(--surface-2); }
+  .chk input, .opt input { margin: 2px 0 0; accent-color: var(--brand); flex: none; pointer-events: none; }
+  .chk.on { color: var(--text-3); }
+  .chk.on span { text-decoration: line-through; text-decoration-color: var(--border-strong); }
+  .opt.on { border-color: var(--brand); background: #fff8f3; }
+  .opt b { font-weight: 600; display: block; }
+  .opt .opt-d { color: var(--text-2); display: block; margin-top: 1px; }
+  .d-label .d-count { font-weight: 400; color: var(--text-3); margin-left: 6px; }
+  .decision { font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
+  .decision b { color: var(--text); font-weight: 600; }
+  .decision ul { margin: 6px 0 0; padding-left: 18px; }
   .group-head .toggle { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; align-items: center; gap: 6px; }
   .chev { transition: transform .15s; }
   .chev.open { transform: rotate(90deg); }
@@ -373,6 +420,7 @@
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
     body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
     body.drawer-open .sum-cell.bal { display: none; }
+    body.drawer-open .lane-desc, body.drawer-open .group-head .hint { display: none; }
   }
   @media (max-width: 900px) {
     body.drawer-open .page { margin-right: 0; }
@@ -421,6 +469,7 @@
     </div>
 
     <div class="list-wrap" id="listWrap">
+      <div class="lanes" id="lanes"></div>
       <div class="list" id="list"></div>
     </div>
   </div>
@@ -537,13 +586,13 @@ const INITIAL_CARDS = [
         'Acme Corp has exactly one open invoice for $7,500.00 (INV-1043, due Oct 25).',
         'The bank reference <span class="num">99812</span> isn’t on the invoice. Acme usually pays without a remittance reference.',
       ] } },
-  { id: 'c7', bank: 'b7', cand: [], tags: [['missing', 'Not in ledger']], sug: {
+  { id: 'c7', bank: 'b7', cand: [], tags: [['missing', 'Not in ledger'], ['other', 'Possible double payment']], sug: {
       type: 'je', action: 'Record expense', account: '6420', memo: 'Notion Labs — Oct 2026 subscription',
-      title: 'Notion charged the bank directly instead of the company card',
+      title: 'Notion may have been paid twice this month',
       reasons: [
         'Notion charged $1,920.00 in Jul, Aug and Sep. Each was coded to 6420 Software & subscriptions.',
         'Those charges came through the Amex card. This month Notion debited the bank directly, so no bill was created.',
-        'Worth checking whether Amex also charged Notion in October, in which case this could be a double payment.',
+        'The October Amex statement isn’t in Campfire yet, so Campfire can’t tell whether Notion charged the card as well.',
       ] } },
   { id: 'c8', bank: 'b8', cand: ['l8'], tags: [['amount', 'Amount off by $37.40']], sug: {
       type: 'match_adjust', action: 'Match & book wire fee', glAdj: -3740,
@@ -582,7 +631,7 @@ const INITIAL_CARDS = [
       ] } },
   { id: 'c12', bank: 'b12', cand: [], ctx: ['l12'], ledgerRef: ['l12'], tags: [['other', 'Booked to wrong account']], sug: {
       type: 'post', action: 'Reclass JE-2268 to 1010', glAdj: -25000000,
-      title: 'The savings transfer was booked against the wrong cash account',
+      title: 'A $250,000 transfer was booked against the wrong cash account',
       head: 'Moves the cash side of JE-2268 from 1015 SVB Operating to 1010 Chase Operating',
       lines: [['1015', 25000000, 0], ['1010', 0, 25000000]],
       ledgerText: 'JE-2268 · reclassed to 1010',
@@ -658,6 +707,48 @@ const INITIAL_CARDS = [
         'PMT-0866 records the same payment a second time, as if it had arrived by ACH.',
       ] } },
 ];
+
+/* How much human judgment each item needs */
+const LEVELS = {
+  confirm:     { label: 'Ready to confirm',            desc: 'Same transaction, recorded differently on each side. A quick look is enough.' },
+  review:      { label: 'Review proposed adjustments', desc: 'Campfire drafted an entry. Check the account and amount before it posts.' },
+  investigate: { label: 'Needs investigation',         desc: 'Campfire has a theory it can’t verify. Check the facts, then decide.' },
+};
+const LEVEL_ORDER = ['confirm', 'review', 'investigate'];
+const LEVEL_OF = {
+  c1: 'confirm', c3: 'confirm', c9: 'confirm', c10: 'confirm',
+  c2: 'review', c4: 'review', c5: 'review', c6: 'review', c8: 'review', c13: 'review', c14: 'review', c15: 'review', c16: 'review', c17: 'review',
+  c7: 'investigate', c11: 'investigate', c12: 'investigate', c18: 'investigate',
+};
+const FLAG_OPTION = { id: 'flag', label: 'I can’t confirm it yet', detail: 'Flag it with a note. It stays in Unmatched and blocks submission until it’s resolved.', action: 'Flag for follow-up' };
+const INVESTIGATIONS = {
+  c7: {
+    checks: ['Look for a $1,920.00 Notion charge on the October Amex statement', 'Ask J. Chen, the Notion admin, whether billing moved from Amex to the bank'],
+    options: [
+      { id: 'expense', label: 'Billing moved to the bank account', detail: 'No Notion charge on Amex in October. Record this as the monthly subscription.', action: 'Record expense' },
+      { id: 'dup', label: 'Amex was charged as well', detail: 'Hold this debit in 1999 Suspense and ask Notion to refund it.', action: 'Hold in suspense',
+        sug: { type: 'je', account: '1999', memo: 'Notion Labs — duplicate Oct charge, refund requested' } },
+    ] },
+  c11: {
+    checks: ['Confirm Figma sent a single invoice for the annual plan', 'Ask J. Chen why JE-2304 was entered by hand after the bill-pay sync'],
+    options: [
+      { id: 'void', label: 'JE-2304 is a duplicate', detail: 'Keep JE-2291 from the bill-pay sync and void JE-2304.', action: 'Match & void duplicate' },
+    ] },
+  c12: {
+    checks: ['Confirm savings ••7730 is a company account on the approved bank accounts list', 'Find the treasury approval for the Oct 15 transfer'],
+    options: [
+      { id: 'reclass', label: 'Approved transfer, booked to the wrong account', detail: 'The money left Chase, not SVB. Move the cash side of JE-2268 to 1010.', action: 'Reclass JE-2268 to 1010' },
+    ] },
+  c18: {
+    checks: ['Open the Oct 27 Stripe payout and find Soylent’s $4,200.00 card payment', 'Confirm Soylent has no other open invoices that an ACH could be for'],
+    options: [
+      { id: 'void', label: 'The payment was recorded twice', detail: 'The cash arrived through Stripe. Void PMT-0866. INV-1037 stays paid.', action: 'Void PMT-0866' },
+    ] },
+};
+INITIAL_CARDS.forEach(c => {
+  c.level = LEVEL_OF[c.id];
+  if (INVESTIGATIONS[c.id]) c.inv = INVESTIGATIONS[c.id];
+});
 
 /* =========================================================
    Data — auto-matched pairs (deterministic sample of 318)
@@ -758,6 +849,7 @@ let state = {
   matchedSel: null,          // 'card:<id>' | 'auto:<id>'
   drawer: false,
   filter: 'all',
+  level: 'all',              // 'all' | 'confirm' | 'review' | 'investigate'
   matchedBy: 'all',
   autoQuery: '',
   autoRule: 'all',
@@ -771,7 +863,7 @@ let state = {
   clock: 0,
 };
 const history = [];
-const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'filter'];
+const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'filter', 'level'];
 const snapshot = () => history.push(JSON.stringify(state));
 function undo() {
   if (!history.length) return;
@@ -801,6 +893,12 @@ const totalItems = () => state.cards.length;
 const autoList = () => AUTO.filter(a => !state.unmatchedAuto.includes(a.id));
 const tagKinds = c => c.tags.map(t => t[0]);
 const pi = c => ITEMS[c.bank || c.cand[0]];
+const invOption = c => c.inv && [...c.inv.options, FLAG_OPTION].find(o => o.id === c.edits.choice);
+function effSug(c) {
+  const o = invOption(c);
+  if (!o || o.id === 'flag') return c.sug;
+  return { ...c.sug, ...(o.sug || {}), action: o.action };
+}
 const isLedgerOnly = c => !c.bank;
 
 function usedLedger() {
@@ -844,6 +942,9 @@ const I = {
   close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   search: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
   link: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  confirm: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  review: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  investigate: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>',
   user: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 };
 
@@ -943,6 +1044,7 @@ function renderTools() {
    ========================================================= */
 const tagsHTML = c => `<div class="tags">${c.tags.map(([k, t]) => `<span class="tag ${k === 'nobank' ? 'missing' : k}">${esc(t)}</span>`).join('')}</div>`;
 function primaryLabel(c) {
+  if (c.inv && c.sug) return 'Investigate';
   if (c.sug) return c.sug.action;
   return 'Resolve';
 }
@@ -995,8 +1097,56 @@ function cardRow(c) {
     <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
   </div>`;
 }
-const passesFilter = c => state.filter === 'all' || tagKinds(c).includes(state.filter);
-const listOrder = () => openCards().filter(passesFilter).sort((a, b) => pi(a).date.localeCompare(pi(b).date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+const passesFilter = c => (state.filter === 'all' || tagKinds(c).includes(state.filter)) && (state.level === 'all' || c.level === state.level);
+const listOrder = () => openCards().filter(passesFilter).sort((a, b) =>
+  LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || pi(a).date.localeCompare(pi(b).date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+const confirmable = rows => rows.filter(c => c.level === 'confirm' && c.sug && !c.flag);
+
+function laneFoot(level, open) {
+  if (!open.length) return 'All done';
+  if (level === 'confirm') return 'Matches only · nothing is posted';
+  if (level === 'review') {
+    const timing = open.filter(c => c.sug && c.sug.type === 'timing').length;
+    const posts = open.length - timing;
+    return [posts ? `${posts} ${posts === 1 ? 'entry' : 'entries'} to post` : '', timing ? `${timing} timing ${timing === 1 ? 'difference' : 'differences'}` : ''].filter(Boolean).join(' · ');
+  }
+  return `${fmtPlain(open.reduce((t, c) => t + Math.abs(pi(c).amount), 0))} at stake`;
+}
+function renderLanes() {
+  const el = document.getElementById('lanes');
+  el.hidden = state.tab !== 'unmatched';
+  if (el.hidden) return;
+  el.innerHTML = `
+    <div class="lanes-head">
+      <span>What each item needs from you</span>
+      ${state.level !== 'all' ? '<button class="link-btn" data-level="all">Show all items</button>' : ''}
+    </div>
+    <div class="lanes-grid">${LEVEL_ORDER.map(l => {
+      const all = state.cards.filter(c => c.level === l);
+      const open = all.filter(c => c.status === 'open');
+      const on = state.level === l;
+      return `<div class="lane lv-${l}${on ? ' on' : ''}${open.length ? '' : ' done'}" data-level="${l}" role="button" tabindex="0" aria-pressed="${on}">
+        <div class="lane-top">
+          <span class="lv-ic">${I[l]}</span>
+          <span class="lane-title">${LEVELS[l].label}</span>
+          <span class="lane-count num">${open.length ? `${open.length}<small> of ${all.length}</small>` : I.confirm}</span>
+        </div>
+        <div class="lane-desc">${LEVELS[l].desc}</div>
+        <div class="lane-foot">${laneFoot(l, open)}</div>
+        <div class="lane-bar"><span style="width:${all.length ? (all.length - open.length) / all.length * 100 : 0}%"></span></div>
+      </div>`;
+    }).join('')}</div>`;
+}
+function groupHead(level, rows) {
+  const bulk = level === 'confirm' && !state.submitted ? confirmable(rows) : [];
+  return `<div class="group-head lv-${level}">
+    <span class="lv-ic">${I[level]}</span>
+    <span>${LEVELS[level].label}</span>
+    <span class="g-count">${rows.length}</span>
+    <span class="spacer"></span>
+    ${bulk.length > 1 ? `<button class="btn sm" data-act="confirm-all">Confirm all ${bulk.length}</button>` : ''}
+  </div>`;
+}
 
 function renderUnmatched() {
   const rows = listOrder();
@@ -1016,7 +1166,15 @@ function renderUnmatched() {
       html += `<div class="warn-note">Every item is resolved, but the difference is ${fmtPlain(balances().diff)}. ${pool.length ? `These ledger entries are still unmatched: ${pool.map(i => ITEMS[i].ref).join(', ')}. Check the Matched tab for a transaction recorded as a new entry when it should have been matched.` : ''}</div>`;
     }
     html += `<div class="row head"><span title="B = bank statement, L = ledger">Source</span><span>Date</span><span>Bank transaction</span><span>Ledger entry</span><span>Why it didn’t match</span><span style="text-align:right">Amount</span><span style="text-align:right">Action</span></div>`;
-    html += rows.length ? rows.map(cardRow).join('') : (openCards().length ? `<div class="empty-group">Nothing matches this filter.</div>` : '');
+    html += LEVEL_ORDER.map(l => {
+      const group = rows.filter(c => c.level === l);
+      return group.length ? groupHead(l, group) + group.map(cardRow).join('') : '';
+    }).join('');
+    if (!rows.length && openCards().length) {
+      html += `<div class="empty-group">${state.level !== 'all' && !openCards().some(c => c.level === state.level)
+        ? `Nothing left in ${LEVELS[state.level].label.toLowerCase()}. <button class="link-btn" data-level="all">Show all items</button>`
+        : 'Nothing matches this filter.'}</div>`;
+    }
   }
   document.getElementById('list').innerHTML = html;
 }
@@ -1232,15 +1390,20 @@ function moreMenu(c) {
 }
 const flagBanner = c => c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
 
+const levelChip = c => c.level ? `<span class="lv-chip lv-${c.level}"><span class="lv-ic">${I[c.level]}</span>${LEVELS[c.level].label}</span>` : '';
+const reasonsList = s => `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`;
+
 function drawerOpen(c) {
   const s = c.sug;
   const pos = positionLabel(listOrder().map(x => x.id), c.id);
-  const kicker = tagsHTML(c);
+  const kicker = levelChip(c) + tagsHTML(c);
   if (!s) {
     return drawerJE(c, { kicker, pos, title: 'No ledger entry matches this bank transaction' });
   }
+  if (c.inv) return drawerInvestigate(c, { kicker, pos });
   const isJE = s.type === 'je';
   const isMatchy = ['match', 'match_adjust', 'match_void'].includes(s.type);
+  const lv = c.level || 'review';
   return `
     ${drawerHead({ kicker, title: esc(s.title), spark: true, pos })}
     <div class="dr-body">
@@ -1250,15 +1413,48 @@ function drawerOpen(c) {
           <div class="field"><label for="accSel">Post to account</label>
             <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === jeAccount(c, s) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
         </div>` : ''}
-      ${section('why', 'Why Campfire suggests this', `${s.reasons.length} reasons`, `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`, true)}
-      ${section('effect', 'What happens', esc(effectGist(c, s)), `
+      ${lv === 'review' ? section('effect-review', 'Proposed adjustment', esc(effectGist(c, s)), `
         ${isJE ? `<div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>` : ''}
-        ${effectHTML(c, s)}`, false)}
+        ${effectHTML(c, s)}`, true) : ''}
+      ${section('why-' + lv, 'Why Campfire suggests this', `${s.reasons.length} reasons`, reasonsList(s), lv !== 'confirm')}
+      ${lv !== 'review' ? section('effect-' + lv, 'What happens', esc(effectGist(c, s)), effectHTML(c, s), false) : ''}
     </div>
     <div class="dr-actions">
       ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
       <button class="btn primary" data-act="do" data-id="${c.id}">${esc(s.action)} <kbd>↵</kbd></button>
       ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
+      <span class="spacer"></span>
+      ${moreMenu(c)}`}
+    </div>`;
+}
+
+function drawerInvestigate(c, { kicker, pos }) {
+  const opt = invOption(c);
+  const s = effSug(c);
+  const checks = c.edits.checks || [];
+  const nChecked = c.inv.checks.filter((_, i) => checks[i]).length;
+  return `
+    ${drawerHead({ kicker, title: esc(c.sug.title), spark: true, pos })}
+    <div class="dr-body">
+      ${flagBanner(c)}
+      <div class="d-section">${compareHTML(c, s)}</div>
+      ${section('found', 'What Campfire found', `${c.sug.reasons.length} findings`, reasonsList(c.sug), true)}
+      <div class="d-section">
+        <div class="d-label">Check before you decide<span class="d-count">${nChecked} of ${c.inv.checks.length}</span></div>
+        ${c.inv.checks.map((t, i) => `<label class="chk${checks[i] ? ' on' : ''}" data-check="${i}"><input type="checkbox" ${checks[i] ? 'checked' : ''} tabindex="-1" /><span>${esc(t)}</span></label>`).join('')}
+      </div>
+      <div class="d-section">
+        <div class="d-label">What did you find?</div>
+        ${[...c.inv.options, FLAG_OPTION].map(o => `<label class="opt${c.edits.choice === o.id ? ' on' : ''}" data-choice="${o.id}">
+          <input type="radio" ${c.edits.choice === o.id ? 'checked' : ''} tabindex="-1" />
+          <span><b>${esc(o.label)}</b><span class="opt-d">${esc(o.detail)}</span></span>
+        </label>`).join('')}
+      </div>
+      ${opt && opt.id !== 'flag' ? section('effect-investigate', 'What happens', esc(effectGist(c, s)), effectHTML(c, s), true) : ''}
+    </div>
+    <div class="dr-actions">
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
+      <button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? `${esc(opt.action)} <kbd>↵</kbd>` : 'Choose what you found'}</button>
       <span class="spacer"></span>
       ${moreMenu(c)}`}
     </div>`;
@@ -1338,7 +1534,9 @@ function drawerResolved(c) {
     ${drawerHead({ kicker: `<span class="yours-chip">${I.user}${c.bank ? 'Matched' : 'Resolved'} by you</span>`, title: esc(c.resolution.label), pos: positionLabel(keys, 'card:' + c.id) })}
     <div class="dr-body">
       <div class="d-section">${compareHTML({ ...c, cand: c.resolution.used && c.resolution.used.length ? c.resolution.used : c.cand }, s)}</div>
-      <div class="d-section"><div class="d-label">Originally flagged because</div>${tagsHTML(c)}</div>
+      ${c.resolution.decision ? `<div class="d-section"><div class="d-label">Your finding</div><div class="decision"><b>${esc(c.resolution.decision)}</b>
+        ${c.resolution.checked && c.resolution.checked.length ? `<ul>${c.resolution.checked.map(t => `<li>Checked: ${esc(t)}</li>`).join('')}</ul>` : '<div>No checks recorded.</div>'}</div></div>` : ''}
+      <div class="d-section"><div class="d-label">Originally flagged because</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${levelChip(c)}${tagsHTML(c)}</div></div>
       ${s ? section('effect', 'Result', esc(effectGist({ ...c, cand: c.resolution.used || [] }, s)), effectHTML({ ...c, cand: c.resolution.used || [] }, s), true) : ''}
     </div>
     <div class="dr-actions">
@@ -1405,6 +1603,7 @@ function renderDrawer() {
 function render() {
   renderHeader();
   renderTools();
+  renderLanes();
   if (state.tab === 'unmatched') renderUnmatched(); else renderMatched();
   renderDrawer();
   const selEl = state.tab === 'unmatched'
@@ -1418,13 +1617,13 @@ function render() {
    ========================================================= */
 const SHORT = { match: 'Matched', match_adjust: 'Matched & corrected', match_void: 'Matched & voided dup', je: 'New entry', post: 'Entry posted', timing: 'Timing difference' };
 
-function resolve(c, { type, label, short, glAdj = 0, bankAdj = 0, used = [], voided = [], ledgerText, sug }) {
+function settle(c, res) {
   const order = listOrder().map(x => x.id);
   const idx = order.indexOf(c.id);
   c.status = 'resolved';
   c.resolvedAt = ++state.clock;
   c.flag = null;
-  c.resolution = { type, label, short: short || SHORT[type], glAdj, bankAdj, used, voided, ledgerText, sug };
+  c.resolution = { glAdj: 0, bankAdj: 0, used: [], voided: [], ...res, short: res.short || SHORT[res.type] };
   state.mode = 'default';
   state.matchPick = [];
   if (state.selected === c.id) {
@@ -1432,35 +1631,68 @@ function resolve(c, { type, label, short, glAdj = 0, bankAdj = 0, used = [], voi
     state.selected = rest[Math.min(idx, rest.length - 1)] || null;
   }
   if (!state.selected) state.drawer = false;
+}
+function resolve(c, res) {
+  settle(c, res);
   const row = document.querySelector(`.row[data-card="${c.id}"]`);
-  const finish = () => { render(); toast(`${label} · moved to Matched`, true); maybeCelebrate(); };
+  const finish = () => { render(); toast(`${res.label} · moved to Matched`, true); maybeCelebrate(); };
   if (row) { row.classList.add('out'); setTimeout(finish, 220); } else finish();
+}
+
+function resolutionFor(c) {
+  const s = effSug(c);
+  const it = pi(c);
+  const sugCopy = JSON.parse(JSON.stringify(s));
+  const o = invOption(c);
+  const extra = o ? { decision: o.label, checked: c.inv.checks.filter((_, i) => (c.edits.checks || [])[i]) } : {};
+  switch (s.type) {
+    case 'match':
+      return { type: 'match', label: `Matched to ${c.cand.map(i => ITEMS[i].ref).join(' + ')}`, used: c.cand, sug: sugCopy, ...extra };
+    case 'match_adjust':
+      return { type: 'match_adjust', label: `Matched to ${ITEMS[c.cand[0]].ref} · ${fmtPlain(Math.abs(s.glAdj))} adjusted`, used: c.cand, glAdj: s.glAdj, sug: sugCopy, ...extra };
+    case 'match_void':
+      return { type: 'match_void', label: `Matched to ${ITEMS[s.keep].ref} · voided ${ITEMS[s.void].ref}`, used: [s.keep], voided: [s.void], glAdj: s.glAdj, sug: sugCopy, ...extra };
+    case 'je': {
+      const acc = jeAccount(c, s);
+      sugCopy.account = acc; sugCopy.memo = c.edits.memo ?? s.memo;
+      return { type: 'je', label: `Recorded to ${acc} ${acctName(acc)}`, glAdj: it.amount, ledgerText: `New entry · ${acc} ${acctName(acc)}`, sug: sugCopy, ...extra };
+    }
+    case 'post':
+      return { type: 'post', label: s.action.replace(/^Apply/, 'Applied').replace(/^Reverse/, 'Reversed').replace(/^Reclass/, 'Reclassed').replace(/^Void/, 'Voided'), short: s.action.split(' ')[0], glAdj: s.glAdj, used: c.bank ? [] : c.cand, ledgerText: s.ledgerText, sug: sugCopy, ...extra };
+    case 'timing':
+      return { type: 'timing', label: `${it.ref} marked as ${s.timing === 'transit' ? 'deposit in transit' : 'outstanding check'}`, bankAdj: s.bankAdj, used: c.cand, ledgerText: s.ledgerText, sug: sugCopy, ...extra };
+  }
 }
 
 function doPrimary(c) {
   if (!c || c.status !== 'open' || state.submitted) return;
-  const s = c.sug;
-  if (!s) { openCard(c.id); return; }
-  snapshot();
-  const it = pi(c);
-  const sugCopy = JSON.parse(JSON.stringify(s));
-  switch (s.type) {
-    case 'match':
-      return resolve(c, { type: 'match', label: `Matched to ${c.cand.map(i => ITEMS[i].ref).join(' + ')}`, used: c.cand, sug: sugCopy });
-    case 'match_adjust':
-      return resolve(c, { type: 'match_adjust', label: `Matched to ${ITEMS[c.cand[0]].ref} · ${fmtPlain(Math.abs(s.glAdj))} adjusted`, used: c.cand, glAdj: s.glAdj, sug: sugCopy });
-    case 'match_void':
-      return resolve(c, { type: 'match_void', label: `Matched to ${ITEMS[s.keep].ref} · voided ${ITEMS[s.void].ref}`, used: [s.keep], voided: [s.void], glAdj: s.glAdj, sug: sugCopy });
-    case 'je': {
-      const acc = jeAccount(c, s);
-      sugCopy.account = acc; sugCopy.memo = c.edits.memo ?? s.memo;
-      return resolve(c, { type: 'je', label: `Recorded to ${acc} ${acctName(acc)}`, glAdj: it.amount, ledgerText: `New entry · ${acc} ${acctName(acc)}`, sug: sugCopy });
+  if (!c.sug) { openCard(c.id); return; }
+  if (c.inv) {
+    const o = invOption(c);
+    const inDrawer = state.drawer && state.selected === c.id && state.mode === 'default';
+    if (!o || !inDrawer) {
+      if (inDrawer) toast('Choose what you found before resolving this one.');
+      else openCard(c.id);
+      return;
     }
-    case 'post':
-      return resolve(c, { type: 'post', label: s.action.replace(/^Apply/, 'Applied').replace(/^Reverse/, 'Reversed').replace(/^Reclass/, 'Reclassed').replace(/^Void/, 'Voided'), short: s.action.split(' ')[0], glAdj: s.glAdj, used: c.bank ? [] : c.cand, ledgerText: s.ledgerText, sug: sugCopy });
-    case 'timing':
-      return resolve(c, { type: 'timing', label: `${it.ref} marked as ${s.timing === 'transit' ? 'deposit in transit' : 'outstanding check'}`, bankAdj: s.bankAdj, used: c.cand, ledgerText: s.ledgerText, sug: sugCopy });
+    if (o.id === 'flag') return toggleFlag();
   }
+  snapshot();
+  resolve(c, resolutionFor(c));
+}
+
+function confirmAll() {
+  if (state.submitted) return;
+  const targets = confirmable(listOrder());
+  if (!targets.length) return;
+  snapshot();
+  targets.forEach(c => settle(c, resolutionFor(c)));
+  targets.forEach(c => document.querySelector(`.row[data-card="${c.id}"]`)?.classList.add('out'));
+  setTimeout(() => {
+    render();
+    toast(`Confirmed ${targets.length} matches · moved to Matched`, true);
+    maybeCelebrate();
+  }, 220);
 }
 
 function manualJE() {
@@ -1525,7 +1757,7 @@ function unmatchAuto(id) {
   ITEMS[lid] = { ...a.ledger };
   state.unmatchedAuto.push(id);
   state.cards.push({
-    id: 'c' + (++state.seq), bank: bid, cand: [lid], tags: [['other', 'Unmatched by you']], status: 'open', flag: null, edits: {}, resolvedAt: 0,
+    id: 'c' + (++state.seq), bank: bid, cand: [lid], level: 'confirm', tags: [['other', 'Unmatched by you']], status: 'open', flag: null, edits: {}, resolvedAt: 0,
     sug: { type: 'match', action: `Match to ${a.ledger.ref}`, glAdj: 0, title: 'You unmatched this from Campfire’s auto-matches', reasons: [`Campfire originally matched it by <b>${RULES[a.rule].label.toLowerCase()}</b>. ${RULES[a.rule].explain}`, 'Rematch it if you unmatched it by mistake. Otherwise record a new entry or match it to other ledger entries.'] },
   });
   const keys = matchedRows().map(r => r.key);
@@ -1641,6 +1873,13 @@ function openCard(id) {
   state.matchPick = [];
   render();
 }
+function setLevel(level) {
+  state.level = level === state.level ? 'all' : level;
+  const order = listOrder().map(c => c.id);
+  if (!order.includes(state.selected)) { state.selected = order[0] || null; state.drawer = false; }
+  state.mode = 'default';
+  render();
+}
 function move(delta) {
   if (state.tab === 'auto') {
     const keys = matchedRows().map(r => r.key);
@@ -1669,6 +1908,7 @@ document.addEventListener('click', e => {
     e.stopPropagation();
     switch (act) {
       case 'do': return doPrimary(card(actEl.dataset.id));
+      case 'confirm-all': return confirmAll();
       case 'reject': return rejectSelected();
       case 'find': return startMatch();
       case 'je-mode': state.mode = 'je'; return renderDrawer();
@@ -1705,6 +1945,24 @@ document.addEventListener('click', e => {
     state.mode = 'default';
     return render();
   }
+  const lvl = e.target.closest('[data-level]');
+  if (lvl) return setLevel(lvl.dataset.level);
+
+  const chk = e.target.closest('[data-check]');
+  if (chk) {
+    e.preventDefault();
+    const c = card(state.selected);
+    const checks = (c.edits.checks = c.edits.checks || []);
+    checks[+chk.dataset.check] = !checks[+chk.dataset.check];
+    return renderDrawer();
+  }
+  const choice = e.target.closest('[data-choice]');
+  if (choice) {
+    e.preventDefault();
+    card(state.selected).edits.choice = choice.dataset.choice;
+    return renderDrawer();
+  }
+
   const mb = e.target.closest('button[data-mb]');
   if (mb) { state.matchedBy = mb.dataset.mb; return render(); }
 
@@ -1756,6 +2014,8 @@ document.addEventListener('keydown', e => {
   }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const lane = e.target.closest && e.target.closest('.lane');
+  if (lane && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return setLevel(lane.dataset.level); }
 
   switch (e.key) {
     case 'j': case 'ArrowDown': e.preventDefault(); return move(1);
