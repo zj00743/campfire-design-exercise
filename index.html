@@ -140,28 +140,29 @@
   .lv-review      { --lv: var(--blue);  --lv-soft: var(--blue-soft); }
   .lv-investigate { --lv: var(--amber); --lv-soft: var(--amber-soft); }
   .lv-ic { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; background: var(--lv-soft); color: var(--lv); flex: none; }
-  .lanes { margin-bottom: 14px; }
-  .lanes[hidden] { display: none; }
-  .lanes-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; min-height: 18px; }
-  .lanes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .lane {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
-    padding: 12px 14px 0; cursor: pointer; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
-    transition: border-color .15s, box-shadow .15s, background .15s;
-  }
-  .lane:hover { border-color: var(--border-strong); }
-  .lane:focus-visible { outline: 2px solid #f7c9ab; outline-offset: 1px; }
-  .lane.on { border-color: var(--lv); box-shadow: 0 0 0 1px var(--lv), var(--shadow); }
-  .lane-top { display: flex; align-items: center; gap: 8px; }
-  .lane-title { font-weight: 600; font-size: 13px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lane-count { font-size: 18px; font-weight: 600; line-height: 1; display: inline-flex; align-items: baseline; }
-  .lane-count small { font-size: 11.5px; font-weight: 500; color: var(--text-3); margin-left: 3px; }
-  .lane.done .lane-count { color: var(--green); }
-  .lane-desc { font-size: 12px; color: var(--text-2); line-height: 1.45; }
-  .lane-foot { font-size: 11.5px; color: var(--text-3); padding-bottom: 10px; margin-top: auto; }
-  .lane.done .lane-foot { color: var(--green); }
-  .lane-bar { height: 3px; background: #efece6; margin: 0 -14px; }
-  .lane-bar > span { display: block; height: 100%; background: var(--lv); transition: width .4s cubic-bezier(.2,.8,.2,1); }
+
+  .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .toolbar[hidden] { display: none; }
+  .tb-pop { position: relative; }
+  .tb-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 7px; padding: 6px 10px; font-size: 12.5px; font-weight: 500; color: var(--text); box-shadow: var(--shadow); }
+  .tb-btn svg { color: var(--text-3); }
+  .tb-btn:hover { border-color: #c6c1b7; }
+  .tb-btn.on { border-color: var(--text); }
+  .tb-btn.active { background: #fff8f3; border-color: #f0c7a8; }
+  .tb-dates { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 7px; padding: 4px 8px 4px 10px; box-shadow: var(--shadow); color: var(--text-3); font-size: 12.5px; font-weight: 500; }
+  .tb-dates input { border: 0; background: transparent; font-size: 12.5px; color: var(--text); width: 112px; font-family: inherit; }
+  .tb-dates input:focus { outline: none; }
+  .tb-dates.active { background: #fff8f3; border-color: #f0c7a8; }
+  .tb-search { margin-left: auto; flex: 1; min-width: 200px; max-width: 320px; }
+  .tb-search input { width: 100%; }
+  .pop { position: absolute; z-index: 8; top: calc(100% + 6px); left: 0; min-width: 300px; max-height: 380px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); padding: 6px; }
+  .pop-filter { min-width: 280px; }
+  .pop-sec { font-size: 11px; font-weight: 600; color: var(--text-3); padding: 8px 8px 4px; }
+  .pop-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; cursor: pointer; }
+  .pop-item:hover { background: var(--bg); }
+  .pop-item input { margin: 0; accent-color: var(--brand); pointer-events: none; }
+  .pop-label { flex: 1; min-width: 0; white-space: nowrap; }
+  .pop-n { color: var(--text-3); font-variant-numeric: tabular-nums; }
 
   .group-head {
     background: var(--surface-2);
@@ -169,8 +170,7 @@
     border-bottom: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
     color: var(--text);
   }
-  .group-head .lv-ic { width: 20px; height: 20px; }
-  .group-head .g-count { font-weight: 600; color: var(--text-3); }
+  .group-head .g-count { font-weight: 500; color: var(--text-3); }
   .group-head .spacer { flex: 1; }
   .group-head .hint { font-weight: 400; color: var(--text-3); font-size: 12px; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .lv-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--lv); background: var(--lv-soft); padding: 2px 7px 2px 3px; border-radius: 5px; white-space: nowrap; }
@@ -433,7 +433,7 @@
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
     body.drawer-open .arow > :nth-child(3), body.drawer-open .arow > :nth-child(4) { display: none; }
     body.drawer-open .sum-cell.bal { display: none; }
-    body.drawer-open .lane-desc, body.drawer-open .group-head .hint { display: none; }
+    body.drawer-open .group-head .hint { display: none; }
   }
   @media (max-width: 900px) {
     body.drawer-open .page { margin-right: 0; }
@@ -482,7 +482,7 @@
     </div>
 
     <div class="list-wrap" id="listWrap">
-      <div class="lanes" id="lanes"></div>
+      <div class="toolbar" id="toolbar"></div>
       <div class="list" id="list"></div>
     </div>
   </div>
@@ -888,8 +888,14 @@ let state = {
   selected: 'c1',
   matchedSel: null,          // 'card:<id>' | 'auto:<id>'
   drawer: false,
-  filter: 'all',
-  level: 'all',              // 'all' | 'confirm' | 'review' | 'investigate'
+  levels: null,              // null = all involvement levels checked
+  sources: null,             // null = every source checked
+  issues: null,
+  vendors: null,
+  dateFrom: '2026-10-01',
+  dateTo: '2026-10-31',
+  query: '',
+  pop: null,                 // 'levels' | 'filter'
   matchedBy: 'all',
   autoQuery: '',
   autoRule: 'all',
@@ -903,7 +909,7 @@ let state = {
   clock: 0,
 };
 const history = [];
-const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'filter', 'level'];
+const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'levels', 'sources', 'issues', 'vendors', 'dateFrom', 'dateTo', 'query', 'pop'];
 const snapshot = () => history.push(JSON.stringify(state));
 function undo() {
   if (!history.length) return;
@@ -1057,13 +1063,10 @@ function renderHeader() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === state.tab));
 }
 
-const FILTERS = [['all', 'All'], ['missing', 'Not in ledger'], ['nobank', 'Not in bank'], ['amount', 'Amount differs'], ['date', 'Date differs'], ['other', 'Other']];
 function renderTools() {
   const el = document.getElementById('tabTools');
   if (state.tab === 'unmatched') {
-    el.innerHTML = `<div class="seg">
-      ${FILTERS.map(([k, l]) => `<button data-f="${k}" class="${state.filter === k ? 'on' : ''}">${l}</button>`).join('')}
-    </div>`;
+    el.innerHTML = '';
   } else {
     const active = document.activeElement && document.activeElement.id === 'autoSearch';
     el.innerHTML = `
@@ -1164,52 +1167,109 @@ function cardRow(c) {
     <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
   </div>`;
 }
-const passesFilter = c => (state.filter === 'all' || tagKinds(c).includes(state.filter)) && (state.level === 'all' || c.level === state.level);
+const SOURCE_OPTS = [['both', 'In bank and ledger'], ['bank', 'Bank only'], ['ledger', 'Ledger only']];
+const ISSUE_ORDER = ['date', 'amount', 'split', 'missing', 'duplicate', 'payer', 'account', 'returned', 'partial', 'timing', 'other'];
+const ISSUE_LABEL = {
+  date: 'Date difference', amount: 'Amount difference', split: 'Split entries', missing: 'Missing entry',
+  duplicate: 'Duplicate', payer: 'Different payer', account: 'Wrong account', returned: 'Returned payment',
+  partial: 'Partial payment', timing: 'Timing difference', other: 'Other',
+};
+const PERIOD_FROM = '2026-10-01', PERIOD_TO = '2026-10-31';
+const cardSource = c => { const b = !!c.bank, l = rowLedger(c).length > 0; return b && l ? 'both' : b ? 'bank' : 'ledger'; };
+const cardParty = c => { const b = c.bank ? ITEMS[c.bank] : null; return b && b.party ? b.party : ''; };
+const cardIssue = c => c.issue || 'other';
+const issueOptions = () => ISSUE_ORDER.filter(k => state.cards.some(c => cardIssue(c) === k));
+const vendorOptions = () => [...new Set(openCards().map(cardParty))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
+const isChecked = (key, value) => !state[key] || state[key].includes(value);
+function toggleFilter(key, value, all) {
+  const cur = state[key] ? state[key].slice() : all.slice();
+  const i = cur.indexOf(value);
+  if (i >= 0) cur.splice(i, 1); else cur.push(value);
+  state[key] = cur.length === all.length ? null : cur;
+}
+function passesFilter(c) {
+  if (state.levels && !state.levels.includes(c.level)) return false;
+  if (state.sources && !state.sources.includes(cardSource(c))) return false;
+  if (state.issues && !state.issues.includes(cardIssue(c))) return false;
+  if (state.vendors && !state.vendors.includes(cardParty(c))) return false;
+  const d = pi(c).date;
+  if (state.dateFrom && d < state.dateFrom) return false;
+  if (state.dateTo && d > state.dateTo) return false;
+  const q = state.query.trim().toLowerCase().replace(/[$,]/g, '');
+  if (q) {
+    const bank = c.bank ? ITEMS[c.bank] : null;
+    const leds = rowLedger(c).map(id => ITEMS[id]);
+    const hay = [bank && bank.desc, bank && bank.party, c.why, ISSUE_LABEL[cardIssue(c)], (Math.abs(pi(c).amount) / 100).toFixed(2), ...leds.flatMap(l => [l.desc, l.ref, l.party])].filter(Boolean).join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+const filtersActive = () => !!(state.levels || state.sources || state.issues || state.vendors || state.query.trim() || state.dateFrom !== PERIOD_FROM || state.dateTo !== PERIOD_TO);
 const listOrder = () => openCards().filter(passesFilter).sort((a, b) =>
   LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || pi(a).date.localeCompare(pi(b).date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
 const confirmable = rows => rows.filter(c => c.level === 'confirm' && c.sug && !c.flag);
 
-function laneFoot(level, open) {
-  if (!open.length) return 'All done';
-  if (level === 'confirm') return 'Matches only · nothing is posted';
-  if (level === 'review') {
-    const timing = open.filter(c => c.sug && c.sug.type === 'timing').length;
-    const posts = open.length - timing;
-    return [posts ? `${posts} ${posts === 1 ? 'entry' : 'entries'} to post` : '', timing ? `${timing} timing ${timing === 1 ? 'difference' : 'differences'}` : ''].filter(Boolean).join(' · ');
-  }
-  return `${fmtPlain(open.reduce((t, c) => t + Math.abs(pi(c).amount), 0))} at stake`;
+function settleSelection() {
+  const order = listOrder().map(c => c.id);
+  if (!order.includes(state.selected)) { state.selected = order[0] || null; state.drawer = false; state.mode = 'default'; }
 }
-function renderLanes() {
-  const el = document.getElementById('lanes');
+function clearFilters() {
+  state.levels = state.sources = state.issues = state.vendors = null;
+  state.dateFrom = PERIOD_FROM;
+  state.dateTo = PERIOD_TO;
+  state.query = '';
+  state.pop = null;
+  settleSelection();
+  render();
+}
+const popItem = (attr, value, label, count, on, title = '') => `<label class="pop-item" ${attr}="${esc(value)}" ${title ? `title="${esc(title)}"` : ''}>
+  <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" />
+  <span class="pop-label">${esc(label)}</span>
+  <span class="pop-n">${count}</span>
+</label>`;
+function renderToolbar() {
+  const el = document.getElementById('toolbar');
   el.hidden = state.tab !== 'unmatched';
   if (el.hidden) return;
+  const searching = document.activeElement && document.activeElement.id === 'rowSearch';
+  const open = openCards();
+  const levelsOn = state.levels || LEVEL_ORDER;
+  const levelBtn = levelsOn.length === LEVEL_ORDER.length ? 'Involvement' : levelsOn.length === 1 ? LEVELS[levelsOn[0]].label : `Involvement (${levelsOn.length})`;
+  const narrowed = [state.sources, state.issues, state.vendors].filter(Boolean).length;
+  const issues = issueOptions();
+  const vendors = vendorOptions();
   el.innerHTML = `
-    <div class="lanes-head">
-      <span>What each item needs from you</span>
-      ${state.level !== 'all' ? '<button class="link-btn" data-level="all">Show all items</button>' : ''}
+    <div class="tb-pop">
+      <button class="tb-btn ${state.pop === 'levels' ? 'on' : ''} ${state.levels ? 'active' : ''}" data-pop="levels">${levelBtn} ${I.down}</button>
+      <div class="pop" ${state.pop === 'levels' ? '' : 'hidden'}>
+        ${LEVEL_ORDER.map(l => popItem('data-lv', l, `${LEVELS[l].label} (${open.filter(c => c.level === l).length})`, '', isChecked('levels', l), LEVELS[l].desc)).join('')}
+      </div>
     </div>
-    <div class="lanes-grid">${LEVEL_ORDER.map(l => {
-      const all = state.cards.filter(c => c.level === l);
-      const open = all.filter(c => c.status === 'open');
-      const on = state.level === l;
-      return `<div class="lane lv-${l}${on ? ' on' : ''}${open.length ? '' : ' done'}" data-level="${l}" role="button" tabindex="0" aria-pressed="${on}">
-        <div class="lane-top">
-          <span class="lv-ic">${I[l]}</span>
-          <span class="lane-title">${LEVELS[l].label}</span>
-          <span class="lane-count num">${open.length ? `${open.length}<small> of ${all.length}</small>` : I.confirm}</span>
-        </div>
-        <div class="lane-desc">${LEVELS[l].desc}</div>
-        <div class="lane-foot">${laneFoot(l, open)}</div>
-        <div class="lane-bar"><span style="width:${all.length ? (all.length - open.length) / all.length * 100 : 0}%"></span></div>
-      </div>`;
-    }).join('')}</div>`;
+    <div class="tb-pop">
+      <button class="tb-btn ${state.pop === 'filter' ? 'on' : ''} ${narrowed ? 'active' : ''}" data-pop="filter">Filter${narrowed ? ` (${narrowed})` : ''} ${I.down}</button>
+      <div class="pop pop-filter" ${state.pop === 'filter' ? '' : 'hidden'}>
+        <div class="pop-sec">Source</div>
+        ${SOURCE_OPTS.map(([k, label]) => popItem('data-src', k, label, open.filter(c => cardSource(c) === k).length, isChecked('sources', k))).join('')}
+        <div class="pop-sec">Issue</div>
+        ${issues.map(k => popItem('data-iss', k, ISSUE_LABEL[k], open.filter(c => cardIssue(c) === k).length, isChecked('issues', k))).join('')}
+        <div class="pop-sec">Vendor / customer</div>
+        ${vendors.map(v => popItem('data-ven', v, v || 'No vendor', open.filter(c => cardParty(c) === v).length, isChecked('vendors', v))).join('')}
+      </div>
+    </div>
+    <label class="tb-dates ${state.dateFrom !== PERIOD_FROM || state.dateTo !== PERIOD_TO ? 'active' : ''}">
+      <span>Date</span>
+      <input type="date" id="dateFrom" value="${esc(state.dateFrom)}" aria-label="From date" />
+      <span>–</span>
+      <input type="date" id="dateTo" value="${esc(state.dateTo)}" aria-label="To date" />
+    </label>
+    ${filtersActive() ? '<button class="link-btn" data-act="clear-filters">Clear</button>' : ''}
+    <div class="search tb-search">${I.search}<input id="rowSearch" placeholder="Search description, vendor or amount" value="${esc(state.query)}" /></div>`;
+  if (searching) { const i = document.getElementById('rowSearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 function groupHead(level, rows) {
   const bulk = level === 'confirm' && !state.submitted ? confirmable(rows) : [];
   return `<div class="group-head lv-${level}">
-    <span class="lv-ic">${I[level]}</span>
-    <span>${LEVELS[level].label}</span>
-    <span class="g-count">${rows.length}</span>
+    <span>${LEVELS[level].label} <span class="g-count">(${rows.length})</span></span>
     <span class="spacer"></span>
     ${bulk.length > 1 ? `<button class="btn sm" data-act="confirm-all">Confirm all ${bulk.length}</button>` : ''}
   </div>`;
@@ -1238,9 +1298,7 @@ function renderUnmatched() {
       return group.length ? groupHead(l, group) + group.map(cardRow).join('') : '';
     }).join('');
     if (!rows.length && openCards().length) {
-      html += `<div class="empty-group">${state.level !== 'all' && !openCards().some(c => c.level === state.level)
-        ? `Nothing left in ${LEVELS[state.level].label.toLowerCase()}. <button class="link-btn" data-level="all">Show all items</button>`
-        : 'Nothing matches this filter.'}</div>`;
+      html += `<div class="empty-group">Nothing matches. <button class="link-btn" data-act="clear-filters">Clear filters</button></div>`;
     }
   }
   document.getElementById('list').innerHTML = html;
@@ -1670,7 +1728,7 @@ function renderDrawer() {
 function render() {
   renderHeader();
   renderTools();
-  renderLanes();
+  renderToolbar();
   if (state.tab === 'unmatched') renderUnmatched(); else renderMatched();
   renderDrawer();
   const selEl = state.tab === 'unmatched'
@@ -1918,7 +1976,7 @@ function showShortcuts() {
       <span><kbd>M</kbd></span><span>Match to ledger entries manually</span>
       <span><kbd>F</kbd></span><span>Flag for follow-up</span>
       <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Unmatched / Matched tab</span>
-      <span><kbd>/</kbd></span><span>Search matched transactions</span>
+      <span><kbd>/</kbd></span><span>Search the list</span>
       <span><kbd>Z</kbd> / <kbd>⌘Z</kbd></span><span>Undo</span>
       <span><kbd>Esc</kbd></span><span>Close details / cancel</span>
     </div></div>
@@ -1938,13 +1996,6 @@ function openCard(id) {
   state.drawer = true;
   state.mode = 'default';
   state.matchPick = [];
-  render();
-}
-function setLevel(level) {
-  state.level = level === state.level ? 'all' : level;
-  const order = listOrder().map(c => c.id);
-  if (!order.includes(state.selected)) { state.selected = order[0] || null; state.drawer = false; }
-  state.mode = 'default';
   render();
 }
 function move(delta) {
@@ -1998,22 +2049,34 @@ document.addEventListener('click', e => {
       case 'submit': return submitModal();
       case 'confirm-submit': state.submitted = true; closeModal(); render(); return toast('Submitted to Daniel Reyes for review');
       case 'close-modal': return closeModal();
+      case 'clear-filters': return clearFilters();
     }
   }
 
   const tab = e.target.closest('[data-tab]');
   if (tab) return setTab(tab.dataset.tab);
 
-  const f = e.target.closest('button[data-f]');
-  if (f) {
-    state.filter = f.dataset.f;
-    const order = listOrder().map(c => c.id);
-    if (!order.includes(state.selected)) { state.selected = order[0] || null; state.drawer = false; }
-    state.mode = 'default';
-    return render();
+  const popBtn = e.target.closest('[data-pop]');
+  if (popBtn) {
+    state.pop = state.pop === popBtn.dataset.pop ? null : popBtn.dataset.pop;
+    return renderToolbar();
   }
-  const lvl = e.target.closest('[data-level]');
-  if (lvl) return setLevel(lvl.dataset.level);
+  const toggleBox = (attr, key, all) => {
+    const el = e.target.closest(`[${attr}]`);
+    if (!el) return false;
+    e.preventDefault();
+    toggleFilter(key, el.getAttribute(attr), all());
+    settleSelection();
+    renderToolbar();
+    renderUnmatched();
+    return true;
+  };
+  if (toggleBox('data-lv', 'levels', () => LEVEL_ORDER)) return;
+  if (toggleBox('data-src', 'sources', () => SOURCE_OPTS.map(s => s[0]))) return;
+  if (toggleBox('data-iss', 'issues', issueOptions)) return;
+  if (toggleBox('data-ven', 'vendors', vendorOptions)) return;
+
+  if (state.pop && !e.target.closest('.tb-pop')) state.pop = null;
 
   const chk = e.target.closest('[data-check]');
   if (chk) {
@@ -2053,9 +2116,16 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   if (e.target.id === 'autoSearch') { state.autoQuery = e.target.value; renderMatched(); renderDrawer(); }
+  if (e.target.id === 'rowSearch') { state.query = e.target.value; settleSelection(); renderUnmatched(); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'ruleSel') { state.autoRule = e.target.value; renderMatched(); }
+  if (e.target.id === 'dateFrom' || e.target.id === 'dateTo') {
+    state[e.target.id] = e.target.value;
+    settleSelection();
+    renderToolbar();
+    renderUnmatched();
+  }
 });
 document.getElementById('drawer').addEventListener('toggle', e => {
   const d = e.target;
@@ -2067,6 +2137,7 @@ document.addEventListener('keydown', e => {
   const typing = !!(e.target.matches && e.target.matches('input, textarea, select'));
   if (e.key === 'Escape') {
     if (modalOpen()) return closeModal();
+    if (state.pop) { state.pop = null; return renderToolbar(); }
     if (typing) return e.target.blur();
     if (state.mode !== 'default') { state.mode = 'default'; state.matchPick = []; return renderDrawer(); }
     if (state.drawer) { state.drawer = false; return render(); }
@@ -2081,8 +2152,6 @@ document.addEventListener('keydown', e => {
   }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-  const lane = e.target.closest && e.target.closest('.lane');
-  if (lane && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return setLevel(lane.dataset.level); }
 
   switch (e.key) {
     case 'j': case 'ArrowDown': e.preventDefault(); return move(1);
@@ -2106,7 +2175,7 @@ document.addEventListener('keydown', e => {
     case 'z': return undo();
     case '1': return setTab('unmatched');
     case '2': return setTab('auto');
-    case '/': if (state.tab === 'auto') { e.preventDefault(); document.getElementById('autoSearch')?.focus(); } return;
+    case '/': e.preventDefault(); return (state.tab === 'auto' ? document.getElementById('autoSearch') : document.getElementById('rowSearch'))?.focus();
     case '?': return showShortcuts();
   }
 });
