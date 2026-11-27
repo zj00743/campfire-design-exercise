@@ -335,21 +335,19 @@
     display: flex; flex-direction: column; z-index: 30;
   }
   .drawer.open { transform: none; }
-  .dr-head { flex: none; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--border); }
-  .dr-top { display: flex; align-items: center; gap: 8px; }
-  .dr-kicker { font-size: 11.5px; color: var(--text-3); font-weight: 500; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .dr-top .spacer { flex: 1; }
-  .dr-pos { font-size: 11.5px; color: var(--text-3); margin-right: 2px; }
-  .dr-title { font-size: 15px; font-weight: 600; margin: 8px 0 0; line-height: 1.35; display: flex; gap: 6px; align-items: flex-start; }
-  .dr-title .spark { margin-top: 3px; }
+  .dr-head { flex: none; padding: 14px 14px 14px 18px; border-bottom: 1px solid var(--border); }
+  .dr-top { display: flex; align-items: flex-start; gap: 8px; }
+  .dr-top .spacer { flex: none; }
+  .dr-title { font-size: 16px; font-weight: 600; margin: 0; line-height: 1.35; display: flex; gap: 8px; align-items: flex-start; flex: 1; min-width: 0; }
+  .dr-title .spark { margin-top: 4px; flex: none; }
   .dr-body { flex: 1; min-height: 0; overflow-y: auto; }
   .d-section { padding: 14px 18px; border-bottom: 1px solid var(--border); }
   .d-label { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
 
   details.d-section { padding: 0; }
   details.d-section > summary {
-    list-style: none; cursor: pointer; padding: 12px 18px; display: flex; align-items: center; gap: 8px;
-    font-size: 12px; font-weight: 600; color: var(--text-2);
+    list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: var(--text);
   }
   details.d-section > summary::-webkit-details-marker { display: none; }
   details.d-section > summary:hover { color: var(--text-2); background: var(--surface-2); }
@@ -359,15 +357,15 @@
   details[open].d-section > summary .chev { transform: rotate(90deg); }
   details.d-section > .inner { padding: 0 18px 14px; }
 
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .col-head { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--text-2); }
-  .txn { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: var(--surface); display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+  .compare { display: flex; flex-direction: column; gap: 16px; }
+  .col-head { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--text); }
+  .txn { border: 0; border-radius: 8px; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
   .txn .t-amt { font-size: 14px; font-weight: 500; }
   .txn .t-desc { font-size: 12px; line-height: 1.35; word-break: break-word; }
   .txn .t-meta { font-size: 11.5px; color: var(--text-3); display: flex; gap: 6px; flex-wrap: wrap; }
   .txn mark { background: #fff0c2; color: inherit; padding: 0 2px; border-radius: 3px; }
-  .txn.missing { border-style: dashed; background: var(--surface-2); color: var(--text-3); font-size: 12px; min-height: 76px; justify-content: center; }
-  .txn.ghost { border-style: dashed; border-color: #f0b58f; background: #fffaf6; }
+  .txn.missing { background: var(--bg); color: var(--text-3); font-size: 12.5px; min-height: 0; padding: 12px; justify-content: center; }
+  .txn.ghost { background: #f8efe6; }
   .txn.ghost .ghost-tag, .txn .ghost-tag { font-size: 11px; font-weight: 600; color: var(--brand-ink); }
   .txn.context { background: var(--surface-2); font-size: 12px; color: var(--text-2); line-height: 1.45; }
   .sum-line { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); padding: 2px 2px 0; }
@@ -378,10 +376,43 @@
   .check.ok .ic { background: var(--green-soft); color: var(--green); }
   .check.warn .ic { background: var(--amber-soft); color: var(--amber); }
 
-  .reasons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
-  .reasons li { display: flex; gap: 8px; line-height: 1.5; color: var(--text-2); font-size: 12.5px; }
-  .reasons li::before { content: ""; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); margin-top: 8px; }
-  .source-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--blue); background: var(--blue-soft); padding: 1px 6px; border-radius: 4px; text-decoration: none; }
+  .reasons { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .reasons li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; color: var(--text); font-size: 13px; }
+  .ev-ic { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; }
+  .ev-ic.fact { background: var(--green-soft); color: var(--green); }
+  .ev-ic.infer { background: var(--amber-soft); color: var(--amber); }
+  .ev-ic .spark { color: inherit; }
+  .ev-ic.verify { background: var(--blue-soft); color: var(--blue); }
+  .ev-ic svg { display: block; }
+  .source-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--blue); background: var(--blue-soft); padding: 1px 6px; border-radius: 4px; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
+  .source-chip:hover { background: #dbe6fb; }
+  .ev { display: flex; flex-direction: column; gap: 10px; }
+  .ev-block.fact, .ev-block.infer, .ev-block.verify { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .ev-related { display: flex; flex-direction: column; gap: 8px; }
+  .sug-proposed { margin-bottom: 12px; }
+  .sug-proposed .txn { margin-bottom: 0; }
+  .sug-act { margin-top: 14px; }
+  .sug-act .btn.primary { width: 100%; white-space: normal; text-align: left; line-height: 1.35; justify-content: flex-start; }
+  .ev-h { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+  .doc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .line-toggle { margin-top: 6px; align-self: flex-start; background: none; border: 0; padding: 0; color: var(--ledger); font-size: 11.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  .line-toggle:hover { color: var(--text); }
+  .txn .effect { margin-top: 8px; background: var(--surface); }
+  .sug-do { font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-bottom: 12px; color: var(--text); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .impact { display: flex; flex-direction: column; gap: 10px; }
+  .impact-row { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .impact-k { color: var(--text-3); font-size: 11.5px; font-weight: 600; }
+  .paper { border: 1px solid var(--border); border-radius: 8px; padding: 16px 16px 12px; background: #fff; margin-bottom: 8px; }
+  .paper-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .paper-kind { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+  .paper-from { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .paper-no { font-size: 12.5px; color: var(--text-2); text-align: right; }
+  .paper-meta { font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
+  .paper table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .paper td { padding: 7px 0; border-top: 1px solid var(--border); }
+  .paper td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .paper-total { display: flex; justify-content: space-between; font-weight: 600; padding-top: 8px; font-size: 13px; }
+  .paper-note { margin-top: 10px; font-size: 12px; color: var(--text-2); line-height: 1.45; }
 
   .effect { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .effect-head { padding: 8px 10px; background: var(--surface-2); font-size: 12px; color: var(--text-2); border-bottom: 1px solid var(--border); }
@@ -480,7 +511,6 @@
       <span class="cur">Chase Operating ••4821</span>
     </nav>
     <div class="spacer"></div>
-    <button class="ghost-btn" id="helpBtn" title="Keyboard shortcuts"><kbd>?</kbd> Shortcuts</button>
     <div class="avatar" title="Maya Okafor · Staff Accountant">MO</div>
   </div>
 
@@ -827,6 +857,86 @@ const SOLVE_LABEL = {
 const SOLVE_ALT = {
   c7: { dup: 'Hold ($1,920.00) in 1999 Suspense' },
 };
+/* Existing ledger entries, so the side panel can show how each one was booked. */
+const LEDGER_LINES = {
+  l1:  [['1010', 4821055, 0], ['2100', 0, 4821055, 'Stripe clearing']],
+  l2:  [['6430', 1287430, 0], ['1010', 0, 1287430]],
+  l3a: [['6100', 14211840, 0], ['1010', 0, 14211840]],
+  l3b: [['6100', 4428378, 0], ['1010', 0, 4428378]],
+  l8:  [['1010', 2345000, 0], ['1200', 0, 2345000, 'INV-1031']],
+  l9:  [['6410', 215000, 0, 'Facilities'], ['1010', 0, 215000]],
+  l10: [['1010', 1800000, 0], ['1200', 0, 1800000, 'INV-1036']],
+  l11a:[['6420', 540000, 0], ['1010', 0, 540000]],
+  l11b:[['6420', 540000, 0], ['1010', 0, 540000]],
+  l12: [['1050', 25000000, 0, 'Cash – Chase Savings ••7730'], ['1015', 0, 25000000]],
+  l13: [['1010', 980000, 0], ['1200', 0, 980000, 'INV-1022']],
+  l4:  [['6410', 320000, 0, 'Facilities'], ['1010', 0, 320000]],
+  l5:  [['1010', 1500000, 0], ['1200', 0, 1500000, 'INV-1035']],
+  l15: [['6415', 186000, 0, 'Professional services'], ['1010', 0, 186000]],
+  l16: [['1010', 420000, 0], ['1200', 0, 420000, 'INV-1037']],
+};
+const DOCS = {
+  stripe: { kind: 'Payout receipt', party: 'Stripe', no: 'po_1Q8X2K4Q', date: 'Oct 2, 2026', rows: [['Sep 30 charges, net of fees', 4821055]], total: 4821055, note: 'Bank reference ST-8X2K4Q. Stripe paid it out Oct 2 and Chase settled it Oct 3.' },
+  aws: { kind: 'Invoice', party: 'Amazon Web Services', no: '4417-0926', date: 'Oct 14, 2026', rows: [['EC2, S3, and data transfer', 1284730]], total: 1284730, note: 'The PDF total is $12,847.30. BILL-1187 was entered as $12,874.30.' },
+  gusto: { kind: 'Payroll report', party: 'Gusto', no: 'Pay date 102126', date: 'Oct 21, 2026', rows: [['Engineering & Product, net pay', 14211840], ['G&A and Sales, net pay', 4428378]], total: 18640218, note: 'Gusto withdrew one ACH for both departments.' },
+  chasefee: { kind: 'Statement line', party: 'Chase', no: 'October statement', date: 'Oct 31, 2026', rows: [['Monthly service fee', -4500]], total: -4500, note: 'Charged on the last business day. No ledger entry exists for it.' },
+  interest: { kind: 'Statement line', party: 'Chase', no: 'October statement', date: 'Oct 31, 2026', rows: [['Interest payment', 31247]], total: 31247, note: 'Credited with the statement. September interest was $298.12.' },
+  inv1043: { kind: 'Invoice', party: 'Acme Corp', no: 'INV-1043', date: 'Due Oct 25, 2026', rows: [['October platform subscription', 750000]], total: 750000, note: 'The only open Acme invoice. The bank reference 99812 is not printed on it.' },
+  notion: { kind: 'Invoice', party: 'Notion Labs', no: 'Sep 2026', date: 'Sep 24, 2026', rows: [['Business plan, 20 seats', 192000]], total: 192000, note: 'Jul, Aug, and Sep were each $1,920.00 and were paid on the Amex card.' },
+  inv1031: { kind: 'Invoice', party: 'Brightwave Media GmbH', no: 'INV-1031', date: 'Oct 9, 2026', rows: [['Campaign production, billed in USD', 2345000]], total: 2345000, note: 'Brightwave paid by international wire. The bank received $23,412.60.' },
+  chk10471: { kind: 'Check image', party: 'Pacific Janitorial', no: '10471', date: 'Written Oct 6, 2026', rows: [['October office cleaning', 215000]], total: -215000, note: 'Payee and amount match the bank’s paid check on Oct 20.' },
+  inv1036: { kind: 'Invoice', party: 'Hooli Inc.', no: 'INV-1036', date: 'Oct 15, 2026', rows: [['Q4 platform license', 1800000]], total: 1800000, note: 'Bill-to is Hooli Inc. The last four payments arrived from HLI Holdings LLC.' },
+  figma: { kind: 'Invoice', party: 'Figma', no: 'Annual plan', date: 'Oct 9, 2026', rows: [['Organization annual subscription', 540000]], total: 540000, note: 'One invoice. JE-2291 came from bill pay, and JE-2304 was typed in afterward.' },
+  xfer: { kind: 'Transfer confirmation', party: 'Chase', no: '88213', date: 'Oct 15, 2026', rows: [['Online transfer to savings ••7730', -25000000]], total: -25000000, note: 'The confirmation number matches the memo on JE-2268. The money left Chase Operating.' },
+  ret: { kind: 'Return notice', party: 'Chase', no: 'R01', date: 'Oct 27, 2026', rows: [['Returned ACH, original trace of PMT-0848', -980000]], total: -980000, note: 'R01 is insufficient funds. The original receipt was $9,800.00 on Oct 8.' },
+  inv1040: { kind: 'Invoice', party: 'Umbrella Corp', no: 'INV-1040', date: 'Oct 12, 2026', rows: [['Implementation, first half', 1250000], ['Implementation, second half', 1250000]], total: 2500000, note: 'The contract allows two equal payments. The bank memo says “pmt 1 of 2”.' },
+  svb: { kind: 'Statement line', party: 'SVB Operating ••2209', no: 'October statement', date: 'Oct 23, 2026', rows: [['Carta Inc', -186000]], total: -186000, note: 'This payment is on SVB. Chase has no Carta debit.' },
+  carta: { kind: 'Invoice', party: 'Carta', no: '409A valuation', date: 'Oct 20, 2026', rows: [['409A valuation', 186000]], total: 186000, note: 'BILL-1203 records the payment against Chase, not SVB.' },
+  payout: { kind: 'Payout detail', party: 'Stripe', no: 'Oct 27 payout', date: 'Oct 27, 2026', rows: [['Soylent Co, card payment Oct 26', 420000], ['Other customers', 1840000]], total: 2260000, note: 'Soylent’s $4,200.00 is inside this payout, which is already matched. INV-1037 is paid.' },
+};
+const EVIDENCE = {
+  c1: { docs: ['stripe'], facts: ['Both sides are <span class="num">$48,210.55</span>.', 'Stripe payout <span class="num">po_1Q8X2K4Q</span> is the same payment as bank reference <span class="num">ST-8X2K4Q</span>.'], inference: ['Stripe pays out on the batch date and Chase settles it the next business day, so Oct 2 in the ledger and Oct 3 on the bank are the same payout.'] },
+  c2: { docs: ['aws'], facts: ['The bank debit and the bill are the same vendor on Oct 14.', 'Invoice 4417-0926 totals <span class="num">$12,847.30</span>, which is the bank amount. BILL-1187 says <span class="num">$12,874.30</span>.'], inference: ['The middle digits are transposed. <b>12,847</b> was entered as <b>12,874</b>.'] },
+  c3: { docs: ['gusto'], facts: ['<span class="num">$142,118.40</span> + <span class="num">$44,283.78</span> = <span class="num">$186,402.18</span>, the bank debit.', 'JE-2276, JE-2277, and the bank debit are all dated Oct 21. The bank memo <span class="num">102126</span> is that pay date.'], inference: ['Gusto collects net pay in one ACH, and payroll is booked by department. September and August were matched this way.'] },
+  c4: { docs: ['chasefee'], facts: ['Chase charged <span class="num">($45.00)</span> on Oct 31.', 'The ledger has no entry for that fee.'], inference: ['The prior 11 months were posted to 6810 Bank fees & charges.'] },
+  c5: { docs: ['interest'], facts: ['Chase credited <span class="num">$312.47</span> on Oct 31.', 'Nothing in the ledger records October interest.'], inference: ['Interest is only known when the statement arrives. Prior months were posted to 7010 Interest income.'] },
+  c6: { docs: ['inv1043'], facts: ['The deposit is <span class="num">$7,500.00</span> from Acme Corp.', 'INV-1043 is Acme’s only open invoice, for <span class="num">$7,500.00</span>, due Oct 25.'], inference: ['Acme usually pays without printing the invoice number on the wire, so reference <span class="num">99812</span> can still be INV-1043.'], verify: ['The bank reference is not on the invoice. Confirm it only if Acme has another payment in flight.'] },
+  c7: { docs: ['notion'], facts: ['The bank debit is <span class="num">($1,920.00)</span> to Notion Labs on Oct 24, and no bill was created.', 'July, August, and September were each <span class="num">$1,920.00</span>, coded to 6420, and paid on the Amex card.'], inference: ['Notion may have moved billing from the Amex card to the bank account.'], verify: ['The October Amex statement is not in Campfire, so a second Notion charge on the card is still possible.'] },
+  c8: { docs: ['inv1031'], facts: ['INV-1031 is <span class="num">$23,450.00</span>, billed in USD.', 'The bank received <span class="num">$23,412.60</span> from Brightwave Media.'], inference: ['The <span class="num">$37.40</span> gap is the intermediary bank’s fee. The last two Brightwave wires were short by <span class="num">$35.00</span> and <span class="num">$38.10</span>.'] },
+  c9: { docs: ['chk10471'], facts: ['Check number 10471 and the amount <span class="num">($2,150.00)</span> match on both sides.'], inference: ['Pacific Janitorial usually deposits checks one to three weeks after receiving them, which is why this cleared 14 days later.'] },
+  c10: { docs: ['inv1036'], facts: ['The amount and the date match PMT-0861: <span class="num">$18,000.00</span> on Oct 22.', 'No other open receipt is <span class="num">$18,000.00</span>.', 'The last four Hooli payments arrived from HLI Holdings LLC.'], inference: ['HLI Holdings is paying Hooli’s invoice, rather than a different customer paying the same amount.'] },
+  c11: { docs: ['figma'], facts: ['JE-2291 and JE-2304 have the same vendor, amount, and date.', 'The bank shows one Figma debit of <span class="num">($5,400.00)</span>.', 'JE-2291 came from the bill-pay sync. JE-2304 was entered by J. Chen 40 minutes later.'], inference: ['JE-2304 repeats the bill-pay entry.'], verify: ['Confirm Figma issued one invoice for the annual plan, and ask J. Chen why the second entry was typed in.'] },
+  c12: { docs: ['xfer'], facts: ['Chase shows <span class="num">($250,000.00)</span> leaving on Oct 15, confirmation <span class="num">88213</span>.', 'JE-2268 has the same amount, date, and confirmation number, and its cash side is posted to 1015 SVB Operating.', 'SVB’s October statement has no matching outflow.'], inference: ['The transfer is real and the cash account on the journal entry is wrong.'], verify: ['Confirm savings ••7730 is an approved company account, and find the treasury approval for Oct 15.'] },
+  c13: { docs: ['ret'], facts: ['The bank return is code R01, insufficient funds, for <span class="num">($9,800.00)</span>.', 'The amount and the original trace match PMT-0848, Initech’s receipt on Oct 8.'], verify: ['INV-1022 is still marked paid. Collections needs it reopened.'] },
+  c14: { docs: ['inv1040'], facts: ['INV-1040 is Umbrella’s only open invoice, for <span class="num">$25,000.00</span>.', 'The deposit is exactly half, and the bank memo says “INV1040 pmt 1 of 2”.', 'The contract allows two equal payments.'], inference: ['This deposit is the first half, and <span class="num">$12,500.00</span> stays open.'] },
+  c15: { facts: ['CHK-10482 for <span class="num">($3,200.00)</span> was recorded on Oct 29.', 'October’s bank statement has no debit for that amount and no check 10482.'], inference: ['Brightline usually deposits checks within four to six days, so this one should clear in November.'] },
+  c16: { facts: ['PMT-0871 records <span class="num">$15,000.00</span> from Globex on Oct 31, a Saturday.', 'The live bank feed shows the same deposit from Globex on Nov 2.'], inference: ['The bank held the Saturday receipt and processed it on the next business day.'] },
+  c17: { docs: ['svb', 'carta'], facts: ['SVB Operating paid Carta <span class="num">($1,860.00)</span> on Oct 23.', 'BILL-1203 is that bill, and the payment was recorded against 1010 Chase Operating.', 'Chase has no Carta debit in October.'], inference: ['The bill is right and the cash account is wrong.'] },
+  c18: { docs: ['payout'], facts: ['Soylent paid INV-1037 by card on Oct 26 for <span class="num">$4,200.00</span>.', 'That amount is inside the Oct 27 Stripe payout, which is already matched.', 'PMT-0866 records the same <span class="num">$4,200.00</span> as if it had arrived by ACH.'], inference: ['PMT-0866 is a second recording of the card payment.'], verify: ['Confirm Soylent has no other open invoice that an ACH of <span class="num">$4,200.00</span> could belong to.'] },
+};
+const SUGGEST = {
+  c1: { do: 'Match the bank deposit to JE-2241.', impact: [['Ledger', 'No entry will be posted. JE-2241 will stay $48,210.55.'], ['Campfire', 'The two sides will be linked and will move to Matched. The reconciliation difference will stay the same.']] },
+  c2: { do: 'Change BILL-1187 from ($12,874.30) to the bank amount, ($12,847.30), and then match them.', impact: [['Ledger', 'Cloud hosting will be reduced by $27.00 and cash on Chase will go up by $27.00, so the bill will equal the debit.'], ['Campfire', 'The $27.00 gap will drop out of the reconciliation difference.']] },
+  c3: { do: 'Match the one bank debit to JE-2276 and JE-2277 together.', impact: [['Ledger', 'No entry will be posted. Both payroll entries will stay as they are.'], ['Campfire', 'The bank debit will be linked to the pair, and all three will move to Matched.']] },
+  c4: { do: 'Record the ($45.00) bank fee to 6810 Bank fees & charges.', impact: [['Ledger', 'A new entry will debit the fee and credit Chase cash.'], ['Campfire', 'The bank line will move to Matched. Chase cash in the ledger will fall by $45.00.']] },
+  c5: { do: 'Record the $312.47 of interest to 7010 Interest income.', impact: [['Ledger', 'A new entry will debit Chase cash and credit interest income.'], ['Campfire', 'The bank line will move to Matched. Chase cash in the ledger will rise by $312.47.']] },
+  c6: { do: 'Apply the $7,500.00 deposit to INV-1043.', impact: [['Ledger', 'Cash will be debited and accounts receivable will be credited. INV-1043 will be marked paid.'], ['Campfire', 'The deposit will move to Matched. Acme will have no remaining balance on that invoice.']] },
+  c7: {
+    expense: { do: 'Record ($1,920.00) to 6420 Software & subscriptions.', impact: [['Ledger', 'A new entry will debit software and credit Chase cash. No bill will be created.'], ['Campfire', 'The bank debit will move to Matched and will be treated as the monthly subscription.']] },
+    dup: { do: 'Hold ($1,920.00) in 1999 Suspense and ask Notion for a refund.', impact: [['Ledger', 'A new entry will debit suspense and credit Chase cash, instead of software expense.'], ['Campfire', 'The bank debit will move to Matched. The amount will stay in suspense until the refund arrives.']] },
+  },
+  c8: { do: 'Keep PMT-0855 at $23,450.00, book the ($37.40) shortfall as a wire fee, and match the bank amount of $23,412.60.', impact: [['Ledger', 'Wire fees will be debited for $37.40 and Chase cash will be credited, so recorded cash will equal the bank.'], ['Campfire', 'The wire and PMT-0855 will move to Matched. The invoice will stay paid in full.']] },
+  c9: { do: 'Match the paid check to CHK-10471.', impact: [['Ledger', 'No entry will be posted. The check will stay ($2,150.00).'], ['Campfire', 'The bank line and the check will move to Matched.']] },
+  c10: { do: 'Match the HLI Holdings deposit to PMT-0861.', impact: [['Ledger', 'No entry will be posted. The receipt will stay under Hooli Inc.'], ['Campfire', 'The bank line and PMT-0861 will move to Matched.']] },
+  c11: { do: 'Match the bank debit to JE-2291 and void JE-2304.', impact: [['Ledger', 'JE-2291 will stay. A reversing entry will remove JE-2304, putting $5,400.00 back to cash and taking it out of software.'], ['Campfire', 'The bank debit and JE-2291 will move to Matched. The duplicate will no longer double the expense.']] },
+  c12: { do: 'Move the cash side of JE-2268 from 1015 SVB Operating to 1010 Chase Operating.', impact: [['Ledger', 'SVB cash will be debited $250,000.00 and Chase cash will be credited $250,000.00. The savings account will stay unchanged.'], ['Campfire', 'The Chase transfer will move to Matched. SVB’s balance will go back up by the amount it never paid.']] },
+  c13: { do: 'Reverse PMT-0848 and reopen INV-1022.', impact: [['Ledger', 'Accounts receivable will be debited and Chase cash will be credited for $9,800.00. The original receipt will be reversed.'], ['Campfire', 'The return will move to Matched. INV-1022 will be open again and the AR owner will be notified.']] },
+  c14: { do: 'Apply $12,500.00 to INV-1040 and leave the other half open.', impact: [['Ledger', 'Cash will be debited and accounts receivable will be credited for the amount received.'], ['Campfire', 'The deposit will move to Matched. INV-1040 will stay open with $12,500.00 still due.']] },
+  c15: { do: 'Mark CHK-10482 as an outstanding check.', impact: [['Ledger', 'No entry will be posted. The check will stay ($3,200.00).'], ['Campfire', 'It will be listed on the reconciliation and subtracted from the bank balance. It will carry into November and will match when it clears.']] },
+  c16: { do: 'Mark PMT-0871 as a deposit in transit.', impact: [['Ledger', 'No entry will be posted. The receipt will stay $15,000.00.'], ['Campfire', 'It will be added to the bank balance on the reconciliation. The Nov 2 deposit will match it.']] },
+  c17: { do: 'Move the payment on BILL-1203 from 1010 Chase Operating to 1015 SVB Operating.', impact: [['Ledger', 'Chase cash will be debited $1,860.00 and SVB cash will be credited $1,860.00. The expense will stay.'], ['Campfire', 'Chase will no longer show a payment it did not make. The item will leave Unmatched.']] },
+  c18: { do: 'Void PMT-0866. Leave INV-1037 paid through the Stripe payout.', impact: [['Ledger', 'Accounts receivable will be debited and Chase cash will be credited for $4,200.00, reversing the extra receipt.'], ['Campfire', 'The duplicate receipt will leave Unmatched. The invoice will stay paid, because the cash already arrived inside the matched Stripe payout.']] },
+};
 const ISSUE = {
   c1: 'date', c2: 'amount', c3: 'split', c4: 'missing', c5: 'missing', c6: 'missing',
   c7: 'duplicate', c8: 'amount', c9: 'date', c10: 'payer', c11: 'duplicate', c12: 'account',
@@ -946,6 +1056,7 @@ let state = {
   query: '',
   pop: null,                 // 'levels' | 'filter'
   solve: null,               // card id whose Solve menu is open
+  lines: {},                 // ledger item ids whose debit/credit table is open
   matchedBy: 'all',
   autoQuery: '',
   autoRule: 'all',
@@ -959,7 +1070,7 @@ let state = {
   clock: 0,
 };
 const history = [];
-const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'levels', 'sources', 'issues', 'vendors', 'dateFrom', 'dateTo', 'query', 'pop'];
+const UI_KEYS = ['tab', 'drawer', 'autoQuery', 'autoRule', 'matchedBy', 'showBreakdown', 'sections', 'levels', 'sources', 'issues', 'vendors', 'dateFrom', 'dateTo', 'query', 'pop', 'lines'];
 const snapshot = () => history.push(JSON.stringify(state));
 function undo() {
   if (!history.length) return;
@@ -1452,22 +1563,39 @@ function highlightDiff(a, b) {
   }
   return [x, y];
 }
+function jeTable(lines, head) {
+  if (!lines || !lines.length) return '';
+  const name = (code, extra) => {
+    const known = acctName(code);
+    return known === code && extra ? extra : known;
+  };
+  return `<div class="effect">
+    ${head ? `<div class="effect-head">${esc(head)}</div>` : ''}
+    <table>
+      <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
+      ${lines.map(([acc, dr, cr, extra]) => `<tr><td><span class="acct">${esc(acc)}</span>${esc(name(acc, extra))}${extra && name(acc, extra) !== extra ? ` · ${esc(extra)}` : ''}</td><td class="r num">${dr ? fmtPlain(dr) : ''}</td><td class="r num">${cr ? fmtPlain(cr) : ''}</td></tr>`).join('')}
+    </table>
+  </div>`;
+}
 function txnHTML(it, opts = {}) {
   const amt = opts.amtHTML || fmt(it.amount);
   const dateHTML = opts.markDate ? `<mark>${fmtDate(it.date)}</mark>` : fmtDate(it.date);
   const descHTML = opts.markDesc ? `<mark>${esc(it.desc)}</mark>` : esc(it.desc);
+  const lines = opts.id && LEDGER_LINES[opts.id];
+  const open = !!(lines && state.lines[opts.id]);
   return `<div class="txn ${opts.cls || ''}">
     ${opts.tag ? `<span class="ghost-tag" style="color:${opts.tagColor || 'var(--text-3)'}">${opts.tag}</span>` : ''}
     <div class="t-amt num">${amt}</div>
     <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${descHTML}</div>
     <div class="t-meta"><span>${dateHTML}</span><span>·</span><span>${esc(it.ref)}</span></div>
     ${it.note ? `<div class="t-meta" style="color:var(--amber)">${esc(it.note)}</div>` : ''}
+    ${lines ? `<button class="line-toggle" data-act="lines" data-id="${opts.id}">${open ? 'Hide' : 'View'} ledger entries</button>${open ? jeTable(lines) : ''}` : ''}
   </div>`;
 }
 function compareCols(left, right) {
   return `<div class="compare">
-    <div><div class="col-head">${I.bank} Bank · Chase statement</div>${left}</div>
-    <div><div class="col-head">${I.ledger} Ledger · GL 1010</div>${right}</div>
+    <div><div class="col-head">Bank transaction</div>${left}</div>
+    <div><div class="col-head">Ledger</div>${right}</div>
   </div>`;
 }
 function jeAccount(c, s) { return c.edits.account ?? (s && s.account); }
@@ -1488,15 +1616,14 @@ function ghostHTML(c, s) {
 function compareHTML(c, s) {
   const b = ITEMS[c.bank];
   const cand = c.cand || [];
-  let left = '', right = '', checks = '';
+  let left = '', right = '';
   if (!b) {
     const note = s && s.bankNote;
     left = `<div class="txn missing">${note ? esc(note) : 'Not on the October statement'}</div>`;
-    right = cand.map(i => txnHTML(ITEMS[i])).join('');
+    right = cand.map(i => txnHTML(ITEMS[i], { id: i })).join('');
   } else if (s && s.type === 'match_void') {
     left = txnHTML(b);
-    right = txnHTML(ITEMS[s.keep], { tag: 'Keep', tagColor: 'var(--green)' }) + txnHTML(ITEMS[s.void], { tag: 'Duplicate · void', tagColor: 'var(--red)', cls: 'context' });
-    checks = `<div class="checks"><div class="check ok"><span class="ic">${I.check}</span><span>Amount matches JE-2291</span></div><div class="check warn"><span class="ic">${I.warn}</span><span>Recorded twice in the ledger</span></div></div>`;
+    right = txnHTML(ITEMS[s.keep], { id: s.keep, tag: 'Keep', tagColor: 'var(--green)' }) + txnHTML(ITEMS[s.void], { id: s.void, tag: 'Duplicate · void', tagColor: 'var(--red)', cls: 'context' });
   } else if (cand.length) {
     const ls = sum(cand);
     let bAmt = null, lAmt = null;
@@ -1504,22 +1631,13 @@ function compareHTML(c, s) {
     const datesDiffer = cand.some(i => ITEMS[i].date !== b.date);
     const nameDiffer = tagKinds(c).includes('other') && c.tags.some(t => /name/i.test(t[1]));
     left = txnHTML(b, { amtHTML: bAmt, markDate: datesDiffer, markDesc: nameDiffer });
-    right = cand.map(i => txnHTML(ITEMS[i], { amtHTML: lAmt, markDate: datesDiffer, markDesc: nameDiffer })).join('');
+    right = cand.map(i => txnHTML(ITEMS[i], { id: i, amtHTML: lAmt, markDate: datesDiffer, markDesc: nameDiffer })).join('');
     if (cand.length > 1) right += `<div class="sum-line"><span>Total</span><span class="num">${fmt(ls)}</span></div>`;
-    const amtOk = b.amount === ls;
-    const dd = Math.abs(dayDiff(b.date, ITEMS[cand[0]].date));
-    checks = `<div class="checks">
-      <div class="check ${amtOk ? 'ok' : 'warn'}"><span class="ic">${amtOk ? I.check : I.warn}</span><span>${amtOk ? 'Amounts match' : `Off by <b class="num">${fmtPlain(Math.abs(b.amount - ls))}</b>`}</span></div>
-      <div class="check ${dd <= 3 ? 'ok' : 'warn'}"><span class="ic">${dd <= 3 ? I.check : I.warn}</span><span>${dd === 0 ? 'Same date' : `${dd} day${dd > 1 ? 's' : ''} apart`}</span></div>
-      ${nameDiffer ? `<div class="check warn"><span class="ic">${I.warn}</span><span>Different payer name</span></div>` : ''}
-    </div>`;
   } else {
     left = txnHTML(b);
-    right = (c.ctx || []).map(i => txnHTML(ITEMS[i], { cls: 'context', tag: 'Related entry' })).join('');
-    const g = ghostHTML(c, s);
-    right += g || (c.ctx ? '' : `<div class="txn missing">No ledger entry for this transaction</div>`);
+    right = `<div class="txn missing">No ledger entry for this transaction</div>`;
   }
-  return compareCols(left, right) + checks;
+  return compareCols(left, right);
 }
 
 function linesFor(c, s) {
@@ -1554,14 +1672,80 @@ function effectHTML(c, s) {
   }
   const lines = linesFor(c, s);
   if (!lines.length) return `<div class="effect"><div class="effect-note">Choose an account to preview the entry.</div></div>`;
-  return `<div class="effect">
-    <div class="effect-head">${esc(s.head || `Journal entry dated ${fmtDate(pi(c).date)}, 2026`)}</div>
-    <table>
-      <tr><td style="color:var(--text-3);font-size:11px">Account</td><td class="r" style="color:var(--text-3);font-size:11px">Debit</td><td class="r" style="color:var(--text-3);font-size:11px">Credit</td></tr>
-      ${lines.map(([acc, dr, cr, extra]) => `<tr><td><span class="acct">${acc}</span>${esc(acctName(acc))}${extra ? ` · ${esc(extra)}` : ''}</td><td class="r num">${dr ? fmtPlain(dr) : ''}</td><td class="r num">${cr ? fmtPlain(cr) : ''}</td></tr>`).join('')}
-    </table>
-    ${s.note ? `<div class="effect-note" style="border-top:1px solid var(--border)">${esc(s.note)}</div>` : ''}
-  </div>`;
+  return jeTable(lines, s.head || `Journal entry dated ${fmtDate(pi(c).date)}, 2026`) + (s.note ? `<div class="effect-note">${esc(s.note)}</div>` : '');
+}
+function relatedHTML(c) {
+  if ((c.cand || []).length || !(c.ctx || []).length) return '';
+  return `<div class="ev-related">${c.ctx.map(i => txnHTML(ITEMS[i], { id: i, tag: 'Related entry' })).join('')}</div>`;
+}
+function whyHTML(c) {
+  const e = EVIDENCE[c.id];
+  const icon = { fact: I.check, infer: I.spark, verify: I.warn };
+  const related = relatedHTML(c);
+  if (!e) return (related || '') + (c.sug ? `<ul class="reasons">${c.sug.reasons.map(r => `<li><span class="ev-ic fact">${I.check}</span><span>${r}</span></li>`).join('')}</ul>` : '');
+  const block = (label, cls, items) => items && items.length ? `<div class="ev-block ${cls}">
+      <div class="ev-h">${label}</div>
+      <ul class="reasons">${items.map(t => `<li><span class="ev-ic ${cls}">${icon[cls]}</span><span>${t}</span></li>`).join('')}</ul>
+      ${cls === 'fact' && e.docs ? `<div class="doc-row">${e.docs.map(id => `<button class="source-chip" data-act="doc" data-id="${id}">${esc(DOCS[id].kind)} · ${esc(DOCS[id].no)}</button>`).join('')}</div>` : ''}
+    </div>` : '';
+  return `<div class="ev">${related}${block('Verified facts', 'fact', e.facts)}${block('Campfire’s inference', 'infer', e.inference)}${block('What needs verification', 'verify', e.verify)}</div>`;
+}
+function whyGist(c) {
+  const e = EVIDENCE[c.id];
+  if (!e) return '';
+  const bits = [];
+  if (e.facts) bits.push(`${e.facts.length} verified`);
+  if (e.inference) bits.push(`${e.inference.length} inferred`);
+  if (e.verify) bits.push(`${e.verify.length} to verify`);
+  return bits.join(' · ');
+}
+function suggestFor(c) {
+  if (c.inv && c.edits.choice === 'flag') return { do: 'Flag it and leave it unmatched.', impact: [['Ledger', 'Nothing will be posted.'], ['Campfire', 'It will stay in Unmatched, and you will not be able to submit until the flag is resolved.']] };
+  const block = SUGGEST[c.id];
+  if (!block) return null;
+  if (block.do) return block;
+  const id = (c.edits.choice) || (c.inv && c.inv.options[0].id);
+  return block[id] || null;
+}
+function suggestHTML(c, s) {
+  const model = suggestFor(c);
+  if (!model) return '';
+  const posting = s && !['match', 'timing'].includes(s.type) && !(c.inv && c.edits.choice === 'flag');
+  const lines = posting ? linesFor(c, s) : [];
+  const jeFields = s && s.type === 'je' && posting ? `<div class="field" style="margin-bottom:10px"><label for="accSel">Post to account</label>
+        <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === jeAccount(c, s) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+      <div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo ?? '')}" /></div>` : '';
+  const proposing = c.bank && !(c.cand || []).length && !(c.inv && c.edits.choice === 'flag');
+  const proposed = proposing ? ghostHTML(c, s) : '';
+  return `<div class="sug-do">${esc(model.do)}</div>
+    ${proposed ? `<div class="sug-proposed">${proposed}</div>` : ''}
+    ${jeFields}
+    <div class="impact">${model.impact.map(([k, v]) => `<div class="impact-row"><div class="impact-k">${esc(k)}</div><div>${esc(v)}</div></div>`).join('')}</div>
+    ${lines.length ? `<div style="margin-top:10px">${jeTable(lines, 'Entry this will post')}</div>` : ''}`;
+}
+function sugButton(c) {
+  if (state.submitted) return '';
+  if (c.inv) {
+    const opt = invOption(c);
+    return `<div class="sug-act"><button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? esc(choiceText(c, opt)) : 'Choose what you found'}</button></div>`;
+  }
+  return `<div class="sug-act"><button class="btn primary" data-act="do" data-id="${c.id}">${esc(recommendedText(c))}</button></div>`;
+}
+function openDoc(id) {
+  const d = DOCS[id];
+  if (!d) return;
+  const rows = d.rows.map(([desc, amt]) => `<tr><td>${esc(desc)}</td><td class="r">${fmt(amt)}</td></tr>`).join('');
+  openModal(`
+    <div class="modal-head"><h3>${esc(d.kind)}</h3><p>${esc(d.party)}</p></div>
+    <div class="modal-body">
+      <div class="paper">
+        <div class="paper-top"><div><div class="paper-kind">${esc(d.kind)}</div><div class="paper-from">${esc(d.party)}</div></div><div class="paper-no">${esc(d.no)}<div>${esc(d.date)}</div></div></div>
+        <table>${rows}</table>
+        <div class="paper-total"><span>Total</span><span class="num">${fmt(d.total)}</span></div>
+        ${d.note ? `<div class="paper-note">${esc(d.note)}</div>` : ''}
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-act="close-modal">Close</button></div>`);
 }
 
 function section(key, label, gist, inner, defaultOpen) {
@@ -1571,83 +1755,59 @@ function section(key, label, gist, inner, defaultOpen) {
     <div class="inner">${inner}</div>
   </details>`;
 }
-function drawerHead({ kicker, title, spark, pos, nav = true }) {
+function drawerHead({ title, spark, nav = true }) {
   return `<div class="dr-head">
     <div class="dr-top">
-      <div class="dr-kicker">${kicker}</div>
-      <span class="spacer"></span>
-      ${pos ? `<span class="dr-pos">${pos}</span>` : ''}
-      ${nav ? `<button class="icon-btn" data-act="prev" title="Previous (K)">${I.up}</button><button class="icon-btn" data-act="next-item" title="Next (J)">${I.down}</button>` : ''}
-      <button class="icon-btn" data-act="close-drawer" title="Close (Esc)">${I.close}</button>
+      <h3 class="dr-title">${spark ? I.spark : ''}<span>${title}</span></h3>
+      ${nav ? `<button class="icon-btn" data-act="prev" title="Previous">${I.up}</button><button class="icon-btn" data-act="next-item" title="Next">${I.down}</button>` : ''}
+      <button class="icon-btn" data-act="close-drawer" title="Close">${I.close}</button>
     </div>
-    <h3 class="dr-title">${spark ? I.spark : ''}<span>${title}</span></h3>
   </div>`;
-}
-function positionLabel(list, key) {
-  const i = list.indexOf(key);
-  return i >= 0 ? `${i + 1} of ${list.length}` : '';
 }
 function moreMenu(c) {
   return `<div class="more">
     <button class="btn" data-act="menu" title="More actions">${I.dots}</button>
     <div class="menu" id="moreMenu" hidden>
-      ${c.bank ? `<button data-act="find">Match to other ledger entries <kbd>M</kbd></button>` : ''}
+      ${c.bank ? `<button data-act="find">Match to other ledger entries</button>` : ''}
       ${c.bank && !(c.sug && c.sug.type === 'je') ? `<button data-act="je-mode">Record as a new entry instead</button>` : ''}
-      <button data-act="flag">${c.flag ? 'Remove flag' : 'Flag for follow-up'} <kbd>F</kbd></button>
+      <button data-act="flag">${c.flag ? 'Remove flag' : 'Flag for follow-up'}</button>
     </div>
   </div>`;
 }
 const flagBanner = c => c.flag ? `<div class="d-section"><div class="flag-banner"><b>Flagged for follow-up.</b> ${esc(c.flag)}</div></div>` : '';
 
 const levelChip = c => c.level ? `<span class="lv-chip lv-${c.level}"><span class="lv-ic">${I[c.level]}</span>${LEVELS[c.level].label}</span>` : '';
-const reasonsList = s => `<ul class="reasons">${s.reasons.map(r => `<li><span>${r}</span></li>`).join('')}</ul>`;
-
 function drawerOpen(c) {
   const s = c.sug;
-  const pos = positionLabel(listOrder().map(x => x.id), c.id);
-  const kicker = levelChip(c) + tagsHTML(c);
   if (!s) {
-    return drawerJE(c, { kicker, pos, title: 'No ledger entry matches this bank transaction' });
+    return drawerJE(c, { title: 'No ledger entry matches this bank transaction' });
   }
-  if (c.inv) return drawerInvestigate(c, { kicker, pos });
-  const isJE = s.type === 'je';
-  const isMatchy = ['match', 'match_adjust', 'match_void'].includes(s.type);
-  const lv = c.level || 'review';
+  if (c.inv) return drawerInvestigate(c);
   return `
-    ${drawerHead({ kicker, title: esc(s.title), spark: true, pos })}
+    ${drawerHead({ title: esc(s.title), spark: true })}
     <div class="dr-body">
       ${flagBanner(c)}
       <div class="d-section">${compareHTML(c, s)}</div>
-      ${isJE ? `<div class="d-section">
-          <div class="field"><label for="accSel">Post to account</label>
-            <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === jeAccount(c, s) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
-        </div>` : ''}
-      ${lv === 'review' ? section('effect-review', 'Proposed adjustment', esc(effectGist(c, s)), `
-        ${isJE ? `<div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo)}" /></div>` : ''}
-        ${effectHTML(c, s)}`, true) : ''}
-      ${section('why-' + lv, 'Why Campfire suggests this', `${s.reasons.length} reasons`, reasonsList(s), lv !== 'confirm')}
-      ${lv !== 'review' ? section('effect-' + lv, 'What happens', esc(effectGist(c, s)), effectHTML(c, s), false) : ''}
+      ${section('suggest-' + c.id, 'Suggested action', esc(recommendedText(c)), suggestHTML(c, s) + sugButton(c), true)}
+      ${section('why-' + c.id, 'Why Campfire suggests this', whyGist(c), whyHTML(c), true)}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
-      <button class="btn primary" data-act="do" data-id="${c.id}">${esc(recommendedText(c))} <kbd>↵</kbd></button>
-      ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
-      <span class="spacer"></span>
-      ${moreMenu(c)}`}
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<span class="spacer"></span>${moreMenu(c)}`}
     </div>`;
 }
 
-function drawerInvestigate(c, { kicker, pos }) {
+function drawerInvestigate(c) {
   const opt = invOption(c);
   const s = effSug(c);
   const checks = c.edits.checks || [];
   const nChecked = c.inv.checks.filter((_, i) => checks[i]).length;
   return `
-    ${drawerHead({ kicker, title: esc(c.sug.title), spark: true, pos })}
+    ${drawerHead({ title: esc(c.sug.title), spark: true })}
     <div class="dr-body">
       ${flagBanner(c)}
       <div class="d-section">${compareHTML(c, s)}</div>
-      ${section('found', 'What Campfire found', `${c.sug.reasons.length} findings`, reasonsList(c.sug), true)}
+      ${section('suggest-' + c.id, 'Suggested action', esc(opt ? choiceText(c, opt) : recommendedText(c)), suggestHTML(c, s) + sugButton(c), true)}
+      ${section('why-' + c.id, 'Why Campfire suggests this', whyGist(c), whyHTML(c), true)}
       <div class="d-section">
         <div class="d-label">Check before you decide<span class="d-count">${nChecked} of ${c.inv.checks.length}</span></div>
         ${c.inv.checks.map((t, i) => `<label class="chk${checks[i] ? ' on' : ''}" data-check="${i}"><input type="checkbox" ${checks[i] ? 'checked' : ''} tabindex="-1" /><span>${esc(t)}</span></label>`).join('')}
@@ -1659,22 +1819,18 @@ function drawerInvestigate(c, { kicker, pos }) {
           <span><b>${esc(o.label)}</b><span class="opt-d">${esc(o.detail)}</span></span>
         </label>`).join('')}
       </div>
-      ${opt && opt.id !== 'flag' ? section('effect-investigate', 'What happens', esc(effectGist(c, s)), effectHTML(c, s), true) : ''}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
-      <button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? `${esc(choiceText(c, opt))} <kbd>↵</kbd>` : 'Choose what you found'}</button>
-      <span class="spacer"></span>
-      ${moreMenu(c)}`}
+      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<span class="spacer"></span>${moreMenu(c)}`}
     </div>`;
 }
 
-function drawerJE(c, { kicker, pos, title }) {
+function drawerJE(c, { title }) {
   const it = ITEMS[c.bank];
   const acc = c.edits.account || '';
   const tmp = { type: 'je', account: acc, memo: c.edits.memo ?? it.desc };
   return `
-    ${drawerHead({ kicker, title, pos })}
+    ${drawerHead({ title })}
     <div class="dr-body">
       ${flagBanner(c)}
       <div class="d-section">${compareCols(txnHTML(it), ghostHTML(c, tmp))}</div>
@@ -1690,8 +1846,8 @@ function drawerJE(c, { kicker, pos, title }) {
     </div>
     <div class="dr-actions">
       ${state.submitted ? '' : `
-      <button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry <kbd>↵</kbd></button>
-      <button class="btn" data-act="find">Match to ledger entries <kbd>M</kbd></button>
+      <button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry</button>
+      <button class="btn" data-act="find">Match to ledger entries</button>
       ${state.mode === 'je' ? `<button class="btn" data-act="cancel-mode">Back</button>` : ''}
       <span class="spacer"></span>
       ${moreMenu(c)}`}
@@ -1707,7 +1863,7 @@ function drawerMatchMode(c) {
   const diff = b.amount - pickedSum;
   const ok = picked.length && diff === 0;
   return `
-    ${drawerHead({ kicker: 'Match manually', title: 'Pick the ledger entries that make up this bank transaction', nav: false })}
+    ${drawerHead({ title: 'Pick the ledger entries that make up this bank transaction', nav: false })}
     <div class="dr-body">
       <div class="d-section"><div class="d-label">Bank transaction</div>${txnHTML(b)}</div>
       <div class="d-section">
@@ -1731,16 +1887,15 @@ function drawerMatchMode(c) {
       </div>
     </div>
     <div class="dr-actions">
-      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match to ${picked.length || ''} ${picked.length === 1 ? 'entry' : 'entries'} <kbd>↵</kbd></button>
-      <button class="btn" data-act="cancel-mode">Cancel <kbd>Esc</kbd></button>
+      <button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>Match to ${picked.length || ''} ${picked.length === 1 ? 'entry' : 'entries'}</button>
+      <button class="btn" data-act="cancel-mode">Cancel</button>
     </div>`;
 }
 
 function drawerResolved(c) {
   const s = c.resolution.sug;
-  const keys = matchedRows().map(r => r.key);
   return `
-    ${drawerHead({ kicker: `<span class="yours-chip">${I.user}${c.bank ? 'Matched' : 'Resolved'} by you</span>`, title: esc(c.resolution.label), pos: positionLabel(keys, 'card:' + c.id) })}
+    ${drawerHead({ title: esc(c.resolution.label) })}
     <div class="dr-body">
       <div class="d-section">${compareHTML({ ...c, cand: c.resolution.used && c.resolution.used.length ? c.resolution.used : c.cand }, s)}</div>
       ${c.resolution.decision ? `<div class="d-section"><div class="d-label">Your finding</div><div class="decision"><b>${esc(c.resolution.decision)}</b>
@@ -1756,16 +1911,11 @@ function drawerResolved(c) {
 function drawerAuto(a) {
   const rule = RULES[a.rule];
   const dd = Math.abs(dayDiff(a.bank.date, a.ledger.date));
-  const keys = matchedRows().map(r => r.key);
   return `
-    ${drawerHead({ kicker: `<span class="rule-chip">${I.link}Auto-matched by Campfire</span>`, title: esc(a.ledger.desc), pos: positionLabel(keys, 'auto:' + a.id) })}
+    ${drawerHead({ title: esc(a.ledger.desc) })}
     <div class="dr-body">
       <div class="d-section">
         ${compareCols(txnHTML(a.bank, { markDate: dd > 0 }), txnHTML(a.ledger, { markDate: dd > 0 }))}
-        <div class="checks">
-          <div class="check ok"><span class="ic">${I.check}</span><span>Amounts match</span></div>
-          <div class="check ok"><span class="ic">${I.check}</span><span>${dd === 0 ? 'Same date' : `${dd} day${dd > 1 ? 's' : ''} apart`}</span></div>
-        </div>
       </div>
       ${section('how', 'How Campfire matched this', esc(rule.label), `
         <div class="kv">
@@ -1792,7 +1942,7 @@ function renderDrawer() {
       const c = card(state.selected);
       if (c && c.status === 'open') {
         if (state.mode === 'match') html = drawerMatchMode(c);
-        else if (state.mode === 'je') html = drawerJE(c, { kicker: tagsHTML(c), title: 'Record as a new entry', pos: '' });
+        else if (state.mode === 'je') html = drawerJE(c, { title: 'Record as a new entry' });
         else html = drawerOpen(c);
       }
     }
@@ -2269,7 +2419,6 @@ function showShortcuts() {
       <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next transaction</span>
       <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous transaction</span>
       <span><kbd>↵</kbd></span><span>Open details, or run the recommended action</span>
-      <span><kbd>N</kbd></span><span>Not a match</span>
       <span><kbd>M</kbd></span><span>Match to ledger entries manually</span>
       <span><kbd>F</kbd></span><span>Flag for follow-up</span>
       <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Unmatched / Matched tab</span>
@@ -2339,6 +2488,12 @@ document.addEventListener('click', e => {
       }
       case 'solve-pick': return runSolve(card(actEl.dataset.id), actEl.dataset.opt);
       case 'details': return openCard(actEl.dataset.id);
+      case 'lines': {
+        const id = actEl.dataset.id;
+        state.lines = { ...state.lines, [id]: !state.lines[id] };
+        return renderDrawer();
+      }
+      case 'doc': return openDoc(actEl.dataset.id);
       case 'confirm-solve': {
         const c = card(actEl.dataset.id);
         const opt = actEl.dataset.opt;
@@ -2459,8 +2614,6 @@ document.getElementById('drawer').addEventListener('toggle', e => {
   const d = e.target;
   if (d.dataset && d.dataset.sec) state.sections[d.dataset.sec] = d.open;
 }, true);
-document.getElementById('helpBtn').addEventListener('click', showShortcuts);
-
 document.addEventListener('keydown', e => {
   const typing = !!(e.target.matches && e.target.matches('input, textarea, select'));
   if (e.key === 'Escape') {
@@ -2510,14 +2663,12 @@ document.addEventListener('keydown', e => {
       }
       return doPrimary(c);
     }
-    case 'n': return rejectSelected();
     case 'm': return startMatch();
     case 'f': return toggleFlag();
     case 'z': return undo();
     case '1': return setTab('unmatched');
     case '2': return setTab('auto');
     case '/': e.preventDefault(); return (state.tab === 'auto' ? document.getElementById('autoSearch') : document.getElementById('rowSearch'))?.focus();
-    case '?': return showShortcuts();
   }
 });
 
