@@ -194,7 +194,7 @@
   .chev.open { transform: rotate(90deg); }
 
   .row {
-    display: grid; grid-template-columns: 62px minmax(156px, 0.85fr) 56px minmax(108px, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 168px;
+    display: grid; grid-template-columns: 62px minmax(156px, 0.85fr) 56px minmax(108px, 0.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 196px;
     gap: 12px; align-items: center; padding: 8px 14px; min-height: 62px;
     border-bottom: 1px solid var(--border); cursor: pointer; position: relative; background: var(--surface);
   }
@@ -220,7 +220,17 @@
   .tag.missing { color: var(--red); background: var(--red-soft); border-color: #f6cfca; }
   .tag.split { color: var(--ledger); background: #f3ecfc; border-color: #e2d3f6; }
   .tag.other { color: var(--text-2); background: var(--bg); border-color: var(--border); }
-  .act-btn { width: 100%; justify-content: center; overflow: hidden; text-overflow: ellipsis; }
+  .solve-btn, .details-btn { width: auto; flex: none; }
+  .solve-btn svg { width: 12px; height: 12px; transition: transform .15s; }
+  .solve-btn.open svg { transform: rotate(180deg); }
+  .solve-pop { position: fixed; z-index: 40; width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); padding: 6px; }
+  .solve-opt { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; padding: 8px 10px; cursor: pointer; font: inherit; color: var(--text); }
+  .solve-opt:hover { background: var(--surface-2); }
+  .solve-opt.rec { background: #fff8f3; }
+  .solve-opt.rec:hover { background: #fff1e8; }
+  .solve-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .solve-label { font-size: 13px; font-weight: 500; line-height: 1.35; }
+  .rec-tag { flex: none; font-size: 10.5px; font-weight: 600; color: var(--brand-ink); background: #fff1e8; border: 1px solid #f8d5bf; border-radius: 999px; padding: 1px 7px; margin-top: 1px; }
   .row.out { animation: out .28s ease forwards; }
   @keyframes out { to { opacity: 0; transform: translateX(16px); } }
   .yours-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--brand-ink); background: #fff1e8; border: 1px solid #f8d5bf; padding: 2px 7px; border-radius: 5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -245,8 +255,23 @@
   .spark { color: var(--brand); flex: none; }
   .c-amt { text-align: right; white-space: nowrap; }
   .amt-pos { color: var(--green); }
-  .c-act { display: flex; justify-content: flex-end; }
-  .row:hover .act-btn, .row.sel .act-btn { border-color: var(--text); }
+  .c-act { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 6px; }
+  .chg-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+  .chg { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface); }
+  .chg.edit { background: #fffaf4; border-color: #f4dfb8; }
+  .chg.add { background: var(--green-soft); border-color: #bfe3cf; }
+  .chg.void { background: var(--red-soft); border-color: #f6cfca; }
+  .chg.same { background: var(--surface-2); }
+  .chg-name { font-weight: 600; font-size: 13px; }
+  .chg-meta { color: var(--text-2); font-size: 12px; margin-top: 2px; max-width: 240px; }
+  .chg-val { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.35; flex: none; }
+  .chg-val .old { color: var(--text-2); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .chg.void .old { color: var(--red); }
+  .chg-val .new, .chg-val .fresh { color: var(--green); font-weight: 600; }
+  .chg-arrow { color: var(--text-3); margin: 0 6px; }
+  .stay { display: block; color: var(--text-3); font-size: 11px; font-weight: 500; margin-top: 2px; }
+  .voided { color: var(--red); font-weight: 600; }
+  .dr-actions .btn.primary { white-space: normal; text-align: left; line-height: 1.35; }
   .row.flash { animation: flash 1s ease; }
   @keyframes flash { from { background: var(--green-soft); } to { background: var(--surface); } }
 
@@ -427,7 +452,7 @@
   .locked-note { font-size: 12px; color: var(--text-3); }
 
   @media (max-width: 1280px) {
-    .row { grid-template-columns: 62px minmax(128px, 0.8fr) 52px minmax(80px, 0.5fr) minmax(0, 1fr) minmax(0, 1fr) 140px; }
+    .row { grid-template-columns: 62px minmax(128px, 0.8fr) 52px minmax(80px, 0.5fr) minmax(0, 1fr) minmax(0, 1fr) 196px; }
     body.drawer-open .row { grid-template-columns: 62px minmax(120px, 0.75fr) 52px minmax(0, 1fr) minmax(0, 1fr); }
     body.drawer-open .row > .c-party, body.drawer-open .row > .c-act { display: none; }
     body.drawer-open .arow { grid-template-columns: 56px minmax(0, 1fr) 118px; }
@@ -778,6 +803,30 @@ const WHY = {
   c17: 'Paid from SVB',
   c18: 'Duplicate receipt',
 };
+/* What Solve offers as the recommended choice. Names the amount and which side it comes from. */
+const SOLVE_LABEL = {
+  c1: 'Match the bank deposit to JE-2241',
+  c2: 'Correct BILL-1187 to the bank amount, ($12,847.30)',
+  c3: 'Match the bank debit to JE-2276 and JE-2277',
+  c4: 'Record the bank fee of ($45.00) to 6810',
+  c5: 'Record the bank interest of $312.47 to 7010',
+  c6: 'Apply the bank deposit of $7,500.00 to INV-1043',
+  c7: 'Record ($1,920.00) to 6420 Software',
+  c8: 'Use the bank amount, $23,412.60, and book a ($37.40) wire fee',
+  c9: 'Match the bank check to CHK-10471',
+  c10: 'Match the bank deposit from HLI Holdings to PMT-0861',
+  c11: 'Match the bank debit to JE-2291 and void JE-2304',
+  c12: 'Move JE-2268 from SVB to the Chase account',
+  c13: 'Reverse PMT-0848 for the returned ($9,800.00)',
+  c14: 'Apply the bank deposit of $12,500.00 to INV-1040',
+  c15: 'Mark CHK-10482 outstanding at ($3,200.00)',
+  c16: 'Treat the $15,000.00 Globex receipt as a deposit in transit',
+  c17: 'Move BILL-1203 from Chase to SVB',
+  c18: 'Void PMT-0866. The $4,200.00 already arrived through Stripe',
+};
+const SOLVE_ALT = {
+  c7: { dup: 'Hold ($1,920.00) in 1999 Suspense' },
+};
 const ISSUE = {
   c1: 'date', c2: 'amount', c3: 'split', c4: 'missing', c5: 'missing', c6: 'missing',
   c7: 'duplicate', c8: 'amount', c9: 'date', c10: 'payer', c11: 'duplicate', c12: 'account',
@@ -896,6 +945,7 @@ let state = {
   dateTo: '2026-10-31',
   query: '',
   pop: null,                 // 'levels' | 'filter'
+  solve: null,               // card id whose Solve menu is open
   matchedBy: 'all',
   autoQuery: '',
   autoRule: 'all',
@@ -1086,10 +1136,43 @@ function renderTools() {
    Render: unmatched list
    ========================================================= */
 const tagsHTML = c => `<div class="tags">${c.tags.map(([k, t]) => `<span class="tag ${k === 'nobank' ? 'missing' : k}">${esc(t)}</span>`).join('')}</div>`;
-function primaryLabel(c) {
-  if (c.inv && c.sug) return 'Investigate';
-  if (c.sug) return c.sug.action;
-  return 'Resolve';
+function recommendedText(c) {
+  if (c.inv) {
+    const o = c.inv.options[0];
+    const alt = SOLVE_ALT[c.id] && SOLVE_ALT[c.id][o.id];
+    return alt || SOLVE_LABEL[c.id] || o.action;
+  }
+  return SOLVE_LABEL[c.id] || (c.sug && c.sug.action) || 'Resolve';
+}
+function choiceText(c, o) {
+  if (!o || o.id === 'flag') return o ? o.action : recommendedText(c);
+  const alt = SOLVE_ALT[c.id] && SOLVE_ALT[c.id][o.id];
+  if (alt) return alt;
+  if (c.inv && c.inv.options[0].id === o.id) return recommendedText(c);
+  return o.action;
+}
+function alreadyRecordsEntry(c) {
+  if (!c.sug) return false;
+  if (c.inv) return c.inv.options.every(o => ((o.sug && o.sug.type) || c.sug.type) === 'je');
+  return c.sug.type === 'je';
+}
+function solveOptions(c) {
+  const opts = [];
+  if (c.inv) {
+    c.inv.options.forEach((o, i) => opts.push({ opt: o.id, label: i === 0 ? recommendedText(c) : choiceText(c, o), rec: i === 0 }));
+  } else if (c.sug) {
+    opts.push({ opt: 'recommended', label: recommendedText(c), rec: true });
+  }
+  if (c.bank) {
+    opts.push({ opt: 'match', label: 'Match to other ledger entries' });
+    if (!alreadyRecordsEntry(c)) opts.push({ opt: 'je', label: 'Record as a new entry' });
+  }
+  opts.push({ opt: 'flag', label: 'Flag for follow-up' });
+  return opts;
+}
+function solveMenuHTML(c) {
+  if (state.solve !== c.id) return '';
+  return `<div class="solve-pop" role="menu">${solveOptions(c).map(o => `<button class="solve-opt${o.rec ? ' rec' : ''}" data-act="solve-pick" data-id="${c.id}" data-opt="${esc(o.opt)}" role="menuitem"><span class="solve-line"><span class="solve-label">${esc(o.label)}</span>${o.rec ? '<span class="rec-tag">Recommended</span>' : ''}</span></button>`).join('')}</div>`;
 }
 const rowLedger = c => (c.cand && c.cand.length ? c.cand : c.ledgerRef || []);
 function sidesHTML(c) {
@@ -1164,7 +1247,7 @@ function cardRow(c) {
     <span class="c-party">${bank && bank.party ? esc(bank.party) : ''}</span>
     ${bank ? entryCell(esc(bank.desc), diff && diff.bank, flag) : gapCard('No bank transaction')}
     ${ledgerCell(c, flag, diff && diff.ledger)}
-    <div class="c-act">${state.submitted ? '' : `<button class="btn sm act-btn" data-act="do" data-id="${c.id}" title="${esc(primaryLabel(c))}">${esc(primaryLabel(c))}</button>`}</div>
+    <div class="c-act">${state.submitted ? '' : `<button class="btn sm details-btn" data-act="details" data-id="${c.id}">View details</button><button class="btn sm primary solve-btn${state.solve === c.id ? ' open' : ''}" data-act="solve" data-id="${c.id}" aria-expanded="${state.solve === c.id ? 'true' : 'false'}">Solve ${I.down}</button>${solveMenuHTML(c)}`}</div>
   </div>`;
 }
 const SOURCE_OPTS = [['both', 'In bank and ledger'], ['bank', 'Bank only'], ['ledger', 'Ledger only']];
@@ -1302,6 +1385,7 @@ function renderUnmatched() {
     }
   }
   document.getElementById('list').innerHTML = html;
+  placeSolveMenu();
 }
 
 /* =========================================================
@@ -1546,7 +1630,7 @@ function drawerOpen(c) {
     </div>
     <div class="dr-actions">
       ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
-      <button class="btn primary" data-act="do" data-id="${c.id}">${esc(s.action)} <kbd>↵</kbd></button>
+      <button class="btn primary" data-act="do" data-id="${c.id}">${esc(recommendedText(c))} <kbd>↵</kbd></button>
       ${isMatchy ? `<button class="btn" data-act="reject">Not a match <kbd>N</kbd></button>` : ''}
       <span class="spacer"></span>
       ${moreMenu(c)}`}
@@ -1579,7 +1663,7 @@ function drawerInvestigate(c, { kicker, pos }) {
     </div>
     <div class="dr-actions">
       ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `
-      <button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? `${esc(opt.action)} <kbd>↵</kbd>` : 'Choose what you found'}</button>
+      <button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? `${esc(choiceText(c, opt))} <kbd>↵</kbd>` : 'Choose what you found'}</button>
       <span class="spacer"></span>
       ${moreMenu(c)}`}
     </div>`;
@@ -1735,6 +1819,26 @@ function render() {
     ? document.querySelector(`.row[data-card="${state.selected}"]`)
     : document.querySelector(`.arow[data-msel="${state.matchedSel}"]`);
   if (selEl) selEl.scrollIntoView({ block: 'nearest' });
+  placeSolveMenu();
+}
+function placeSolveMenu() {
+  const pop = document.querySelector('.solve-pop');
+  const btn = state.solve && document.querySelector(`.solve-btn[data-id="${state.solve}"]`);
+  if (!pop || !btn) return;
+  const wrap = document.getElementById('listWrap').getBoundingClientRect();
+  const r = btn.getBoundingClientRect();
+  const cell = btn.closest('.c-act').getBoundingClientRect();
+  if (r.bottom < wrap.top + 4 || r.top > wrap.bottom - 4) { pop.hidden = true; return; }
+  pop.hidden = false;
+  const margin = 8;
+  const width = 340;
+  pop.style.width = width + 'px';
+  const height = pop.offsetHeight;
+  let top = cell.bottom + 6;
+  if (top + height > window.innerHeight - margin) top = Math.max(margin, cell.top - height - 6);
+  const left = Math.min(window.innerWidth - width - margin, Math.max(margin, cell.right - width));
+  pop.style.top = top + 'px';
+  pop.style.left = left + 'px';
 }
 
 /* =========================================================
@@ -1789,21 +1893,214 @@ function resolutionFor(c) {
   }
 }
 
-function doPrimary(c) {
+function sugForOpt(c, opt) {
+  if (!c || !c.sug) return null;
+  if (!c.inv) return c.sug;
+  const id = !opt || opt === 'recommended' ? c.inv.options[0].id : opt;
+  const o = c.inv.options.find(x => x.id === id);
+  if (!o) return null;
+  return { ...c.sug, ...(o.sug || {}), action: o.action };
+}
+function needsConfirm(c, opt) {
+  const s = sugForOpt(c, opt);
+  return !!(s && s.type !== 'match');
+}
+const shiftAmt = (from, to) => `<span class="old num">${fmt(from)}</span><span class="chg-arrow">→</span><span class="new num">${fmt(to)}</span>`;
+const sameAmt = cents => `<span class="num">${fmt(cents)}</span><span class="stay">Unchanged</span>`;
+const goneAmt = (cents, next) => `<span class="old num">${fmt(cents)}</span><span class="chg-arrow">→</span><span class="voided">${esc(next)}</span>`;
+const bornAmt = (label, cents) => `<span class="old">${esc(label)}</span><span class="chg-arrow">→</span><span class="fresh num">${fmt(cents)}</span>`;
+const shiftText = (from, to) => `<span class="old">${esc(from)}</span><span class="chg-arrow">→</span><span class="new">${esc(to)}</span>`;
+function chgRow(name, meta, value, kind) {
+  return `<div class="chg ${kind || ''}"><div class="chg-main"><div class="chg-name">${esc(name)}</div>${meta ? `<div class="chg-meta">${esc(meta)}</div>` : ''}</div><div class="chg-val">${value}</div></div>`;
+}
+function confirmModel(c, opt) {
+  const bank = c.bank ? ITEMS[c.bank] : null;
+  const choice = !c.inv ? 'recommended' : (!opt || opt === 'recommended' ? c.inv.options[0].id : opt);
+  switch (c.id) {
+    case 'c2': return {
+      title: 'Correct the bill to the bank amount?',
+      sub: 'BILL-1187 is rewritten so it matches what Chase paid.',
+      ok: 'Correct the bill',
+      rows: [
+        ['BILL-1187', 'Amazon Web Services', shiftAmt(ITEMS.l2.amount, ITEMS.b2.amount), 'edit'],
+        ['Bank debit', 'Oct 14 · ACH debit', sameAmt(bank.amount), 'same'],
+      ],
+    };
+    case 'c4': return {
+      title: 'Record the bank fee?',
+      sub: 'A new ledger entry is created for the fee Chase already charged.',
+      ok: 'Record the fee',
+      rows: [
+        ['Bank fee', bank.desc, sameAmt(bank.amount), 'same'],
+        ['Ledger', '6810 Bank fees & charges', bornAmt('No entry', bank.amount), 'add'],
+      ],
+    };
+    case 'c5': return {
+      title: 'Record the interest?',
+      sub: 'A new ledger entry is created for the interest Chase already paid.',
+      ok: 'Record the interest',
+      rows: [
+        ['Bank interest', bank.desc, sameAmt(bank.amount), 'same'],
+        ['Ledger', '7010 Interest income', bornAmt('No entry', bank.amount), 'add'],
+      ],
+    };
+    case 'c6': return {
+      title: 'Apply the deposit to INV-1043?',
+      sub: 'Acme’s open invoice is marked paid for the full bank deposit.',
+      ok: 'Apply the payment',
+      rows: [
+        ['INV-1043', 'Acme Corp · open balance', shiftAmt(750000, 0), 'edit'],
+        ['Bank deposit', 'Oct 28 · Acme Corp', sameAmt(bank.amount), 'same'],
+      ],
+    };
+    case 'c7': return choice === 'dup' ? {
+      title: 'Hold the Notion debit in suspense?',
+      sub: 'The bank debit is recorded, and the cash sits in suspense until Notion refunds it.',
+      ok: 'Hold in suspense',
+      rows: [
+        ['Bank debit', 'Oct 24 · Notion Labs', sameAmt(bank.amount), 'same'],
+        ['Ledger', '1999 Suspense / clearing', bornAmt('No entry', bank.amount), 'add'],
+      ],
+    } : {
+      title: 'Record the Notion debit as software?',
+      sub: 'The bank debit becomes the October subscription. No second charge is assumed.',
+      ok: 'Record the expense',
+      rows: [
+        ['Bank debit', 'Oct 24 · Notion Labs', sameAmt(bank.amount), 'same'],
+        ['Ledger', '6420 Software & subscriptions', bornAmt('No entry', bank.amount), 'add'],
+      ],
+    };
+    case 'c8': return {
+      title: 'Use the bank amount and book the wire fee?',
+      sub: 'The invoice payment stays. The shortfall is booked as a fee so cash matches the bank.',
+      ok: 'Book the wire fee',
+      rows: [
+        ['Cash from this payment', 'Bank amount replaces the recorded cash', shiftAmt(ITEMS.l8.amount, ITEMS.b8.amount), 'edit'],
+        ['Wire fee', '6815 Wire & transfer fees', bornAmt('No fee', -3740), 'add'],
+        ['PMT-0855', 'Invoice payment stays on the books', sameAmt(ITEMS.l8.amount), 'same'],
+      ],
+    };
+    case 'c11': return {
+      title: 'Keep JE-2291 and void JE-2304?',
+      sub: 'One Figma debit hit the bank. The hand-entered copy is removed.',
+      ok: 'Void the duplicate',
+      rows: [
+        ['JE-2291', 'Bill-pay sync · this one stays', sameAmt(ITEMS.l11a.amount), 'same'],
+        ['JE-2304', 'Entered by hand', goneAmt(ITEMS.l11b.amount, 'Void'), 'void'],
+        ['Bank debit', 'Oct 9 · Figma', sameAmt(bank.amount), 'same'],
+      ],
+    };
+    case 'c12': return {
+      title: 'Move JE-2268 to the Chase account?',
+      sub: 'The transfer amount stays. The cash side follows the account the money left.',
+      ok: 'Move to Chase',
+      rows: [
+        ['JE-2268', 'Transfer to savings ••7730', sameAmt(ITEMS.l12.amount), 'same'],
+        ['Cash account', 'Posted against the wrong bank', shiftText('1015 SVB Operating', '1010 Chase Operating'), 'edit'],
+      ],
+    };
+    case 'c13': return {
+      title: 'Reverse the returned payment?',
+      sub: 'PMT-0848 comes off the books and INV-1022 is open again.',
+      ok: 'Reverse the payment',
+      rows: [
+        ['PMT-0848', 'Initech · Oct 8 receipt', goneAmt(980000, 'Reversed'), 'void'],
+        ['INV-1022', 'Balance due after the reversal', shiftAmt(0, 980000), 'edit'],
+        ['Bank return', 'Oct 27 · insufficient funds', sameAmt(bank.amount), 'same'],
+      ],
+    };
+    case 'c14': return {
+      title: 'Apply the deposit as a partial payment?',
+      sub: 'Half of INV-1040 is paid. The rest stays open.',
+      ok: 'Apply the partial',
+      rows: [
+        ['INV-1040', 'Umbrella Corp · still open', shiftAmt(2500000, 1250000), 'edit'],
+        ['Bank deposit', 'Oct 29 · Umbrella Corp', sameAmt(bank.amount), 'same'],
+      ],
+    };
+    case 'c15': return {
+      title: 'Mark CHK-10482 as outstanding?',
+      sub: 'The check stays in the ledger at the same amount and carries into November.',
+      ok: 'Mark outstanding',
+      rows: [
+        ['CHK-10482', 'Brightline Facilities', sameAmt(ITEMS.l4.amount), 'same'],
+        ['On the reconciliation', 'Not on the October statement', shiftText('In the ledger only', 'Outstanding check'), 'edit'],
+      ],
+    };
+    case 'c16': return {
+      title: 'Mark PMT-0871 as a deposit in transit?',
+      sub: 'The receipt stays at the same amount. The bank cleared it on Nov 2.',
+      ok: 'Mark in transit',
+      rows: [
+        ['PMT-0871', 'Globex Inc.', sameAmt(ITEMS.l5.amount), 'same'],
+        ['On the reconciliation', 'Recorded Oct 31, cleared Nov 2', shiftText('In the ledger only', 'Deposit in transit'), 'edit'],
+      ],
+    };
+    case 'c17': return {
+      title: 'Move BILL-1203 to SVB?',
+      sub: 'The bill amount stays. The cash side moves to the account that paid it.',
+      ok: 'Move to SVB',
+      rows: [
+        ['BILL-1203', 'Carta · 409A valuation', sameAmt(ITEMS.l15.amount), 'same'],
+        ['Cash account', 'Paid from SVB, recorded on Chase', shiftText('1010 Chase Operating', '1015 SVB Operating'), 'edit'],
+      ],
+    };
+    case 'c18': return {
+      title: 'Void the duplicate Soylent receipt?',
+      sub: 'PMT-0866 comes off Chase. INV-1037 stays paid through the Stripe payout.',
+      ok: 'Void the receipt',
+      rows: [
+        ['PMT-0866', 'Recorded as if the cash arrived by ACH', goneAmt(ITEMS.l16.amount, 'Void'), 'void'],
+        ['INV-1037', 'Already paid inside the Stripe payout', `<span class="new">Paid</span><span class="stay">Unchanged</span>`, 'same'],
+      ],
+    };
+    default: return null;
+  }
+}
+function confirmHTML(c, opt) {
+  const model = confirmModel(c, opt);
+  return `<div class="modal-head"><h3>${esc(model.title)}</h3><p>${esc(model.sub)}</p></div>
+    <div class="modal-body"><div class="chg-list">${model.rows.map(r => chgRow(r[0], r[1], r[2], r[3])).join('')}</div></div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-solve" data-id="${c.id}" data-opt="${esc(opt || 'recommended')}">${esc(model.ok)}</button></div>`;
+}
+
+function doPrimary(c, opts = {}) {
   if (!c || c.status !== 'open' || state.submitted) return;
   if (!c.sug) { openCard(c.id); return; }
   if (c.inv) {
     const o = invOption(c);
-    const inDrawer = state.drawer && state.selected === c.id && state.mode === 'default';
-    if (!o || !inDrawer) {
-      if (inDrawer) toast('Choose what you found before resolving this one.');
-      else openCard(c.id);
-      return;
-    }
+    if (!opts.fromMenu) {
+      const inDrawer = state.drawer && state.selected === c.id && state.mode === 'default';
+      if (!o || !inDrawer) {
+        if (inDrawer) toast('Choose what you found before resolving this one.');
+        else openCard(c.id);
+        return;
+      }
+    } else if (!o) return;
     if (o.id === 'flag') return toggleFlag();
   }
   snapshot();
   resolve(c, resolutionFor(c));
+}
+
+function runSolve(c, opt) {
+  if (!c || c.status !== 'open' || state.submitted) return;
+  state.solve = null;
+  state.selected = c.id;
+  if (opt === 'flag') { render(); return toggleFlag(); }
+  if (opt === 'match') { renderUnmatched(); return startMatch(); }
+  if (opt === 'je') {
+    state.drawer = true;
+    state.mode = 'je';
+    state.matchPick = [];
+    return render();
+  }
+  const choice = c.inv ? (opt === 'recommended' ? c.inv.options[0].id : opt) : 'recommended';
+  state.solve = null;
+  renderUnmatched();
+  if (needsConfirm(c, choice) && confirmModel(c, choice)) return openModal(confirmHTML(c, choice));
+  if (c.inv) c.edits.choice = choice;
+  return doPrimary(c, { fromMenu: !!c.inv });
 }
 
 function confirmAll() {
@@ -1960,8 +2257,8 @@ function toast(msg, withUndo = false) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => t.remove(), 5000);
 }
-function openModal(html) {
-  document.getElementById('modalRoot').innerHTML = `<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+function openModal(html, cls) {
+  document.getElementById('modalRoot').innerHTML = `<div class="scrim" data-act="scrim"><div class="modal${cls ? ' ' + cls : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
 }
 function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 const modalOpen = () => !!document.querySelector('#modalRoot .scrim');
@@ -1971,7 +2268,7 @@ function showShortcuts() {
     <div class="modal-body"><div class="shortcuts">
       <span><kbd>J</kbd> / <kbd>↓</kbd></span><span>Next transaction</span>
       <span><kbd>K</kbd> / <kbd>↑</kbd></span><span>Previous transaction</span>
-      <span><kbd>↵</kbd></span><span>Open details, or run the action when details are open</span>
+      <span><kbd>↵</kbd></span><span>Open details, or run the recommended action</span>
       <span><kbd>N</kbd></span><span>Not a match</span>
       <span><kbd>M</kbd></span><span>Match to ledger entries manually</span>
       <span><kbd>F</kbd></span><span>Flag for follow-up</span>
@@ -1988,6 +2285,7 @@ function setTab(t) {
   state.tab = t;
   state.drawer = false;
   state.mode = 'default';
+  state.solve = null;
   document.getElementById('listWrap').scrollTop = 0;
   render();
 }
@@ -1996,9 +2294,11 @@ function openCard(id) {
   state.drawer = true;
   state.mode = 'default';
   state.matchPick = [];
+  state.solve = null;
   render();
 }
 function move(delta) {
+  state.solve = null;
   if (state.tab === 'auto') {
     const keys = matchedRows().map(r => r.key);
     if (!keys.length) return;
@@ -2020,12 +2320,39 @@ function move(delta) {
 document.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   const act = actEl && actEl.dataset.act;
+  let closedSolve = false;
+  if (state.solve && act !== 'solve' && act !== 'solve-pick' && !e.target.closest('.solve-pop')) {
+    state.solve = null;
+    closedSolve = true;
+  }
 
   if (act === 'scrim') { if (e.target === actEl) closeModal(); return; }
   if (act) {
     e.stopPropagation();
     switch (act) {
-      case 'do': return doPrimary(card(actEl.dataset.id));
+      case 'solve': {
+        const id = actEl.dataset.id;
+        state.solve = state.solve === id ? null : id;
+        state.selected = id;
+        state.pop = null;
+        return render();
+      }
+      case 'solve-pick': return runSolve(card(actEl.dataset.id), actEl.dataset.opt);
+      case 'details': return openCard(actEl.dataset.id);
+      case 'confirm-solve': {
+        const c = card(actEl.dataset.id);
+        const opt = actEl.dataset.opt;
+        closeModal();
+        if (c && c.inv) c.edits.choice = opt;
+        return doPrimary(c, { fromMenu: true });
+      }
+      case 'do': {
+        const c = card(actEl.dataset.id);
+        if (c && c.inv && !invOption(c)) return doPrimary(c);
+        const choice = c && c.inv ? c.edits.choice : 'recommended';
+        if (c && needsConfirm(c, choice) && confirmModel(c, choice)) return openModal(confirmHTML(c, choice));
+        return doPrimary(c);
+      }
       case 'confirm-all': return confirmAll();
       case 'reject': return rejectSelected();
       case 'find': return startMatch();
@@ -2112,6 +2439,7 @@ document.addEventListener('click', e => {
 
   const m = document.getElementById('moreMenu');
   if (m && !m.hidden && !e.target.closest('.more')) m.hidden = true;
+  if (closedSolve) renderUnmatched();
 });
 
 document.addEventListener('input', e => {
@@ -2137,6 +2465,7 @@ document.addEventListener('keydown', e => {
   const typing = !!(e.target.matches && e.target.matches('input, textarea, select'));
   if (e.key === 'Escape') {
     if (modalOpen()) return closeModal();
+    if (state.solve) { state.solve = null; return renderUnmatched(); }
     if (state.pop) { state.pop = null; return renderToolbar(); }
     if (typing) return e.target.blur();
     if (state.mode !== 'default') { state.mode = 'default'; state.matchPick = []; return renderDrawer(); }
@@ -2163,10 +2492,22 @@ document.addEventListener('keydown', e => {
         if (!state.drawer && keys.length) { state.matchedSel = state.matchedSel || keys[0]; state.drawer = true; render(); }
         return;
       }
-      if (!state.drawer) { if (state.selected) openCard(state.selected); return; }
+      if (!state.drawer) {
+        if (state.solve) {
+          const open = card(state.solve);
+          return runSolve(open, open && open.inv ? open.inv.options[0].id : 'recommended');
+        }
+        if (state.selected) openCard(state.selected);
+        return;
+      }
       if (state.mode === 'match') return confirmMatch();
       const c = card(state.selected);
       if (state.mode === 'je' || (c && !c.sug)) return manualJE();
+      if (c && c.inv && !invOption(c)) return doPrimary(c);
+      {
+        const choice = c && c.inv ? c.edits.choice : 'recommended';
+        if (c && needsConfirm(c, choice) && confirmModel(c, choice)) return openModal(confirmHTML(c, choice));
+      }
       return doPrimary(c);
     }
     case 'n': return rejectSelected();
@@ -2179,6 +2520,9 @@ document.addEventListener('keydown', e => {
     case '?': return showShortcuts();
   }
 });
+
+document.getElementById('listWrap').addEventListener('scroll', () => { if (state.solve) placeSolveMenu(); }, { passive: true });
+window.addEventListener('resize', () => { if (state.solve) placeSolveMenu(); });
 
 render();
 </script>
