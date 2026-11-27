@@ -177,6 +177,9 @@
   .lv-chip .lv-ic { width: 16px; height: 16px; background: none; }
   .lv-chip .lv-ic svg { width: 11px; height: 11px; }
 
+  .chk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; line-height: 1.45; }
+  .chk-row .btn { flex: none; }
+  .chk-row.on span { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
   .chk, .opt { display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; font-size: 12.5px; line-height: 1.45; }
   .chk:hover, .opt:hover { background: var(--surface-2); }
   .chk input, .opt input { margin: 2px 0 0; accent-color: var(--brand); flex: none; pointer-events: none; }
@@ -185,7 +188,6 @@
   .opt.on { border-color: var(--brand); background: #fff8f3; }
   .opt b { font-weight: 600; display: block; }
   .opt .opt-d { color: var(--text-2); display: block; margin-top: 1px; }
-  .d-label .d-count { font-weight: 400; color: var(--text-3); margin-left: 6px; }
   .decision { font-size: 12.5px; line-height: 1.5; color: var(--text-2); }
   .decision b { color: var(--text); font-weight: 600; }
   .decision ul { margin: 6px 0 0; padding-left: 18px; }
@@ -352,7 +354,7 @@
   details.d-section > summary::-webkit-details-marker { display: none; }
   details.d-section > summary:hover { color: var(--text-2); background: var(--surface-2); }
   details.d-section > summary .gist { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-2); font-size: 12px; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64%; }
-  details[open].d-section > summary .gist { display: none; }
+  details[open].d-section > summary .gist:not(.stay) { display: none; }
   details.d-section > summary .chev { flex: none; }
   details[open].d-section > summary .chev { transform: rotate(90deg); }
   details.d-section > .inner { padding: 0 18px 14px; }
@@ -387,7 +389,14 @@
   .source-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--blue); background: var(--blue-soft); padding: 1px 6px; border-radius: 4px; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
   .source-chip:hover { background: #dbe6fb; }
   .ev { display: flex; flex-direction: column; gap: 10px; }
-  .ev-block.fact, .ev-block.infer, .ev-block.verify { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .decide { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .decide:first-child { margin-top: 0; }
+  .finding { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+  .finding.on { border-color: var(--text); }
+  .finding-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .finding-top b { font-weight: 600; font-size: 13px; }
+  .finding .opt-d { color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
+  .finding-act { white-space: normal; text-align: left; line-height: 1.35; }
   .ev-related { display: flex; flex-direction: column; gap: 8px; }
   .sug-proposed { margin-bottom: 12px; }
   .sug-proposed .txn { margin-bottom: 0; }
@@ -398,9 +407,10 @@
   .line-toggle { margin-top: 6px; align-self: flex-start; background: none; border: 0; padding: 0; color: var(--ledger); font-size: 11.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
   .line-toggle:hover { color: var(--text); }
   .txn .effect { margin-top: 8px; background: var(--surface); }
-  .sug-do { font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-bottom: 12px; color: var(--text); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
   .impact { display: flex; flex-direction: column; gap: 10px; }
   .impact-row { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .impact-row .effect { margin-top: 8px; }
+  .impact-row .chg-list { margin-top: 10px; padding-bottom: 0; }
   .impact-k { color: var(--text-3); font-size: 11.5px; font-weight: 600; }
   .paper { border: 1px solid var(--border); border-radius: 8px; padding: 16px 16px 12px; background: #fff; margin-bottom: 8px; }
   .paper-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
@@ -439,7 +449,7 @@
   .cand { display: grid; grid-template-columns: 18px 46px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
   .cand:hover { background: var(--surface-2); }
   .cand.on { border-color: var(--brand); background: #fff8f3; }
-  .cand input { margin: 0; accent-color: var(--brand); }
+  .cand input { margin: 0; accent-color: var(--brand); pointer-events: none; }
   .cand .desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cand .date { color: var(--text-3); font-size: 12px; }
   .match-total { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; }
@@ -464,11 +474,13 @@
   .scrim { position: fixed; inset: 0; background: rgba(28, 24, 18, .38); z-index: 40; display: grid; place-items: center; animation: fade .15s ease; }
   @keyframes fade { from { opacity: 0; } }
   .modal { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .modal.wide { width: min(640px, calc(100vw - 32px)); }
   .modal-head { padding: 16px 20px 12px; }
   .modal-head h3 { margin: 0; font-size: 16px; }
   .modal-head p { margin: 6px 0 0; color: var(--text-2); line-height: 1.5; }
   .modal-body { padding: 0 20px 8px; overflow-y: auto; }
   .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2); }
+  .modal-foot .spacer { flex: 1; }
   .m-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
   .m-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 12.5px; align-items: center; }
   .m-row:last-child { border-bottom: 0; }
@@ -1589,7 +1601,7 @@ function txnHTML(it, opts = {}) {
     <div class="t-desc ${it.side === 'bank' ? 'bankdesc' : ''}">${descHTML}</div>
     <div class="t-meta"><span>${dateHTML}</span><span>·</span><span>${esc(it.ref)}</span></div>
     ${it.note ? `<div class="t-meta" style="color:var(--amber)">${esc(it.note)}</div>` : ''}
-    ${lines ? `<button class="line-toggle" data-act="lines" data-id="${opts.id}">${open ? 'Hide' : 'View'} ledger entries</button>${open ? jeTable(lines) : ''}` : ''}
+    ${lines ? `<button class="line-toggle" data-act="lines" data-id="${opts.id}">${open ? 'Hide' : 'View'} journal entry</button>${open ? jeTable(lines) : ''}` : ''}
   </div>`;
 }
 function compareCols(left, right) {
@@ -1678,26 +1690,41 @@ function relatedHTML(c) {
   if ((c.cand || []).length || !(c.ctx || []).length) return '';
   return `<div class="ev-related">${c.ctx.map(i => txnHTML(ITEMS[i], { id: i, tag: 'Related entry' })).join('')}</div>`;
 }
-function whyHTML(c) {
-  const e = EVIDENCE[c.id];
-  const icon = { fact: I.check, infer: I.spark, verify: I.warn };
-  const related = relatedHTML(c);
-  if (!e) return (related || '') + (c.sug ? `<ul class="reasons">${c.sug.reasons.map(r => `<li><span class="ev-ic fact">${I.check}</span><span>${r}</span></li>`).join('')}</ul>` : '');
-  const block = (label, cls, items) => items && items.length ? `<div class="ev-block ${cls}">
-      <div class="ev-h">${label}</div>
-      <ul class="reasons">${items.map(t => `<li><span class="ev-ic ${cls}">${icon[cls]}</span><span>${t}</span></li>`).join('')}</ul>
-      ${cls === 'fact' && e.docs ? `<div class="doc-row">${e.docs.map(id => `<button class="source-chip" data-act="doc" data-id="${id}">${esc(DOCS[id].kind)} · ${esc(DOCS[id].no)}</button>`).join('')}</div>` : ''}
-    </div>` : '';
-  return `<div class="ev">${related}${block('Verified facts', 'fact', e.facts)}${block('Campfire’s inference', 'infer', e.inference)}${block('What needs verification', 'verify', e.verify)}</div>`;
+function evidenceList(cls, icon, items) {
+  return `<ul class="reasons">${items.map(t => `<li><span class="ev-ic ${cls}">${icon}</span><span>${t}</span></li>`).join('')}</ul>`;
 }
-function whyGist(c) {
+function factSection(c) {
   const e = EVIDENCE[c.id];
-  if (!e) return '';
-  const bits = [];
-  if (e.facts) bits.push(`${e.facts.length} verified`);
-  if (e.inference) bits.push(`${e.inference.length} inferred`);
-  if (e.verify) bits.push(`${e.verify.length} to verify`);
-  return bits.join(' · ');
+  const facts = (e && e.facts) || (!e && c.sug ? c.sug.reasons : null);
+  const related = relatedHTML(c);
+  if ((!facts || !facts.length) && !related) return '';
+  const docs = e && e.docs ? `<div class="doc-row">${e.docs.map(id => `<button class="source-chip" data-act="doc" data-id="${id}">${esc(DOCS[id].kind)} · ${esc(DOCS[id].no)}</button>`).join('')}</div>` : '';
+  const inner = `<div class="ev-block fact">${related}${facts && facts.length ? evidenceList('fact', I.check, facts) : ''}${docs}</div>`;
+  const n = facts ? facts.length : 0;
+  return section('facts-' + c.id, 'Verified facts', n === 1 ? '1 verified' : `${n} verified`, inner, true);
+}
+function inferSection(c) {
+  const items = EVIDENCE[c.id] && EVIDENCE[c.id].inference;
+  if (!items || !items.length) return '';
+  const inner = `<div class="ev-block infer">${evidenceList('infer', I.spark, items)}</div>`;
+  return section('infer-' + c.id, 'Campfire’s inference', items.length === 1 ? '1 inferred' : `${items.length} inferred`, inner, true);
+}
+function checksHTML(c) {
+  if (!c.inv) return '';
+  const checks = c.edits.checks || [];
+  return `<div class="decide">${c.inv.checks.map((t, i) => `<div class="chk-row${checks[i] ? ' on' : ''}"><span>${esc(t)}</span><button class="btn sm" data-check="${i}">${checks[i] ? 'Done' : 'Mark as done'}</button></div>`).join('')}</div>`;
+}
+function verifySection(c) {
+  const items = (EVIDENCE[c.id] && EVIDENCE[c.id].verify) || [];
+  const checks = checksHTML(c);
+  if (!items.length && !checks) return '';
+  const list = `<div class="ev-block verify">${items.length ? evidenceList('verify', I.warn, items) : ''}${checks}</div>`;
+  const left = c.inv ? c.inv.checks.filter((_, i) => !(c.edits.checks || [])[i]).length : null;
+  const gist = left != null ? `${left} to-do` : (items.length === 1 ? '1 to verify' : items.length ? `${items.length} to verify` : '');
+  return section('verify-' + c.id, 'What needs verification', gist, list, true, left != null);
+}
+function evidenceSections(c) {
+  return factSection(c) + inferSection(c) + verifySection(c);
 }
 function suggestFor(c) {
   if (c.inv && c.edits.choice === 'flag') return { do: 'Flag it and leave it unmatched.', impact: [['Ledger', 'Nothing will be posted.'], ['Campfire', 'It will stay in Unmatched, and you will not be able to submit until the flag is resolved.']] };
@@ -1707,29 +1734,86 @@ function suggestFor(c) {
   const id = (c.edits.choice) || (c.inv && c.inv.options[0].id);
   return block[id] || null;
 }
-function suggestHTML(c, s) {
+function suggestHTML(c, s, opts = {}) {
   const model = suggestFor(c);
   if (!model) return '';
   const posting = s && !['match', 'timing'].includes(s.type) && !(c.inv && c.edits.choice === 'flag');
   const lines = posting ? linesFor(c, s) : [];
-  const jeFields = s && s.type === 'je' && posting ? `<div class="field" style="margin-bottom:10px"><label for="accSel">Post to account</label>
+  const jeFields = opts.fields !== false && s && s.type === 'je' && posting ? `<div class="field" style="margin-bottom:10px"><label for="accSel">Post to account</label>
         <select id="accSel">${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === jeAccount(c, s) ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
       <div class="field" style="margin-bottom:10px"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? s.memo ?? '')}" /></div>` : '';
   const proposing = c.bank && !(c.cand || []).length && !(c.inv && c.edits.choice === 'flag');
   const proposed = proposing ? ghostHTML(c, s) : '';
-  return `<div class="sug-do">${esc(model.do)}</div>
+  const impactLabel = { Ledger: 'Impact on ledger', Campfire: 'Impact on Campfire' };
+  const opt = c.inv ? (c.edits.choice || c.inv.options[0].id) : 'recommended';
+  const visualModel = c.inv && c.edits.choice === 'flag' ? null : confirmModel(c, opt);
+  const visual = visualModel && visualModel.rows ? `<div class="chg-list">${visualModel.rows.map(r => chgRow(r[0], r[1], r[2], r[3])).join('')}</div>` : '';
+  return `<div class="impact">
+    <div class="impact-row"><div class="impact-k">Action</div><div>${esc(model.do)}</div>${visual}</div>
     ${proposed ? `<div class="sug-proposed">${proposed}</div>` : ''}
     ${jeFields}
-    <div class="impact">${model.impact.map(([k, v]) => `<div class="impact-row"><div class="impact-k">${esc(k)}</div><div>${esc(v)}</div></div>`).join('')}</div>
-    ${lines.length ? `<div style="margin-top:10px">${jeTable(lines, 'Entry this will post')}</div>` : ''}`;
+    ${model.impact.map(([k, v]) => `<div class="impact-row"><div class="impact-k">${esc(impactLabel[k] || k)}</div><div>${esc(v)}</div>${k === 'Ledger' && lines.length ? jeTable(lines, 'Journal entry') : ''}</div>`).join('')}
+  </div>`;
 }
-function sugButton(c) {
-  if (state.submitted) return '';
-  if (c.inv) {
-    const opt = invOption(c);
-    return `<div class="sug-act"><button class="btn primary" data-act="do" data-id="${c.id}" ${opt ? '' : 'disabled'}>${opt ? esc(choiceText(c, opt)) : 'Choose what you found'}</button></div>`;
-  }
-  return `<div class="sug-act"><button class="btn primary" data-act="do" data-id="${c.id}">${esc(recommendedText(c))}</button></div>`;
+function needsVerify(c) {
+  const items = (EVIDENCE[c.id] && EVIDENCE[c.id].verify) || [];
+  return !!(items.length || c.inv);
+}
+function footerActions(c) {
+  if (state.submitted) return '<span class="locked-note">Locked. Submitted for review.</span>';
+  const more = needsVerify(c) ? '' : `<span class="spacer"></span>${moreMenu(c)}`;
+  if (c.inv) return `<button class="btn primary solve-btn" data-act="choose" data-id="${c.id}">Solve ${I.down}</button>${more}`;
+  return `<button class="btn primary" data-act="review" data-id="${c.id}">${esc(recommendedText(c))}</button>${more}`;
+}
+function findingCard(title, detail, button, attrs, on) {
+  return `<div class="finding${on ? ' on' : ''}">
+      <div class="finding-top"><b>${esc(title)}</b></div>
+      <span class="opt-d">${esc(detail)}</span>
+      <button class="btn finding-act" ${attrs}>${esc(button)}</button>
+    </div>`;
+}
+function findingsHTML(c) {
+  const cards = c.inv.options.map(o => findingCard(o.label, o.detail, choiceText(c, o), `data-act="pick-finding" data-id="${c.id}" data-opt="${esc(o.id)}"`, c.edits.choice === o.id));
+  if (c.bank) cards.push(findingCard(
+    'Match it to other ledger entries',
+    'Pick unmatched ledger entries that add up to this bank transaction.',
+    'Match to other ledger entries',
+    `data-act="find" data-id="${c.id}"`));
+  if (c.bank && !(c.sug && c.sug.type === 'je')) cards.push(findingCard(
+    'Record it as a new entry',
+    'None of the ledger entries are this transaction. Post a new one from the bank amount.',
+    'Record as a new entry instead',
+    `data-act="je-mode" data-id="${c.id}"`));
+  if (c.flag) cards.push(findingCard(
+    'This item is flagged',
+    c.flag,
+    'Remove flag',
+    `data-act="flag" data-id="${c.id}"`));
+  else cards.push(findingCard(FLAG_OPTION.label, FLAG_OPTION.detail, FLAG_OPTION.action, `data-act="pick-finding" data-id="${c.id}" data-opt="flag"`, c.edits.choice === 'flag'));
+  return cards.join('');
+}
+function showFindings() {
+  const c = card(state.selected);
+  if (!c || !c.inv || c.status !== 'open' || state.submitted) return;
+  openModal(`
+    <div class="modal-head"><h3>What did you find?</h3></div>
+    <div class="modal-body">${findingsHTML(c)}</div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button></div>`);
+}
+function openReview(c, fromFindings) {
+  if (!c || c.status !== 'open' || state.submitted) return;
+  if (c.inv && !invOption(c)) return;
+  const s = c.inv ? effSug(c) : c.sug;
+  const opt = c.inv ? invOption(c).id : 'recommended';
+  const back = fromFindings ? `<button class="btn" data-act="back-findings">Back</button><span class="spacer"></span>` : '';
+  openModal(`
+    <div class="modal-head"><h3>Review the impact</h3></div>
+    <div class="modal-body">${suggestHTML(c, s)}</div>
+    <div class="modal-foot">${back}<button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-solve" data-id="${c.id}" data-opt="${esc(opt)}">Confirm</button></div>`);
+  const accSel = document.querySelector('#modalRoot #accSel');
+  if (accSel) accSel.addEventListener('change', e => { c.edits.account = e.target.value; renderDrawer(); openReview(c, fromFindings); });
+  const memo = document.querySelector('#modalRoot #memoIn');
+  if (memo) memo.addEventListener('input', e => { c.edits.memo = e.target.value; });
 }
 function openDoc(id) {
   const d = DOCS[id];
@@ -1748,10 +1832,10 @@ function openDoc(id) {
     <div class="modal-foot"><button class="btn primary" data-act="close-modal">Close</button></div>`);
 }
 
-function section(key, label, gist, inner, defaultOpen) {
+function section(key, label, gist, inner, defaultOpen, keepGist) {
   const open = state.sections[key] ?? defaultOpen;
   return `<details class="d-section" data-sec="${key}" ${open ? 'open' : ''}>
-    <summary>${I.chev}<span>${label}</span>${gist ? `<span class="gist">${gist}</span>` : ''}</summary>
+    <summary>${I.chev}<span>${label}</span>${gist ? `<span class="gist${keepGist ? ' stay' : ''}">${gist}</span>` : ''}</summary>
     <div class="inner">${inner}</div>
   </details>`;
 }
@@ -1788,40 +1872,23 @@ function drawerOpen(c) {
     <div class="dr-body">
       ${flagBanner(c)}
       <div class="d-section">${compareHTML(c, s)}</div>
-      ${section('suggest-' + c.id, 'Suggested action', esc(recommendedText(c)), suggestHTML(c, s) + sugButton(c), true)}
-      ${section('why-' + c.id, 'Why Campfire suggests this', whyGist(c), whyHTML(c), true)}
+      ${evidenceSections(c)}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<span class="spacer"></span>${moreMenu(c)}`}
+      ${footerActions(c)}
     </div>`;
 }
 
 function drawerInvestigate(c) {
-  const opt = invOption(c);
-  const s = effSug(c);
-  const checks = c.edits.checks || [];
-  const nChecked = c.inv.checks.filter((_, i) => checks[i]).length;
   return `
     ${drawerHead({ title: esc(c.sug.title), spark: true })}
     <div class="dr-body">
       ${flagBanner(c)}
-      <div class="d-section">${compareHTML(c, s)}</div>
-      ${section('suggest-' + c.id, 'Suggested action', esc(opt ? choiceText(c, opt) : recommendedText(c)), suggestHTML(c, s) + sugButton(c), true)}
-      ${section('why-' + c.id, 'Why Campfire suggests this', whyGist(c), whyHTML(c), true)}
-      <div class="d-section">
-        <div class="d-label">Check before you decide<span class="d-count">${nChecked} of ${c.inv.checks.length}</span></div>
-        ${c.inv.checks.map((t, i) => `<label class="chk${checks[i] ? ' on' : ''}" data-check="${i}"><input type="checkbox" ${checks[i] ? 'checked' : ''} tabindex="-1" /><span>${esc(t)}</span></label>`).join('')}
-      </div>
-      <div class="d-section">
-        <div class="d-label">What did you find?</div>
-        ${[...c.inv.options, FLAG_OPTION].map(o => `<label class="opt${c.edits.choice === o.id ? ' on' : ''}" data-choice="${o.id}">
-          <input type="radio" ${c.edits.choice === o.id ? 'checked' : ''} tabindex="-1" />
-          <span><b>${esc(o.label)}</b><span class="opt-d">${esc(o.detail)}</span></span>
-        </label>`).join('')}
-      </div>
+      <div class="d-section">${compareHTML(c, c.sug)}</div>
+      ${evidenceSections(c)}
     </div>
     <div class="dr-actions">
-      ${state.submitted ? '<span class="locked-note">Locked. Submitted for review.</span>' : `<span class="spacer"></span>${moreMenu(c)}`}
+      ${footerActions(c)}
     </div>`;
 }
 
@@ -1948,7 +2015,10 @@ function renderDrawer() {
     }
   }
   const open = !!html;
+  const prevScroll = el.querySelector('.dr-body')?.scrollTop || 0;
   if (open) el.innerHTML = html;
+  const body = el.querySelector('.dr-body');
+  if (body && prevScroll) body.scrollTop = prevScroll;
   el.classList.toggle('open', open);
   document.body.classList.toggle('drawer-open', open);
 
@@ -2222,7 +2292,7 @@ function doPrimary(c, opts = {}) {
     if (!opts.fromMenu) {
       const inDrawer = state.drawer && state.selected === c.id && state.mode === 'default';
       if (!o || !inDrawer) {
-        if (inDrawer) toast('Choose what you found before resolving this one.');
+        if (inDrawer) toast('Open Solve and choose what you found.');
         else openCard(c.id);
         return;
       }
@@ -2238,19 +2308,11 @@ function runSolve(c, opt) {
   state.solve = null;
   state.selected = c.id;
   if (opt === 'flag') { render(); return toggleFlag(); }
-  if (opt === 'match') { renderUnmatched(); return startMatch(); }
-  if (opt === 'je') {
-    state.drawer = true;
-    state.mode = 'je';
-    state.matchPick = [];
-    return render();
-  }
-  const choice = c.inv ? (opt === 'recommended' ? c.inv.options[0].id : opt) : 'recommended';
-  state.solve = null;
-  renderUnmatched();
-  if (needsConfirm(c, choice) && confirmModel(c, choice)) return openModal(confirmHTML(c, choice));
-  if (c.inv) c.edits.choice = choice;
-  return doPrimary(c, { fromMenu: !!c.inv });
+  if (opt === 'match') { render(); return startMatch(); }
+  if (opt === 'je') { render(); return startJE(); }
+  if (c.inv) c.edits.choice = opt === 'recommended' ? c.inv.options[0].id : opt;
+  render();
+  return openReview(c);
 }
 
 function confirmAll() {
@@ -2270,6 +2332,7 @@ function confirmAll() {
 function manualJE() {
   const c = card(state.selected);
   if (!c || !c.edits.account) return;
+  closeModal();
   snapshot();
   const it = ITEMS[c.bank];
   const acc = c.edits.account;
@@ -2289,18 +2352,88 @@ function rejectSelected() {
   toast('Suggestion removed. Record it as a new entry or match it manually.', true);
 }
 
+function openMatchModal() {
+  const c = card(state.selected);
+  const b = c && ITEMS[c.bank];
+  if (!b) return;
+  const prev = document.querySelector('#modalRoot .modal-body');
+  const scroll = prev ? prev.scrollTop : 0;
+  const pool = openLedgerPool();
+  const picked = state.matchPick;
+  const pickedSum = sum(picked);
+  const diff = b.amount - pickedSum;
+  const ok = picked.length && diff === 0;
+  const list = pool.length ? pool.map(id => {
+    const it = ITEMS[id];
+    const on = picked.includes(id);
+    return `<label class="cand ${on ? 'on' : ''}" data-pick="${id}">
+      <input type="checkbox" ${on ? 'checked' : ''} tabindex="-1" />
+      <span class="date">${fmtDate(it.date)}</span>
+      <span class="desc">${esc(it.desc)} <span style="color:var(--text-3)">${esc(it.ref)}</span></span>
+      <span class="num ${it.amount > 0 ? 'amt-pos' : ''}">${fmt(it.amount)}</span>
+    </label>`;
+  }).join('') : `<div class="empty-group" style="padding:4px 0;border:0">No unmatched ledger entries left.</div>`;
+  const label = picked.length ? `Match to ${picked.length} ${picked.length === 1 ? 'entry' : 'entries'}` : 'Match';
+  openModal(`
+    <div class="modal-head"><h3>Match to other ledger entries</h3></div>
+    <div class="modal-body">
+      <div class="d-label">Bank transaction</div>
+      ${txnHTML(b)}
+      <div class="d-label" style="margin-top:16px">Unmatched ledger entries · ${pool.length}</div>
+      ${list}
+      <div class="match-total">
+        <span class="k">Bank transaction</span><span class="num">${fmt(b.amount)}</span>
+        <span class="k">Selected (${picked.length})</span><span class="num">${fmt(pickedSum)}</span>
+        <span class="k">Difference</span><span class="num ${ok ? 'good' : picked.length ? 'bad' : ''}">${picked.length ? fmtPlain(diff) : '—'}</span>
+      </div>
+      ${picked.length && diff !== 0 ? `<div style="font-size:12px;color:var(--text-3);margin-top:8px">Amounts have to balance before you can match.</div>` : ''}
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="confirm-match" ${ok ? '' : 'disabled'}>${label}</button></div>`, 'wide');
+  const body = document.querySelector('#modalRoot .modal-body');
+  if (body) body.scrollTop = scroll;
+}
+function openJEModal() {
+  const c = card(state.selected);
+  const it = c && ITEMS[c.bank];
+  if (!it || c.status !== 'open' || state.submitted) return;
+  const acc = c.edits.account || '';
+  const tmp = { type: 'je', account: acc, memo: c.edits.memo ?? it.desc };
+  openModal(`
+    <div class="modal-head"><h3>Record as a new entry</h3></div>
+    <div class="modal-body">
+      <div class="d-label">Bank transaction</div>
+      ${txnHTML(it)}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+        <div class="field"><label for="accSel">Account</label>
+          <select id="accSel"><option value="">Choose an account…</option>${ACCOUNTS.map(a => `<option value="${a.code}" ${a.code === acc ? 'selected' : ''}>${a.code} · ${a.name}</option>`).join('')}</select></div>
+        <div class="field"><label for="memoIn">Memo</label><input id="memoIn" value="${esc(c.edits.memo ?? it.desc)}" /></div>
+      </div>
+      <div style="margin-top:12px">${effectHTML(c, tmp)}</div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="manual-je" ${acc ? '' : 'disabled'}>Create entry</button></div>`);
+  const accSel = document.querySelector('#modalRoot #accSel');
+  if (accSel) accSel.addEventListener('change', e => { c.edits.account = e.target.value; openJEModal(); });
+  const memo = document.querySelector('#modalRoot #memoIn');
+  if (memo) memo.addEventListener('input', e => { c.edits.memo = e.target.value; });
+}
 function startMatch() {
   const c = card(state.selected);
   if (!c || !c.bank || c.status !== 'open' || state.submitted || state.tab !== 'unmatched') return;
-  state.drawer = true;
-  state.mode = 'match';
   state.matchPick = [];
-  renderDrawer();
+  if (state.mode !== 'default') { state.mode = 'default'; renderDrawer(); }
+  openMatchModal();
+}
+function startJE() {
+  const c = card(state.selected);
+  if (!c || !c.bank || c.status !== 'open' || state.submitted || state.tab !== 'unmatched') return;
+  if (state.mode !== 'default') { state.mode = 'default'; renderDrawer(); }
+  openJEModal();
 }
 function confirmMatch() {
   const c = card(state.selected);
   const picked = state.matchPick.slice();
   if (!c || !picked.length || sum(picked) !== ITEMS[c.bank].amount) return;
+  closeModal();
   snapshot();
   c.cand = picked;
   resolve(c, { type: 'match', label: `Matched to ${picked.map(i => ITEMS[i].ref).join(' + ')}`, short: 'Matched manually', used: picked, sug: { type: 'match' } });
@@ -2475,7 +2608,17 @@ document.addEventListener('click', e => {
     closedSolve = true;
   }
 
-  if (act === 'scrim') { if (e.target === actEl) closeModal(); return; }
+  if (act === 'scrim') {
+    const pick = e.target.closest('[data-pick]');
+    if (pick) {
+      e.preventDefault();
+      const id = pick.dataset.pick;
+      state.matchPick = state.matchPick.includes(id) ? state.matchPick.filter(x => x !== id) : [...state.matchPick, id];
+      return openMatchModal();
+    }
+    if (e.target === actEl) closeModal();
+    return;
+  }
   if (act) {
     e.stopPropagation();
     switch (act) {
@@ -2501,6 +2644,17 @@ document.addEventListener('click', e => {
         if (c && c.inv) c.edits.choice = opt;
         return doPrimary(c, { fromMenu: true });
       }
+      case 'review': return openReview(card(actEl.dataset.id));
+      case 'choose': return showFindings();
+      case 'back-findings': return showFindings();
+      case 'pick-finding': {
+        const c = card(actEl.dataset.id);
+        if (!c) return;
+        c.edits.choice = actEl.dataset.opt;
+        renderDrawer();
+        if (actEl.dataset.opt === 'flag') return toggleFlag();
+        return openReview(c, true);
+      }
       case 'do': {
         const c = card(actEl.dataset.id);
         if (c && c.inv && !invOption(c)) return doPrimary(c);
@@ -2510,8 +2664,8 @@ document.addEventListener('click', e => {
       }
       case 'confirm-all': return confirmAll();
       case 'reject': return rejectSelected();
-      case 'find': return startMatch();
-      case 'je-mode': state.mode = 'je'; return renderDrawer();
+      case 'find': closeModal(); return startMatch();
+      case 'je-mode': closeModal(); return startJE();
       case 'cancel-mode': state.mode = 'default'; state.matchPick = []; return renderDrawer();
       case 'confirm-match': return confirmMatch();
       case 'manual-je': return manualJE();
@@ -2583,6 +2737,7 @@ document.addEventListener('click', e => {
     e.preventDefault();
     const id = pick.dataset.pick;
     state.matchPick = state.matchPick.includes(id) ? state.matchPick.filter(x => x !== id) : [...state.matchPick, id];
+    if (document.querySelector('#modalRoot [data-act="confirm-match"]')) return openMatchModal();
     return renderDrawer();
   }
 
@@ -2656,10 +2811,9 @@ document.addEventListener('keydown', e => {
       if (state.mode === 'match') return confirmMatch();
       const c = card(state.selected);
       if (state.mode === 'je' || (c && !c.sug)) return manualJE();
-      if (c && c.inv && !invOption(c)) return doPrimary(c);
-      {
-        const choice = c && c.inv ? c.edits.choice : 'recommended';
-        if (c && needsConfirm(c, choice) && confirmModel(c, choice)) return openModal(confirmHTML(c, choice));
+      if (state.drawer && c && c.sug) {
+        if (c.inv) return showFindings();
+        return openReview(c);
       }
       return doPrimary(c);
     }
