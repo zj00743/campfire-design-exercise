@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Chase Operating ••4821 · October 2026 reconciliation · Campfire</title>
+<title>Chase Operating ••••4821 · October 2026 reconciliation · Campfire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -116,9 +116,6 @@
   }
   .tab:hover { color: var(--text); }
   .tab.on { color: var(--text); border-bottom-color: var(--brand); }
-  .tab .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: #efece6; color: var(--text-2); }
-  .tab.on .badge { background: var(--brand); color: #fff; }
-  .tab .badge.ok { background: var(--green-soft); color: var(--green); }
   .tabs-bar .spacer { flex: 1; }
   .tab-tools { display: flex; align-items: center; gap: 8px; padding-bottom: 7px; }
 
@@ -520,7 +517,7 @@
       <a href="#">Close</a><span>/</span>
       <a href="#">October 2026</a><span>/</span>
       <a href="#">Bank reconciliations</a><span>/</span>
-      <span class="cur">Chase Operating ••4821</span>
+      <span class="cur">Chase Operating ••••4821</span>
     </nav>
     <div class="spacer"></div>
     <div class="avatar" title="Maya Okafor · Staff Accountant">MO</div>
@@ -529,21 +526,19 @@
   <div class="page">
     <header class="header">
       <div class="title-row">
-        <h1>Chase Operating ••4821</h1>
+        <h1>Chase Operating ••••4821</h1>
         <span id="statusPill"></span>
       </div>
       <div class="meta">
         <span>Oct 1 – Oct 31, 2026</span>
         <span>GL <b>1010 · Cash – Chase Operating</b></span>
-        <span>Maya Okafor → <b>Daniel Reyes</b> for review</span>
-        <span>Close day <b>3 of 5</b></span>
       </div>
       <div class="summary" id="summary"></div>
     </header>
 
     <div class="tabs-bar">
-      <button class="tab on" data-tab="unmatched">Unmatched <span class="badge" id="tabUnmatchedCount"></span></button>
-      <button class="tab" data-tab="auto">Matched <span class="badge" id="tabAutoCount"></span></button>
+      <button class="tab on" data-tab="unmatched">Unmatched (0)</button>
+      <button class="tab" data-tab="auto">Matched (0)</button>
       <span class="spacer"></span>
       <div class="tab-tools" id="tabTools"></div>
     </div>
@@ -1188,51 +1183,31 @@ function renderHeader() {
   el.innerHTML = `
     <div class="sum-row">
       <div class="sum-cell bal">
-        <div class="sum-label">${I.bank} Adjusted bank</div>
+        <div class="sum-label">Bank statement balance</div>
         <div class="sum-value num">${fmtPlain(b.adjBank)}</div>
       </div>
       <div class="sum-cell bal">
-        <div class="sum-label">${I.ledger} Adjusted ledger</div>
+        <div class="sum-label">Ledger balance</div>
         <div class="sum-value num">${fmtPlain(b.adjGL)}</div>
       </div>
       <div class="sum-cell">
-        <div class="sum-label">Difference</div>
+        <div class="sum-label">Unreconciled difference</div>
         <div class="sum-value big num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
       </div>
       <div class="sum-progress">
         <div class="t">
           ${done
             ? `<span><b style="color:var(--green)">${I.check} All ${total} items resolved.</b> Bank and ledger agree.</span>`
-            : `<span><b>${resolved} of ${total}</b> resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span><span>Done at 0 unmatched and $0.00</span>`}
+            : `<span><b>${resolved} of ${total}</b> resolved${flagged ? ` · <span style="color:var(--red)">${flagged} flagged</span>` : ''}</span>`}
         </div>
         <div class="bar"><span style="width:${pct}%"></span></div>
       </div>
-      <div class="sum-tail">
-        <button class="ghost-btn" data-act="breakdown" aria-expanded="${state.showBreakdown}">${state.showBreakdown ? 'Hide' : 'Breakdown'} ${I.chev.replace('class="chev"', `class="chev ${state.showBreakdown ? 'open' : ''}"`)}</button>
-        ${done && !state.submitted ? '<button class="btn green sm" data-act="submit">Submit for review</button>' : ''}
-      </div>
-    </div>
-    ${state.showBreakdown ? `
-    <div class="breakdown">
-      <div>
-        <div class="row"><span>Oct 31 bank statement</span><span class="num">${fmtPlain(STATEMENT_BALANCE)}</span></div>
-        <div class="row"><span>Deposits in transit</span><span class="num">${b.transit ? fmt(b.transit) : '—'}</span></div>
-        <div class="row"><span>Outstanding checks</span><span class="num">${b.outstanding ? fmt(b.outstanding) : '—'}</span></div>
-        <div class="row total"><span>Adjusted bank balance</span><span class="num">${fmtPlain(b.adjBank)}</span></div>
-      </div>
-      <div>
-        <div class="row"><span>GL 1010 as of Oct 31</span><span class="num">${fmtPlain(GL_BALANCE)}</span></div>
-        <div class="row"><span>± Entries &amp; corrections from this rec</span><span class="num">${b.glAdj ? fmt(b.glAdj) : '—'}</span></div>
-        <div class="row"><span>&nbsp;</span><span></span></div>
-        <div class="row total"><span>Adjusted ledger balance</span><span class="num">${fmtPlain(b.adjGL)}</span></div>
-      </div>
-    </div>` : ''}`;
+      ${done && !state.submitted ? '<div class="sum-tail"><button class="btn green sm" data-act="submit">Submit for review</button></div>' : ''}
+    </div>`;
 
   const openN = openCards().length;
-  const uc = document.getElementById('tabUnmatchedCount');
-  uc.textContent = openN ? openN : '✓';
-  uc.className = 'badge' + (openN ? '' : ' ok');
-  document.getElementById('tabAutoCount').textContent = autoList().length + resolved;
+  document.querySelector('[data-tab="unmatched"]').textContent = `Unmatched (${openN})`;
+  document.querySelector('[data-tab="auto"]').textContent = `Matched (${autoList().length + resolved})`;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === state.tab));
 }
 
@@ -2680,7 +2655,6 @@ document.addEventListener('click', e => {
       case 'prev': return move(-1);
       case 'next-item': return move(1);
       case 'close-drawer': state.drawer = false; state.mode = 'default'; return render();
-      case 'breakdown': state.showBreakdown = !state.showBreakdown; return renderHeader();
       case 'undo': return undo();
       case 'submit': return submitModal();
       case 'confirm-submit': state.submitted = true; closeModal(); render(); return toast('Submitted to Daniel Reyes for review');
