@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Chase Operating ••••4821 · October 2026 reconciliation · Campfire</title>
+<title>Chase Operating (••••4821) · October 2026 reconciliation · Campfire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -87,13 +87,17 @@
   .meta b { color: var(--text-2); font-weight: 500; }
 
   /* ---------- Summary (compact) ---------- */
+  .summaries { margin-top: 14px; display: flex; align-items: stretch; gap: 12px; }
   .summary {
-    margin-top: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: var(--shadow); overflow: hidden; transition: border-color .3s;
   }
+  .summary.balances { flex: none; }
+  .summary.coverage-card { flex: 1; min-width: 280px; display: flex; align-items: center; }
   .summary.is-done { border-color: #a9dbc0; }
-  .sum-row { display: flex; align-items: center; gap: 0; }
+  .sum-row { display: flex; align-items: center; gap: 0; height: 100%; }
   .sum-cell { padding: 11px 18px; border-right: 1px solid var(--border); min-width: 0; }
+  .summary.balances .sum-cell:last-child { border-right: 0; }
   .sum-label { color: var(--text-3); font-size: 11.5px; font-weight: 500; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .sum-value { font-size: 15px; font-weight: 500; margin-top: 2px; white-space: nowrap; }
   .sum-value.big { font-size: 17px; font-weight: 600; }
@@ -104,7 +108,7 @@
   .sum-progress .t b { color: var(--text); font-weight: 600; }
   .summary.is-done .sum-progress .t { color: var(--green); }
   .sum-tail { padding: 0 14px; display: flex; align-items: center; gap: 8px; }
-  .coverage { flex: 1; min-width: 260px; padding: 8px 16px; }
+  .coverage { flex: 1; min-width: 0; padding: 11px 16px; }
   .cov-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; }
   .cov-k { font-size: 11.5px; color: var(--text-3); font-weight: 500; }
   .cov-n { font-size: 15px; font-weight: 600; margin-top: 2px; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -234,11 +238,12 @@
   .c-party { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-issue { display: flex; align-items: center; gap: 7px; }
   .issue-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .issue-ic { display: inline-grid; place-items: center; flex: none; color: var(--text-3); }
-  .issue-ic.date, .issue-ic.timing { color: var(--blue); }
-  .issue-ic.amount, .issue-ic.payer, .issue-ic.account, .issue-ic.partial, .issue-ic.duplicate { color: var(--amber); }
-  .issue-ic.split { color: var(--ledger); }
-  .issue-ic.missing, .issue-ic.returned { color: var(--red); }
+  .issue-ic { width: 26px; height: 26px; border-radius: 7px; display: inline-grid; place-items: center; flex: none; color: var(--text-2); background: var(--bg); }
+  .issue-ic svg { width: 15px; height: 15px; }
+  .issue-ic.k-date, .issue-ic.k-timing { color: var(--blue); background: var(--blue-soft); }
+  .issue-ic.k-amount, .issue-ic.k-payer, .issue-ic.k-account, .issue-ic.k-partial, .issue-ic.k-duplicate { color: var(--amber); background: var(--amber-soft); }
+  .issue-ic.k-split { color: var(--ledger); background: #f3ecfc; }
+  .issue-ic.k-missing, .issue-ic.k-returned { color: var(--red); background: var(--red-soft); }
   .row:not(.head) .c-party, .row:not(.head) .issue-label, .row:not(.head) .date { font-weight: 500; color: var(--text); font-size: 13px; line-height: 1.35; }
   .gap-card { border: 1px dashed #d4cfc6; background: #faf9f7; border-radius: 8px; padding: 9px 12px; display: flex; align-items: center; }
   .gap-card .gap-title { color: #6d6860; font-weight: 500; font-size: 13px; }
@@ -270,8 +275,7 @@
   .sides { display: flex; align-items: center; gap: 3px; }
   .sides .x { color: var(--text-3); font-size: 10px; }
   .side { min-width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; background: transparent; border: 1px solid currentColor; padding: 0 3px; }
-  .side.bank { color: var(--bank); }
-  .side.ledger { color: var(--ledger); }
+  .side.bank, .side.ledger { color: var(--text); }
   .c-main { min-width: 0; }
   .c-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
   .c-sub { color: var(--text-3); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -551,7 +555,7 @@
       <a href="#">Close</a><span>/</span>
       <a href="#">October 2026</a><span>/</span>
       <a href="#">Bank reconciliations</a><span>/</span>
-      <span class="cur">Chase Operating ••••4821</span>
+      <span class="cur">Chase Operating (••••4821)</span>
     </nav>
     <div class="spacer"></div>
     <div class="avatar" title="Maya Okafor · Staff Accountant">MO</div>
@@ -560,14 +564,14 @@
   <div class="page">
     <header class="header">
       <div class="title-row">
-        <h1>Chase Operating ••••4821</h1>
+        <h1>Chase Operating (••••4821)</h1>
         <span id="statusPill"></span>
       </div>
       <div class="meta">
         <span>Oct 1 – Oct 31, 2026</span>
         <span>GL <b>1010 · Cash – Chase Operating</b></span>
       </div>
-      <div class="summary" id="summary"></div>
+      <div class="summaries" id="summary"></div>
     </header>
 
     <div class="tabs-bar">
@@ -1210,21 +1214,26 @@ function renderHeader() {
   const resolved = resolvedCards().length;
 
   const el = document.getElementById('summary');
-  el.className = 'summary' + (done ? ' is-done' : '');
+  el.className = 'summaries';
+  const doneCls = done ? ' is-done' : '';
   el.innerHTML = `
-    <div class="sum-row">
-      <div class="sum-cell bal">
-        <div class="sum-label">Bank statement balance</div>
-        <div class="sum-value num">${fmtPlain(b.adjBank)}</div>
+    <div class="summary balances${doneCls}">
+      <div class="sum-row">
+        <div class="sum-cell bal">
+          <div class="sum-label">Bank statement balance</div>
+          <div class="sum-value num">${fmtPlain(b.adjBank)}</div>
+        </div>
+        <div class="sum-cell bal">
+          <div class="sum-label">Ledger balance</div>
+          <div class="sum-value num">${fmtPlain(b.adjGL)}</div>
+        </div>
+        <div class="sum-cell">
+          <div class="sum-label">Unreconciled difference</div>
+          <div class="sum-value big num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
+        </div>
       </div>
-      <div class="sum-cell bal">
-        <div class="sum-label">Ledger balance</div>
-        <div class="sum-value num">${fmtPlain(b.adjGL)}</div>
-      </div>
-      <div class="sum-cell">
-        <div class="sum-label">Unreconciled difference</div>
-        <div class="sum-value big num ${b.diff === 0 ? 'zero' : 'off'}">${fmtPlain(b.diff)}</div>
-      </div>
+    </div>
+    <div class="summary coverage-card${doneCls}">
       ${coverageHTML()}
       ${done && !state.submitted ? '<div class="sum-tail"><button class="btn green sm" data-act="submit">Submit for review</button></div>' : ''}
     </div>`;
@@ -1298,7 +1307,7 @@ function alreadyRecordsEntry(c) {
 function solveOptions(c) {
   const opts = [];
   if (c.inv) {
-    c.inv.options.forEach((o, i) => opts.push({ opt: o.id, label: i === 0 ? recommendedText(c) : choiceText(c, o), rec: i === 0 }));
+    c.inv.options.forEach((o, i) => opts.push({ opt: o.id, label: i === 0 ? recommendedText(c) : choiceText(c, o) }));
   } else if (c.sug) {
     opts.push({ opt: 'recommended', label: recommendedText(c), rec: true });
   }
@@ -1340,7 +1349,7 @@ const ISSUE_ICON = {
 function issueCell(c) {
   const kind = c.issue || 'other';
   const label = c.why || c.tags.map(t => t[1]).join(' · ');
-  return `<div class="c-issue"><span class="issue-ic ${kind}">${ISSUE_ICON[kind] || ISSUE_ICON.other}</span><span class="issue-label">${esc(label)}</span></div>`;
+  return `<div class="c-issue"><span class="issue-ic k-${kind}">${ISSUE_ICON[kind] || ISSUE_ICON.other}</span><span class="issue-label">${esc(label)}</span></div>`;
 }
 function diffSubs(bank, leds) {
   if (!bank || !leds.length) return null;
@@ -1456,7 +1465,7 @@ function renderToolbar() {
   const searching = document.activeElement && document.activeElement.id === 'rowSearch';
   const open = openCards();
   const levelsOn = state.levels || LEVEL_ORDER;
-  const levelBtn = levelsOn.length === LEVEL_ORDER.length ? 'Involvement' : levelsOn.length === 1 ? LEVELS[levelsOn[0]].label : `Involvement (${levelsOn.length})`;
+  const levelBtn = levelsOn.length === LEVEL_ORDER.length ? 'Attention level' : levelsOn.length === 1 ? LEVELS[levelsOn[0]].label : `Attention level (${levelsOn.length})`;
   const narrowed = [state.sources, state.issues, state.vendors].filter(Boolean).length;
   const issues = issueOptions();
   const vendors = vendorOptions();
@@ -1493,7 +1502,7 @@ function groupHead(level, rows) {
   return `<div class="group-head lv-${level}">
     <span>${LEVELS[level].label} <span class="g-count">(${rows.length})</span></span>
     <span class="spacer"></span>
-    ${bulk.length > 1 ? `<button class="btn sm" data-act="confirm-all">Confirm all ${bulk.length}</button>` : ''}
+    ${bulk.length > 1 ? `<button class="btn sm" data-act="confirm-all">Match all ${bulk.length}</button>` : ''}
   </div>`;
 }
 
@@ -2626,6 +2635,11 @@ document.addEventListener('click', e => {
     state.solve = null;
     closedSolve = true;
   }
+  if (state.pop && !e.target.closest('.tb-pop')) {
+    state.pop = null;
+    document.querySelectorAll('#toolbar .pop').forEach(p => { p.hidden = true; });
+    document.querySelectorAll('#toolbar [data-pop].on').forEach(b => b.classList.remove('on'));
+  }
 
   if (act === 'scrim') {
     const pick = e.target.closest('[data-pick]');
@@ -2729,8 +2743,6 @@ document.addEventListener('click', e => {
   if (toggleBox('data-src', 'sources', () => SOURCE_OPTS.map(s => s[0]))) return;
   if (toggleBox('data-iss', 'issues', issueOptions)) return;
   if (toggleBox('data-ven', 'vendors', vendorOptions)) return;
-
-  if (state.pop && !e.target.closest('.tb-pop')) state.pop = null;
 
   const chk = e.target.closest('[data-check]');
   if (chk) {
